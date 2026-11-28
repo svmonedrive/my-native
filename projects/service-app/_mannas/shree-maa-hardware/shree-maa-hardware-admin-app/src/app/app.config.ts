@@ -2,6 +2,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter } from '@angular/router';
 import { provideFirebase, provideI18n, provideTheme } from 'a-common-lib';
 
+import { APP_MESSAGES } from './app.i18n';
 import { firebaseConfig } from './firebase.config';
 import { routes } from './app.routes';
 
@@ -10,8 +11,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideFirebase(firebaseConfig),
-    // Service-specific texts go into provideI18n({ en: {...}, bn: {...}, hi: {...} }).
-    provideI18n(),
+    provideI18n(APP_MESSAGES),
     // No palette given: reuses the palette of the club the user came from.
     provideTheme(),
   ],

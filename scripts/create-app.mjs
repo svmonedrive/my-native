@@ -16,8 +16,9 @@
 // Private service groups (service apps only), e.g. `--group=_mannas` or `--group=_mannas/shree-maa-hardware`:
 //   npm run create:service:app -- khata-book "Khata Book" --group=_mannas
 //   The app goes to projects/service-app/<group>/<name>-app, takes the next free port of the group's range
-//   (see GROUPS below), is tied to the group's host in the catalog (shown/built only there) and is added to the
-//   group's start script (e.g. `npm run start:mannas`) instead of the global `start`.
+//   (see GROUPS below) and is added to the group's start script (e.g. `npm run start:mannas`) instead of the global
+//   `start`. It is NOT added to the shared a-common-lib: its title text lives in the app (app.i18n.ts) and the group's
+//   host lists it (service list + card in the host's app.content.ts).
 //   Without the flag the script asks for the group (Enter = none).
 //
 // Nothing is overwritten: the script stops if the app already exists.
@@ -37,13 +38,13 @@ const TEMPLATES = {
 
 /**
  * Private service groups, keyed by the first folder below projects/service-app.
- *   host:        slug of the host that owns the group's services (SERVICE_APPS `host`)
+ *   hostContent: the group's host file listing its services and cards (has the create-app:* markers)
  *   portBase:    host runs on portBase, services on portBase + 1, + 2, ...
  *   startScript: package.json script that starts the group's host and all its services
  *   hostScript:  package.json script of the group's host
  */
 const GROUPS = {
-  _mannas: { host: 'mannas-one', portBase: 9200, startScript: 'start:mannas', hostScript: 'start:host:mannas-one' },
+  _mannas: { hostContent: 'projects/host-app/_mannas-one-app/src/app/app.content.ts', portBase: 9200, startScript: 'start:mannas', hostScript: 'start:host:mannas-one' },
 };
 
 // ---------- args ----------
@@ -443,12 +444,35 @@ editText(p('tsconfig.json'), (t) => {
   return t.replace(/\}\s*\n\s*\]\s*\n\}\s*$/, `},\n${add}\n  ]\n}\n`);
 });
 
-// ---------- 5. service apps: register in the library + every host ----------
-if (kind === 'service') {
+// ---------- 5. service apps: register in the library + every host (or, for a group, only in the group's host) ----------
+if (kind === 'service' && group) {
+  // The group's host lists the service and shows a card for it.
+  editText(p(group.hostContent), (t) =>
+    t
+      .replace('  // create-app:services', `  { path: '${slug}', devPort: ${port} },\n  // create-app:services`)
+      .replace(
+        '  // create-app:cards',
+        `  '${slug}': {\n    title: '${quote(display)}',\n    tag: '',\n    icon: '🧩',\n    accent: '#0ea5e9',\n    description: 'Placeholder service app.',\n  },\n  // create-app:cards`,
+      ),
+  );
+  // The service's own title text (not in the shared library).
+  const appDir = p(appRoot, 'src/app');
+  writeFileSync(
+    join(appDir, 'app.i18n.ts'),
+    `import type { MessageBundle } from 'a-common-lib';\n\n/** This app's own texts (the shared library only holds texts every app needs). */\nexport const APP_MESSAGES: MessageBundle = {\n  'service.${slug}.name': { en: '${quote(display)}', bn: '${quote(display)}', hi: '${quote(display)}' },\n};\n`,
+  );
+  editText(join(appDir, 'app.config.ts'), (t) =>
+    t
+      .replace("import { firebaseConfig } from './firebase.config';", "import { APP_MESSAGES } from './app.i18n';\nimport { firebaseConfig } from './firebase.config';")
+      .replace(/    \/\/ Service-specific texts go into[^\n]*\n    provideI18n\(\),/, '    provideI18n(APP_MESSAGES),'),
+  );
+}
+
+if (kind === 'service' && !group) {
   editText(p('projects/a-common-lib/src/lib/service-catalog/service-catalog.ts'), (t) => {
     const lines = t.split('\n');
     const last = lines.map((l) => /^\s*\{ path: '/.test(l)).lastIndexOf(true);
-    lines.splice(last + 1, 0, `  { path: '${slug}', devPort: ${port}${group ? `, host: '${group.host}'` : ''} },`);
+    lines.splice(last + 1, 0, `  { path: '${slug}', devPort: ${port} },`);
     return lines.join('\n');
   });
 

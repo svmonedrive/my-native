@@ -10,13 +10,13 @@
   <ul class="grid">
     @for (card of cards; track card.app.path) {
       <li>
-        <a class="card" [href]="card.app.url" [style.--accent]="card.accent">
-          <span class="card__icon" aria-hidden="true">{{ card.content?.icon ?? '🧩' }}</span>
-          @if (card.content?.tag) {
-            <span class="card__tag">{{ card.content?.tag }}</span>
+        <a class="card" [href]="card.url" [style.--accent]="card.content.accent">
+          <span class="card__icon" aria-hidden="true">{{ card.content.icon }}</span>
+          @if (card.content.tag) {
+            <span class="card__tag">{{ card.content.tag }}</span>
           }
-          <h2 class="card__title">{{ card.content?.title ?? (card.app.nameKey | t) }}</h2>
-          <p class="card__text">{{ card.content?.description ?? (card.app.descriptionKey | t) }}</p>
+          <h2 class="card__title">{{ card.content.title }}</h2>
+          <p class="card__text">{{ card.content.description }}</p>
           <span class="card__cta">Open app <span aria-hidden="true">→</span></span>
         </a>
       </li>
