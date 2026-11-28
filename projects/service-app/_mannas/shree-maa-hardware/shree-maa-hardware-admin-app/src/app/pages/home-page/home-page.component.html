@@ -9,6 +9,12 @@
   </div>
 </header>
 
+@if (stock.rateLimit(); as rl) {
+  <p class="rate" [class.low]="rl.remaining <= 5">
+    GitHub API: {{ rl.remaining }} of {{ rl.limit }} requests left, resets at {{ rl.resetAt | date: 'shortTime' }}
+  </p>
+}
+
 @if (stock.dirty()) {
   <p class="notice">Unsaved changes.</p>
 }

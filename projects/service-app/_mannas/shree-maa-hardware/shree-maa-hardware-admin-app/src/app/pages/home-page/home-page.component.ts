@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
 
@@ -13,7 +13,7 @@ const emptyItem = (): NewItem => ({ name: '', category: '', quantity: 0, unit: '
 
 @Component({
   selector: 'app-home-page',
-  imports: [CurrencyPipe, FormField, FormRoot],
+  imports: [CurrencyPipe, DatePipe, FormField, FormRoot],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
 })

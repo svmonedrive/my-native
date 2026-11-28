@@ -13,3 +13,5 @@ td input { width: 6rem; text-align: right; }
 .error { color: #c0392b; }
 .token-btn { background: #c0392b; border-color: #c0392b; color: #fff; }
 .token-btn.has-token { background: #1e8e5a; border-color: #1e8e5a; }
+.rate { font-size: .85rem; opacity: .75; }
+.rate.low { color: #c0392b; opacity: 1; }
