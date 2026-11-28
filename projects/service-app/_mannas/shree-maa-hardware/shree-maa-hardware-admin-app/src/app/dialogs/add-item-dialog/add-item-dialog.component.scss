@@ -39,17 +39,25 @@ input { width: 100%; }
 .actions { display: flex; justify-content: flex-end; gap: .75rem; }
 @media (max-width: 36rem) { .grid { grid-template-columns: 1fr; } }
 .switch {
+  position: relative;
   display: flex;
   height: 3rem;
   border: 1px solid var(--m-outline);
   border-radius: 1.5rem;
   overflow: hidden;
+  cursor: pointer;
 }
-.switch button {
+/* Hidden checkbox: still tabbable, Space toggles it. */
+.switch-input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; pointer-events: none; }
+.switch:has(.switch-input:focus-visible) { outline: 2px solid var(--m-primary); outline-offset: 2px; }
+.opt {
   flex: 1;
-  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--m-text);
-  &:first-child { border-right: 1px solid var(--m-outline); }
+  user-select: none;
+  &:first-of-type { border-right: 1px solid var(--m-outline); }
   &.on { background: color-mix(in srgb, var(--m-primary) 18%, transparent); color: var(--m-primary); font-weight: 600; }
   &.on::before { content: '✓'; margin-right: .4rem; }
 }

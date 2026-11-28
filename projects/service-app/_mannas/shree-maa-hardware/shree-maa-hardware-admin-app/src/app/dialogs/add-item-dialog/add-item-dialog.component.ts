@@ -7,11 +7,11 @@ import { StockUnit } from '../../stock/stock-item';
 export type NewItem = { name: string; category: string; quantity: number; unit: StockUnit; price: number };
 
 const UNITS: { value: StockUnit; label: string }[] = [
-  { value: 'pc', label: 'Pcs' },
   { value: 'kg', label: 'Kgs' },
+  { value: 'pc', label: 'Pcs' },
 ];
 
-const emptyItem = (): NewItem => ({ name: '', category: '', quantity: 0, unit: 'pc', price: 0 });
+const emptyItem = (): NewItem => ({ name: '', category: '', quantity: 0, unit: 'kg', price: 0 });
 
 @Component({
   selector: 'app-add-item-dialog',
@@ -45,6 +45,10 @@ export class AddItemDialogComponent {
 
   protected setUnit(unit: StockUnit) {
     this.model.update((m) => ({ ...m, unit }));
+  }
+
+  protected toggleUnit() {
+    this.setUnit(this.model().unit === 'kg' ? 'pc' : 'kg');
   }
 
   protected cancel() {

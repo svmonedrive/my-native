@@ -19,19 +19,19 @@
     </div>
     <div class="field">
       <span class="label" id="item-unit-label">Unit</span>
-      <div class="switch" role="radiogroup" aria-labelledby="item-unit-label">
+      <label class="switch" aria-labelledby="item-unit-label">
+        <input
+          type="checkbox"
+          class="switch-input"
+          role="switch"
+          aria-label="Unit: kilograms when on, pieces when off"
+          [checked]="model().unit === 'kg'"
+          (change)="toggleUnit()"
+        />
         @for (u of units; track u.value) {
-          <button
-            type="button"
-            role="radio"
-            [class.on]="model().unit === u.value"
-            [attr.aria-checked]="model().unit === u.value"
-            (click)="setUnit(u.value)"
-          >
-            {{ u.label }}
-          </button>
+          <span class="opt" [class.on]="model().unit === u.value" (click)="$event.preventDefault(); setUnit(u.value)">{{ u.label }}</span>
         }
-      </div>
+      </label>
     </div>
     <div class="field wide">
       <label for="item-price">Price (INR)</label>
