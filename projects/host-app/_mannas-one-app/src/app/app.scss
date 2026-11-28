@@ -119,6 +119,31 @@
     outline-offset: 2px;
   }
 
+  // soft, blurred picture filling the whole card. The picture is black line art on white:
+  // multiply makes the white vanish on light cards; inverted + screen does the same on dark cards.
+  &__bg {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    filter: blur(2px);
+    mix-blend-mode: multiply;
+    opacity: 0.16;
+    pointer-events: none;
+
+    @media (prefers-color-scheme: dark) {
+      filter: blur(2px) invert(1);
+      mix-blend-mode: screen;
+      opacity: 0.2;
+    }
+  }
+
+  // everything except the background paints above it
+  > :not(.card__bg) {
+    position: relative;
+  }
+
   &__icon {
     display: grid;
     place-items: center;

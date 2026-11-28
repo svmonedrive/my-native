@@ -11,6 +11,9 @@
     @for (card of cards; track card.app.path) {
       <li>
         <a class="card" [href]="card.url" [style.--accent]="card.content.accent">
+          @if (card.content.backdrop) {
+            <span class="card__bg" [style.background-image]="'url(' + card.content.backdrop + ')'" aria-hidden="true"></span>
+          }
           <span class="card__icon" aria-hidden="true">{{ card.content.icon }}</span>
           @if (card.content.tag) {
             <span class="card__tag">{{ card.content.tag }}</span>

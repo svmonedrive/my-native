@@ -10,6 +10,8 @@ export interface ServiceCardContent {
   icon: string;
   /** Accent colour of the card. */
   accent: string;
+  /** Optional background picture of the card (path relative to the app, e.g. `images/maa-kali.png`). */
+  backdrop?: string;
 }
 
 /** The services of this host (they are not part of the shared catalog in a-common-lib). New ones are added by create-app.mjs. */
@@ -21,10 +23,14 @@ export const MANNAS_SERVICES: readonly ServiceApp[] = [
   // create-app:services
 ];
 
+/** Soft background picture of the Shree Maa Hardware cards. Replace the file in public/images to change it. */
+const MAA_KALI = 'images/maa-kali.png';
+
 export const SERVICE_CARDS: Record<string, ServiceCardContent> = {
   'shree-maa-hardware-client': {
     title: 'Shree Maa Hardware',
     tag: 'Client',
+    backdrop: MAA_KALI,
     icon: '🛒',
     accent: '#2563eb',
     description: 'Browse hardware products, place orders and follow your purchases.',
@@ -32,6 +38,7 @@ export const SERVICE_CARDS: Record<string, ServiceCardContent> = {
   'shree-maa-hardware-manager': {
     title: 'Shree Maa Hardware',
     tag: 'Manager',
+    backdrop: MAA_KALI,
     icon: '📦',
     accent: '#059669',
     description: 'Run the shop day to day: stock, orders and deliveries.',
@@ -39,6 +46,7 @@ export const SERVICE_CARDS: Record<string, ServiceCardContent> = {
   'shree-maa-hardware-admin': {
     title: 'Shree Maa Hardware',
     tag: 'Admin',
+    backdrop: MAA_KALI,
     icon: '🛠️',
     accent: '#7c3aed',
     description: 'Manage users, products, prices and settings of the whole shop.',
