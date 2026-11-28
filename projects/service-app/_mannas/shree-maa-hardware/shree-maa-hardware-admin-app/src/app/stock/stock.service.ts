@@ -3,11 +3,17 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { StockItem } from './stock-item';
-import { STOCK_API_URL, STOCK_BRANCH, TOKEN_KEY } from './stock.config';
+import { LOT_INDEX_NAME, STOCK_BRANCH, TOKEN_KEY, lotApiUrl } from './stock.config';
 
 interface ContentsResponse {
   sha: string;
   content: string;
+}
+
+/** Shape of one lot file. */
+interface LotFile {
+  info: Record<string, unknown>;
+  itemList: StockItem[];
 }
 
 function readToken(): string {
@@ -29,6 +35,20 @@ function fromBase64(b64: string): string {
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 
+/** One entry of lot-index.json. */
+interface LotIndexEntry {
+  fileName: string;
+  info: Record<string, unknown>;
+}
+
+/** Reads the index, also accepting the old format (array of plain names). */
+function toEntries(raw: unknown): LotIndexEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((r) => (typeof r === "string" ? { fileName: r, info: {} } : (r as LotIndexEntry)));
+}
+
+const statusOf = (e: unknown) => (e as { status?: number }).status;
+
 export interface RateLimit {
   limit: number;
   remaining: number;
@@ -36,18 +56,29 @@ export interface RateLimit {
   resetAt: Date;
 }
 
+/**
+ * Stock lives in lot files in the GitHub data repo: `lots/<name>.json` = { info, itemList },
+ * and `lots/lot-index.json` = array of lot names. The table shows the items of the selected lot.
+ */
 @Injectable({ providedIn: 'root' })
 export class StockService {
   private readonly http = inject(HttpClient);
+  /** sha of the loaded lot file (null: not on GitHub yet). */
   private sha: string | null = null;
+  /** `info` of the loaded lot file, written back unchanged on save. */
+  private info: Record<string, unknown> = {};
 
   readonly token = signal(readToken());
   readonly hasToken = computed(() => this.token().length > 0);
+  /** Lot names from lot-index.json. */
+  readonly lots = signal<string[]>([]);
+  readonly selectedLot = signal('');
   readonly items = signal<StockItem[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly dirty = signal(false);
   readonly error = signal('');
+  readonly notice = signal('');
   readonly rateLimit = signal<RateLimit | null>(null);
 
   private trackRateLimit(res: HttpResponse<unknown> | HttpErrorResponse) {
@@ -76,34 +107,97 @@ export class StockService {
     return h;
   }
 
-  async load() {
-    this.loading.set(true);
-    this.error.set('');
+  /** Reads a JSON file from the data repo; null when it does not exist. */
+  private async getJson<T>(name: string): Promise<{ sha: string; data: T } | null> {
     try {
       const res = await firstValueFrom(
-        this.http.get<ContentsResponse>(`${STOCK_API_URL}?ref=${STOCK_BRANCH}&t=${Date.now()}`, {
+        this.http.get<ContentsResponse>(`${lotApiUrl(name)}?ref=${STOCK_BRANCH}&t=${Date.now()}`, {
           headers: this.headers(),
           observe: 'response',
         }),
       );
       this.trackRateLimit(res);
       const body = res.body as ContentsResponse;
-      this.sha = body.sha;
-      this.items.set(JSON.parse(fromBase64(body.content)) as StockItem[]);
-      this.dirty.set(false);
+      return { sha: body.sha, data: JSON.parse(fromBase64(body.content)) as T };
     } catch (e) {
       if (e instanceof HttpErrorResponse) this.trackRateLimit(e);
-      if ((e as { status?: number }).status === 404) {
-        // File not created yet: start with an empty list, the first save creates it.
-        this.sha = null;
-        this.items.set([]);
-        this.dirty.set(false);
-      } else {
-        this.error.set('Could not load the stock list.');
-      }
+      if (statusOf(e) === 404) return null;
+      throw e;
+    }
+  }
+
+  /** Writes (creates or updates) a JSON file; returns the new sha. */
+  private async putJson(name: string, data: unknown, message: string, sha: string | null): Promise<string> {
+    try {
+      const res = await firstValueFrom(
+        this.http.put<{ content: { sha: string } }>(
+          lotApiUrl(name),
+          {
+            message,
+            branch: STOCK_BRANCH,
+            content: toBase64(JSON.stringify(data, null, 2) + '\n'),
+            ...(sha ? { sha } : {}),
+          },
+          { headers: this.headers(), observe: 'response' },
+        ),
+      );
+      this.trackRateLimit(res);
+      return res.body!.content.sha;
+    } catch (e) {
+      if (e instanceof HttpErrorResponse) this.trackRateLimit(e);
+      throw e;
+    }
+  }
+
+  private clearLot() {
+    this.sha = null;
+    this.info = {};
+    this.items.set([]);
+    this.dirty.set(false);
+  }
+
+  /** Reloads the lot index, then the selected lot (the newest one when none is selected). */
+  async load() {
+    this.loading.set(true);
+    this.error.set('');
+    this.notice.set('');
+    try {
+      const index = await this.getJson<unknown>(LOT_INDEX_NAME);
+      const lots = toEntries(index?.data).map((e) => e.fileName);
+      this.lots.set(lots);
+      if (!lots.includes(this.selectedLot())) this.selectedLot.set(lots[lots.length - 1] ?? '');
+      await this.loadSelected();
+    } catch {
+      this.error.set('Could not load the lot list.');
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Switches the table to another lot file. */
+  async selectLot(name: string) {
+    this.selectedLot.set(name);
+    this.loading.set(true);
+    this.error.set('');
+    this.notice.set('');
+    try {
+      await this.loadSelected();
+    } catch {
+      this.error.set(`Could not load lot "${name}".`);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private async loadSelected() {
+    const name = this.selectedLot();
+    if (!name) return this.clearLot();
+    const file = await this.getJson<LotFile>(name);
+    if (!file) return this.clearLot();
+    this.sha = file.sha;
+    this.info = file.data.info ?? {};
+    this.items.set(file.data.itemList ?? []);
+    this.dirty.set(false);
   }
 
   /** Changes the local list; nothing is pushed until save(). */
@@ -112,26 +206,66 @@ export class StockService {
     this.dirty.set(true);
   }
 
-  /** Commits the whole list to GitHub. */
+  /** Creates `<name>.json` ({ info, itemList }), adds the name to lot-index.json and selects it. */
+  async createLotFile(name: string): Promise<boolean> {
+    this.error.set('');
+    this.notice.set('');
+    if (!/^[\w][\w .-]*$/.test(name) || name.endsWith('.') || name.toLowerCase() === LOT_INDEX_NAME) {
+      this.error.set('Invalid file name: use letters, numbers, spaces, "-", "_" and ".", and not "lot-index".');
+      return false;
+    }
+    this.saving.set(true);
+    try {
+      const lot: LotFile = { info: { name, createdAt: new Date().toISOString() }, itemList: [] };
+      let sha: string;
+      try {
+        sha = await this.putJson(name, lot, `Add lot file ${name}`, null);
+      } catch (e) {
+        if (statusOf(e) === 422) {
+          this.error.set(`A lot file named "${name}.json" already exists.`);
+          return false;
+        }
+        throw e;
+      }
+      // Append to the index (created when missing).
+      const index = await this.getJson<unknown>(LOT_INDEX_NAME);
+      const entries = toEntries(index?.data);
+      if (!entries.some((e) => e.fileName === name)) entries.push({ fileName: name, info: lot.info });
+      await this.putJson(LOT_INDEX_NAME, entries, `Add ${name} to lot index`, index?.sha ?? null);
+
+      this.lots.set(entries.map((e) => e.fileName));
+      this.selectedLot.set(name);
+      this.sha = sha;
+      this.info = lot.info;
+      this.items.set([]);
+      this.dirty.set(false);
+      this.notice.set(`Lot file "${name}.json" created on GitHub.`);
+      return true;
+    } catch (e) {
+      this.error.set(
+        [401, 403, 404].includes(statusOf(e) ?? 0)
+          ? 'GitHub refused the save: check the token (needs Contents: read and write on the data repo).'
+          : 'Could not create the lot file.',
+      );
+      return false;
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  /** Commits the selected lot (info + itemList) to GitHub. */
   async save() {
+    const name = this.selectedLot();
+    if (!name) return;
     this.saving.set(true);
     this.error.set('');
+    this.notice.set('');
     try {
-      const body = {
-        message: 'Update shree-maa-hardware stock',
-        branch: STOCK_BRANCH,
-        content: toBase64(JSON.stringify(this.items(), null, 2) + '\n'),
-        ...(this.sha ? { sha: this.sha } : {}),
-      };
-      const res = await firstValueFrom(
-        this.http.put<{ content: { sha: string } }>(STOCK_API_URL, body, { headers: this.headers(), observe: 'response' }),
-      );
-      this.trackRateLimit(res);
-      this.sha = res.body!.content.sha;
+      const lot: LotFile = { info: this.info, itemList: this.items() };
+      this.sha = await this.putJson(name, lot, `Update lot ${name}`, this.sha);
       this.dirty.set(false);
     } catch (e) {
-      if (e instanceof HttpErrorResponse) this.trackRateLimit(e);
-      const status = (e as { status?: number }).status;
+      const status = statusOf(e);
       this.error.set(
         status === 401 || status === 403 || status === 404
           ? 'GitHub refused the save: check the token (needs Contents: read and write on the data repo).'

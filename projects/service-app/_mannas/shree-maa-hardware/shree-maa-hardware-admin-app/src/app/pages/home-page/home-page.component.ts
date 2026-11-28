@@ -5,6 +5,7 @@ import { Component, inject } from '@angular/core';
 
 import { openDialog } from '../../dialogs/dialog-config';
 import { AddItemDialogComponent, NewItem } from '../../dialogs/add-item-dialog';
+import { LotFileDialogComponent } from '../../dialogs/lot-file-dialog';
 import { TokenDialogComponent } from '../../dialogs/token-dialog';
 import { StockItem } from '../../stock/stock-item';
 import { StockService } from '../../stock/stock.service';
@@ -39,6 +40,22 @@ export class HomePageComponent {
     const ref = openDialog<NewItem>(this.dialog, AddItemDialogComponent, '34rem', data);
     ref.closed.subscribe((changed) => {
       if (changed) this.stock.update((items) => items.map((i) => (i.id === id ? { id, ...changed } : i)));
+    });
+  }
+
+  protected selectLot(event: Event) {
+    const select = event.target as HTMLSelectElement;
+    if (this.stock.dirty() && !confirm('Discard unsaved changes and switch lot?')) {
+      select.value = this.stock.selectedLot();
+      return;
+    }
+    this.stock.selectLot(select.value);
+  }
+
+  protected openLotDialog() {
+    const ref = openDialog<string>(this.dialog, LotFileDialogComponent, '28rem');
+    ref.closed.subscribe((name) => {
+      if (name) this.stock.createLotFile(name);
     });
   }
 

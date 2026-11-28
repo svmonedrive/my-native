@@ -1,5 +1,14 @@
 <header class="bar">
   <h2>Stock</h2>
+  <div class="lot-pick">
+    <label for="lot-select">Lot</label>
+    <select id="lot-select" [value]="stock.selectedLot()" [disabled]="stock.loading() || !stock.lots().length" (change)="selectLot($event)">
+      @for (lot of stock.lots(); track lot) {
+        <option [value]="lot" [selected]="lot === stock.selectedLot()">{{ lot }}</option>
+      }
+    </select>
+    <button type="button" (click)="openLotDialog()" [disabled]="!stock.hasToken() || stock.saving()">Add new lot file</button>
+  </div>
   <div>
     <button type="button" (click)="stock.load()" [disabled]="stock.loading()">Reload</button>
     <button type="button" class="primary" (click)="stock.save()" [disabled]="!stock.dirty() || !stock.hasToken() || stock.saving()">
@@ -17,6 +26,9 @@
 
 @if (stock.dirty()) {
   <p class="notice">Unsaved changes.</p>
+}
+@if (stock.notice()) {
+  <p class="notice">{{ stock.notice() }}</p>
 }
 @if (stock.error()) {
   <p class="error">{{ stock.error() }}</p>
@@ -60,7 +72,7 @@
         <td cdk-cell *cdkCellDef="let item" class="num">{{ item.quantity * item.price | currency: 'INR' }}</td>
       </ng-container>
       <ng-container cdkColumnDef="actions">
-        <th cdk-header-cell *cdkHeaderCellDef class="actions"><button type="button" class="primary" (click)="openAddDialog()">Add item</button></th>
+        <th cdk-header-cell *cdkHeaderCellDef class="actions"><button type="button" class="primary" (click)="openAddDialog()" [disabled]="!stock.selectedLot()">Add item</button></th>
         <td cdk-cell *cdkCellDef="let item" class="actions">
           <button type="button" (click)="openEditDialog(item)">Edit</button>
           <button type="button" class="danger" (click)="remove(item)">Delete</button>
@@ -71,7 +83,7 @@
       <tr cdk-row *cdkRowDef="let row; columns: columns"></tr>
     </table>
     @if (!stock.items().length) {
-      <p class="empty">No stock items.</p>
+      <p class="empty">{{ stock.selectedLot() ? 'No stock items in this lot.' : 'No lot yet: create one with "Add new lot file".' }}</p>
     }
   </div>
 }
