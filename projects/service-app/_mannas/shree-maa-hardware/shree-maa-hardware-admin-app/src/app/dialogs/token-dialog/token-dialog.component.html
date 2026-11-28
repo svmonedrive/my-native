@@ -1,0 +1,13 @@
+<h3>GitHub token</h3>
+<p>
+  Fine-grained token for the data repo only, with Contents: read and write. It is kept in this browser only.
+  {{ stock.hasToken() ? 'A token is saved.' : 'No token saved yet.' }}
+</p>
+<input type="password" placeholder="github_pat_..." autofocus [value]="value()" (input)="setValue($event)" />
+<div class="actions">
+  @if (stock.hasToken()) {
+    <button type="button" (click)="remove()">Remove token</button>
+  }
+  <button type="button" (click)="cancel()">Cancel</button>
+  <button type="button" (click)="save()" [disabled]="!value().trim()">Save token</button>
+</div>

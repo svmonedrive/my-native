@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  width: 28rem;
+  max-width: 100%;
+  padding: 1.25rem;
+  border-radius: .75rem;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+h3, p { margin: 0; }
+.actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }

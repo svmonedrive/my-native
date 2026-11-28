@@ -1,1 +1,15 @@
 :host { display: block; padding: 1rem; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.bar button + button { margin-left: .5rem; }
+.card { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; }
+.card p { flex-basis: 100%; margin: 0; }
+.add input { max-width: 9rem; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+td input { width: 6rem; text-align: right; }
+.num { text-align: right; white-space: nowrap; }
+.notice { color: #b9770e; }
+.error { color: #c0392b; }
+.token-btn { background: #c0392b; border-color: #c0392b; color: #fff; }
+.token-btn.has-token { background: #1e8e5a; border-color: #1e8e5a; }

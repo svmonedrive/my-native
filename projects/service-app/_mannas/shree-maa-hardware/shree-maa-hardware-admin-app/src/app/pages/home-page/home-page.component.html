@@ -1,3 +1,63 @@
-<h2>Home</h2>
-<p>Welcome, {{ auth.user()?.displayName ?? auth.user()?.email }}</p>
-<button type="button" (click)="logout()">Sign out</button>
+<header class="bar">
+  <h2>Stock</h2>
+  <div>
+    <button type="button" (click)="stock.load()" [disabled]="stock.loading()">Reload</button>
+    <button type="button" (click)="stock.save()" [disabled]="!stock.dirty() || !stock.hasToken() || stock.saving()">
+      {{ stock.saving() ? 'Saving...' : 'Save to GitHub' }}
+    </button>
+    <button type="button" class="token-btn" [class.has-token]="stock.hasToken()" (click)="openTokenDialog()">Token</button>
+  </div>
+</header>
+
+@if (stock.dirty()) {
+  <p class="notice">Unsaved changes.</p>
+}
+@if (stock.error()) {
+  <p class="error">{{ stock.error() }}</p>
+}
+
+<form [formRoot]="f" class="card add">
+  <input placeholder="Name" [formField]="f.name" />
+  <input placeholder="Category" [formField]="f.category" />
+  <input type="number" placeholder="Qty" [formField]="f.quantity" />
+  <input placeholder="Unit" [formField]="f.unit" />
+  <input type="number" placeholder="Price" [formField]="f.price" />
+  <button type="submit">Add item</button>
+</form>
+
+@if (stock.loading()) {
+  <p>Loading stock...</p>
+} @else {
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th class="num">Quantity</th>
+          <th>Unit</th>
+          <th class="num">Price</th>
+          <th class="num">Value</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of stock.items(); track item.id; let i = $index) {
+          <tr>
+            <td>{{ i + 1 }}</td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.category }}</td>
+            <td class="num"><input type="number" min="0" [value]="item.quantity" (change)="setNumber(item, 'quantity', $event)" /></td>
+            <td>{{ item.unit }}</td>
+            <td class="num"><input type="number" min="0" [value]="item.price" (change)="setNumber(item, 'price', $event)" /></td>
+            <td class="num">{{ item.quantity * item.price | currency: 'INR' }}</td>
+            <td><button type="button" (click)="remove(item)">Delete</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8">No stock items.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
