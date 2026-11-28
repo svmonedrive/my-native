@@ -19,6 +19,7 @@ export function openDialog<R = unknown, C = unknown>(
     minWidth: '20rem',
     maxWidth: '95vw',
     maxHeight: '95vh',
+    autoFocus: 'input, select, textarea',
     data,
   });
 }

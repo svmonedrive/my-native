@@ -1,0 +1,49 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkTableModule } from '@angular/cdk/table';
+import { CurrencyPipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
+
+import { openDialog } from '../../../dialogs/dialog-config';
+import { AddItemDialogComponent, NewItem } from '../../../dialogs/add-item-dialog';
+import { StockItem } from '../../../stock/stock-item';
+import { StockService } from '../../../stock/stock.service';
+
+@Component({
+  selector: 'app-stock-table',
+  imports: [CdkTableModule, CurrencyPipe],
+  templateUrl: './stock-table.component.html',
+  styleUrl: './stock-table.component.scss',
+})
+export class StockTableComponent {
+  protected readonly stock = inject(StockService);
+
+  private readonly dialog = inject(Dialog);
+
+  protected readonly columns = ['index', 'name', 'category', 'quantity', 'unit', 'price', 'value', 'actions'];
+  protected readonly trackById = (_: number, item: StockItem) => item.id;
+
+  protected openAddDialog() {
+    const ref = openDialog<NewItem>(this.dialog, AddItemDialogComponent, '34rem');
+    ref.closed.subscribe((item) => {
+      if (item) this.stock.update((items) => [...items, { id: crypto.randomUUID(), ...item }]);
+    });
+  }
+
+  protected openEditDialog(item: StockItem) {
+    const { id, ...data } = item;
+    const ref = openDialog<NewItem>(this.dialog, AddItemDialogComponent, '34rem', data);
+    ref.closed.subscribe((changed) => {
+      if (changed) this.stock.update((items) => items.map((i) => (i.id === id ? { id, ...changed } : i)));
+    });
+  }
+
+  protected setNumber(item: StockItem, key: 'quantity' | 'price', event: Event) {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isFinite(value) || value < 0) return;
+    this.stock.update((items) => items.map((i) => (i.id === item.id ? { ...i, [key]: value } : i)));
+  }
+
+  protected remove(item: StockItem) {
+    if (confirm(`Delete "${item.name}"?`)) this.stock.update((items) => items.filter((i) => i.id !== item.id));
+  }
+}

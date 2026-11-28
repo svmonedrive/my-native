@@ -1,0 +1,18 @@
+:host { display: block; }
+.bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: .5rem 1.5rem; border-radius: 999px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  box-shadow: 0 1px 3px color-mix(in srgb, currentColor 15%, transparent);
+}
+.bar h2 { margin: 0; }
+.lot-pick { display: flex; align-items: center; gap: .5rem; }
+.lot-pick select { min-width: 10rem; height: 2.25rem; }
+.bar button + button { margin-left: .5rem; }
+.token-btn { background: #b3261e; color: #fff; }
+.token-btn:hover:not(:disabled) { background: color-mix(in srgb, #b3261e 85%, black); }
+.token-btn.has-token { background: #1e8e5a; }
+.token-btn.has-token:hover:not(:disabled) { background: color-mix(in srgb, #1e8e5a 85%, black); }
+.rate { margin: .25rem 1.5rem 0; text-align: right; font-size: .85rem; opacity: .75; }
+.rate.low { color: #c0392b; opacity: 1; }

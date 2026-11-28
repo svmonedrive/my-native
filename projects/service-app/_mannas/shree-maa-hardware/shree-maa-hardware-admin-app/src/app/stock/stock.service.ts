@@ -165,7 +165,7 @@ export class StockService {
       const index = await this.getJson<unknown>(LOT_INDEX_NAME);
       const lots = toEntries(index?.data).map((e) => e.fileName);
       this.lots.set(lots);
-      if (!lots.includes(this.selectedLot())) this.selectedLot.set(lots[lots.length - 1] ?? '');
+      if (!lots.includes(this.selectedLot())) this.selectedLot.set(lots[0] ?? '');
       await this.loadSelected();
     } catch {
       this.error.set('Could not load the lot list.');
@@ -227,10 +227,10 @@ export class StockService {
         }
         throw e;
       }
-      // Append to the index (created when missing).
+      // Add to the top of the index (created when missing).
       const index = await this.getJson<unknown>(LOT_INDEX_NAME);
       const entries = toEntries(index?.data);
-      if (!entries.some((e) => e.fileName === name)) entries.push({ fileName: name, info: lot.info });
+      if (!entries.some((e) => e.fileName === name)) entries.unshift({ fileName: name, info: lot.info });
       await this.putJson(LOT_INDEX_NAME, entries, `Add ${name} to lot index`, index?.sha ?? null);
 
       this.lots.set(entries.map((e) => e.fileName));

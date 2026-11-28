@@ -1,28 +1,4 @@
-<header class="bar">
-  <h2>Stock</h2>
-  <div class="lot-pick">
-    <label for="lot-select">Lot</label>
-    <select id="lot-select" [value]="stock.selectedLot()" [disabled]="stock.loading() || !stock.lots().length" (change)="selectLot($event)">
-      @for (lot of stock.lots(); track lot) {
-        <option [value]="lot" [selected]="lot === stock.selectedLot()">{{ lot }}</option>
-      }
-    </select>
-    <button type="button" (click)="openLotDialog()" [disabled]="!stock.hasToken() || stock.saving()">Add new lot file</button>
-  </div>
-  <div>
-    <button type="button" (click)="stock.load()" [disabled]="stock.loading()">Reload</button>
-    <button type="button" class="primary" (click)="stock.save()" [disabled]="!stock.dirty() || !stock.hasToken() || stock.saving()">
-      {{ stock.saving() ? 'Saving...' : 'Save to GitHub' }}
-    </button>
-    <button type="button" class="token-btn" [class.has-token]="stock.hasToken()" (click)="openTokenDialog()">Token</button>
-  </div>
-</header>
-
-@if (stock.rateLimit(); as rl) {
-  <p class="rate" [class.low]="rl.remaining <= 5">
-    GitHub API: {{ rl.remaining }} of {{ rl.limit }} requests left, resets at {{ rl.resetAt | date: 'shortTime' }}
-  </p>
-}
+<app-header-toolbar />
 
 @if (stock.dirty()) {
   <p class="notice">Unsaved changes.</p>
@@ -34,56 +10,4 @@
   <p class="error">{{ stock.error() }}</p>
 }
 
-@if (stock.loading()) {
-  <p>Loading stock...</p>
-} @else {
-  <div class="table-wrap">
-    <table cdk-table [dataSource]="stock.items()" [trackBy]="trackById">
-      <ng-container cdkColumnDef="index">
-        <th cdk-header-cell *cdkHeaderCellDef>#</th>
-        <td cdk-cell *cdkCellDef="let item; let i = index">{{ i + 1 }}</td>
-      </ng-container>
-      <ng-container cdkColumnDef="name">
-        <th cdk-header-cell *cdkHeaderCellDef>Name</th>
-        <td cdk-cell *cdkCellDef="let item">{{ item.name }}</td>
-      </ng-container>
-      <ng-container cdkColumnDef="category">
-        <th cdk-header-cell *cdkHeaderCellDef>Category</th>
-        <td cdk-cell *cdkCellDef="let item">{{ item.category }}</td>
-      </ng-container>
-      <ng-container cdkColumnDef="quantity">
-        <th cdk-header-cell *cdkHeaderCellDef class="num">Quantity</th>
-        <td cdk-cell *cdkCellDef="let item" class="num">
-          <input type="number" min="0" [value]="item.quantity" (change)="setNumber(item, 'quantity', $event)" />
-        </td>
-      </ng-container>
-      <ng-container cdkColumnDef="unit">
-        <th cdk-header-cell *cdkHeaderCellDef>Unit</th>
-        <td cdk-cell *cdkCellDef="let item">{{ item.unit }}</td>
-      </ng-container>
-      <ng-container cdkColumnDef="price">
-        <th cdk-header-cell *cdkHeaderCellDef class="num">Price</th>
-        <td cdk-cell *cdkCellDef="let item" class="num">
-          <input type="number" min="0" [value]="item.price" (change)="setNumber(item, 'price', $event)" />
-        </td>
-      </ng-container>
-      <ng-container cdkColumnDef="value">
-        <th cdk-header-cell *cdkHeaderCellDef class="num">Value</th>
-        <td cdk-cell *cdkCellDef="let item" class="num">{{ item.quantity * item.price | currency: 'INR' }}</td>
-      </ng-container>
-      <ng-container cdkColumnDef="actions">
-        <th cdk-header-cell *cdkHeaderCellDef class="actions"><button type="button" class="primary" (click)="openAddDialog()" [disabled]="!stock.selectedLot()">Add item</button></th>
-        <td cdk-cell *cdkCellDef="let item" class="actions">
-          <button type="button" (click)="openEditDialog(item)">Edit</button>
-          <button type="button" class="danger" (click)="remove(item)">Delete</button>
-        </td>
-      </ng-container>
-
-      <tr cdk-header-row *cdkHeaderRowDef="columns"></tr>
-      <tr cdk-row *cdkRowDef="let row; columns: columns"></tr>
-    </table>
-    @if (!stock.items().length) {
-      <p class="empty">{{ stock.selectedLot() ? 'No stock items in this lot.' : 'No lot yet: create one with "Add new lot file".' }}</p>
-    }
-  </div>
-}
+<app-stock-table />

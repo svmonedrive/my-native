@@ -1,0 +1,25 @@
+<header class="bar">
+  <h2>Stock</h2>
+  <div class="lot-pick">
+    <label for="lot-select">Lot</label>
+    <select id="lot-select" [value]="stock.selectedLot()" [disabled]="stock.loading() || !stock.lots().length" (change)="selectLot($event)">
+      @for (lot of stock.lots(); track lot) {
+        <option [value]="lot" [selected]="lot === stock.selectedLot()">{{ lot }}</option>
+      }
+    </select>
+    <button type="button" (click)="openLotDialog()" [disabled]="!stock.hasToken() || stock.saving()">Add new lot file</button>
+  </div>
+  <div>
+    <button type="button" (click)="stock.load()" [disabled]="stock.loading()">Reload</button>
+    <button type="button" class="primary" (click)="stock.save()" [disabled]="!stock.dirty() || !stock.hasToken() || stock.saving()">
+      {{ stock.saving() ? 'Saving...' : 'Save to GitHub' }}
+    </button>
+    <button type="button" class="token-btn" [class.has-token]="stock.hasToken()" (click)="openTokenDialog()">Token</button>
+  </div>
+</header>
+
+@if (stock.rateLimit(); as rl) {
+  <p class="rate" [class.low]="rl.remaining <= 5">
+    GitHub API: {{ rl.remaining }} of {{ rl.limit }} requests left, resets at {{ rl.resetAt | date: 'shortTime' }}
+  </p>
+}
