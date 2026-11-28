@@ -1,1 +1,6 @@
 <h1>Mannas One App</h1>
+<ul>
+  @for (app of apps; track app.path) {
+    <li><a [href]="app.url">{{ app.nameKey | t }}</a></li>
+  }
+</ul>

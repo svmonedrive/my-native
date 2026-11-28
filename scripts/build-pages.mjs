@@ -34,6 +34,22 @@ const byKind = (kind) =>
 
 const hosts = byKind('host-app');
 const services = byKind('service-app');
+
+/** Folders below projects/ for a project, e.g. ['service-app', '_mannas', 'khata-book-app']. */
+const folderOf = (project) => angularJson.projects[project].root.replace(/\\/g, '/').split('/').slice(1);
+
+/**
+ * Services inside a `_<group>` folder (projects/service-app/_<group>/...) are private: they are built only for hosts
+ * whose folder starts with `_<group>-` (e.g. _mannas -> _mannas-one-app), and such a host builds only its own group's services.
+ * All other hosts build the shared services.
+ */
+function servicesFor(host) {
+  const hostFolder = folderOf(host)[1];
+  return services.filter((service) => {
+    const group = folderOf(service)[1];
+    return group.startsWith('_') ? hostFolder.startsWith(`${group}-`) : !hostFolder.startsWith('_');
+  });
+}
 if (!hosts.length) throw new Error('No host apps found under projects/host-app.');
 
 const slug = (name) => name.replace(/-app$/, '');
@@ -58,7 +74,7 @@ for (const host of hosts) {
   const hostSlug = slug(host);
   console.log(`\n=== Host: ${hostSlug} ===`);
   build(host, baseOf(hostSlug), join(outDir, hostSlug));
-  for (const service of services) {
+  for (const service of servicesFor(host)) {
     const serviceSlug = slug(service);
     console.log(`\n--- ${hostSlug} / ${serviceSlug} ---`);
     build(service, baseOf(hostSlug, serviceSlug), join(outDir, hostSlug, serviceSlug));

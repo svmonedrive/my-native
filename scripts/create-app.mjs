@@ -13,6 +13,13 @@
 //   angular.json, package.json, tsconfig.json, SERVICE_APPS + messages in a-common-lib,
 //   and the service is excluded from every host's service-worker navigation.
 //
+// Private service groups (service apps only), e.g. `--group=_mannas` or `--group=_mannas/shree-maa-hardware`:
+//   npm run create:service:app -- khata-book "Khata Book" --group=_mannas
+//   The app goes to projects/service-app/<group>/<name>-app, takes the next free port of the group's range
+//   (see GROUPS below), is tied to the group's host in the catalog (shown/built only there) and is added to the
+//   group's start script (e.g. `npm run start:mannas`) instead of the global `start`.
+//   Without the flag the script asks for the group (Enter = none).
+//
 // Nothing is overwritten: the script stops if the app already exists.
 
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -28,13 +35,48 @@ const TEMPLATES = {
   service: { dir: 'service-app', template: 'trendhub', portBase: 6200 },
 };
 
+/**
+ * Private service groups, keyed by the first folder below projects/service-app.
+ *   host:        slug of the host that owns the group's services (SERVICE_APPS `host`)
+ *   portBase:    host runs on portBase, services on portBase + 1, + 2, ...
+ *   startScript: package.json script that starts the group's host and all its services
+ *   hostScript:  package.json script of the group's host
+ */
+const GROUPS = {
+  _mannas: { host: 'mannas-one', portBase: 9200, startScript: 'start:mannas', hostScript: 'start:host:mannas-one' },
+};
+
 // ---------- args ----------
-const [kind, nameArg, displayArg] = process.argv.slice(2);
+const rawArgs = process.argv.slice(2);
+const flags = Object.fromEntries(
+  rawArgs.filter((a) => a.startsWith('--')).map((a) => {
+    const [key, ...value] = a.slice(2).split('=');
+    return [key, value.join('=')];
+  }),
+);
+const [kind, nameArg, displayArg] = rawArgs.filter((a) => !a.startsWith('--'));
 if (!TEMPLATES[kind]) {
-  console.error('Usage: node scripts/create-app.mjs <host|service> [name] ["Display Name"]');
+  console.error('Usage: node scripts/create-app.mjs <host|service> [name] ["Display Name"] [--group=<_group[/subfolder]>]');
   process.exit(1);
 }
 const { dir, template, portBase } = TEMPLATES[kind];
+
+/** Group folder below projects/service-app, e.g. `_mannas` or `_mannas/shree-maa-hardware` ('' = none). */
+let groupPath = (flags.group ?? '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+const groupOf = (path) => GROUPS[path.split('/')[0]];
+function groupProblem(path) {
+  if (!path) return null;
+  if (kind !== 'service') return 'Groups only exist for service apps.';
+  if (!groupOf(path)) return `Unknown group "${path.split('/')[0]}". Known groups: ${Object.keys(GROUPS).join(', ')} (add new ones to GROUPS in this script).`;
+  return null;
+}
+{
+  const problem = groupProblem(groupPath);
+  if (problem) {
+    console.error(`\n✖ ${problem}`);
+    process.exit(1);
+  }
+}
 const templateProject = `${template}-app`;
 const angularJson = JSON.parse(readFileSync(p('angular.json'), 'utf8'));
 
@@ -49,7 +91,8 @@ function nameProblem(raw) {
     return `"${raw.trim()}" is not valid. Use lowercase letters, digits and dashes, starting with a letter (e.g. "digha" or "new-town").`;
   }
   if (angularJson.projects[`${candidate}-app`]) return `An app called "${candidate}-app" already exists in angular.json.`;
-  if (existsSync(p(`projects/${dir}/${candidate}-app`))) return `projects/${dir}/${candidate}-app already exists.`;
+  const where = `projects/${dir}/${groupPath ? `${groupPath}/` : ''}${candidate}-app`;
+  if (existsSync(p(where))) return `${where} already exists.`;
   return null;
 }
 
@@ -72,6 +115,18 @@ if (nameArg !== undefined && nameArg !== '') {
   });
   const kindLabel = kind === 'host' ? 'host (club)' : 'service';
   console.log(`Creating a new ${kindLabel} app. Press Ctrl+C to cancel.`);
+  if (kind === 'service' && flags.group === undefined) {
+    while (true) {
+      const answer = (await rl.question(`Group folder for a private service (${Object.keys(GROUPS).join(', ')}; press Enter for none):
+> `)).trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+      const problem = groupProblem(answer);
+      if (!problem) {
+        groupPath = answer;
+        break;
+      }
+      console.error(`  ✖ ${problem}`);
+    }
+  }
   for (let attempt = 0; !slug; attempt++) {
     const answer = await rl.question(`Enter the ${kindLabel} app name (e.g. ${kind === 'host' ? 'digha' : 'jobs'}):
 > `);
@@ -89,7 +144,8 @@ if (nameArg !== undefined && nameArg !== '') {
 }
 display ??= titleCase(slug);
 const project = `${slug}-app`;
-const appRoot = `projects/${dir}/${project}`;
+const group = groupPath ? groupOf(groupPath) : undefined;
+const appRoot = `projects/${dir}/${groupPath ? `${groupPath}/` : ''}${project}`;
 
 function fail(message) {
   console.error(`\n✖ ${message}`);
@@ -128,6 +184,7 @@ function rename(text) {
 
 /** Next free port in the 62xx / 72xx series (looks at package.json and at the library's service list). */
 function nextPort() {
+  const portBase = group ? group.portBase : TEMPLATES[kind].portBase; // groups: host on portBase, services above it
   const pkg = readFileSync(p('package.json'), 'utf8');
   const lib = readFileSync(p('projects/a-common-lib/src/lib/service-catalog/service-catalog.ts'), 'utf8');
   const used = [...pkg.matchAll(/--port (\d+)/g), ...lib.matchAll(/devPort: (\d+)/g)]
@@ -164,6 +221,13 @@ function palette() {
 cpSync(p(`projects/${TEMPLATES[kind].dir}/${templateProject}`), p(appRoot), { recursive: true });
 for (const file of walk(p(appRoot))) {
   if (TEXT_FILE.test(file)) editText(file, rename);
+}
+if (groupPath) {
+  // The app sits deeper than its template: tsconfig.json of the workspace is further up.
+  const extra = '../'.repeat(groupPath.split('/').length);
+  for (const name of ['tsconfig.app.json', 'tsconfig.spec.json']) {
+    editText(p(appRoot, name), (t) => t.replace('"../../../tsconfig.json"', `"${extra}../../../tsconfig.json"`));
+  }
 }
 
 if (kind === 'host') {
@@ -309,7 +373,11 @@ export class HomePageComponent {
 // ---------- 2. angular.json ----------
 {
   const templateEntry = angularJson.projects[templateProject];
-  const entry = JSON.parse(JSON.stringify(templateEntry).replaceAll(templateProject, project).replaceAll(`${dir}/${templateProject}`, `${dir}/${project}`));
+  const entry = JSON.parse(
+    JSON.stringify(templateEntry)
+      .replaceAll(templateProject, project)
+      .replaceAll(`projects/${dir}/${project}`, appRoot), // adds the group folder, if any
+  );
   angularJson.projects[project] = entry;
   const original = readFileSync(p('angular.json'), 'utf8');
   writeLike(p('angular.json'), JSON.stringify(angularJson, null, 2) + '\n', original);
@@ -321,22 +389,49 @@ const port = nextPort();
   const original = readFileSync(p('package.json'), 'utf8');
   const pkg = JSON.parse(original);
   const prefix = `start:${kind}:`;
+  const groupScripts = Object.values(GROUPS).map((g) => g.startScript);
   const isStart = (k) => /^start:(service|host):/.test(k);
-  const entries = Object.entries(pkg.scripts).filter(([k]) => k !== 'start');
-  // new script goes after the last one of its kind (else after the last start:* script, else at the end)
-  let at = entries.map(([k]) => k.startsWith(prefix)).lastIndexOf(true);
-  if (at < 0) at = entries.map(([k]) => isStart(k)).lastIndexOf(true);
+  const entries = Object.entries(pkg.scripts).filter(([k]) => k !== 'start' && !groupScripts.includes(k));
+  const commandOf = Object.fromEntries(entries);
+  // A start script belongs to a group when its port is in the group's range (portBase ... portBase + 99).
+  const groupOfScript = (k) => {
+    const n = Number(/--port (\d+)/.exec(commandOf[k] ?? '')?.[1]);
+    return Object.values(GROUPS).find((g) => n >= g.portBase && n < g.portBase + 100);
+  };
+  const isGlobalStart = (k) => isStart(k) && !groupOfScript(k);
+
+  // new script goes after the last one of its kind (else after the last start:* script, else at the end);
+  // a group's service goes after the last script of its group (else after the group's host script)
+  let at;
+  if (group) {
+    at = entries.map(([k]) => isStart(k) && groupOfScript(k) === group).lastIndexOf(true);
+    if (at < 0) at = entries.findIndex(([k]) => k === group.hostScript);
+  } else {
+    at = entries.map(([k]) => isGlobalStart(k) && k.startsWith(prefix)).lastIndexOf(true);
+    if (at < 0) at = entries.map(([k]) => isGlobalStart(k)).lastIndexOf(true);
+  }
   if (at < 0) at = entries.length - 1;
-  entries.splice(at + 1, 0, [`${prefix}${slug}`, `ng serve ${project} --port ${port}`]);
-  // `start` runs every start:service:* and start:host:* script together
-  const startKeys = entries.map(([k]) => k).filter(isStart);
-  const names = startKeys.map((k) => k.split(':').at(-1));
-  const startAll = `concurrently -k -n ${names.join(',')} ${startKeys.map((k) => `"npm:${k}"`).join(' ')}`;
+  const newKey = `${prefix}${slug}`;
+  entries.splice(at + 1, 0, [newKey, `ng serve ${project} --port ${port}`]);
+  commandOf[newKey] = entries[at + 1][1];
+
+  const concurrentlyOf = (keys) =>
+    `concurrently -k -n ${keys.map((k) => k.split(':').slice(2).join(':')).join(',')} ${keys.map((k) => `"npm:${k}"`).join(' ')}`;
+  // `start` runs every global start:service:* and start:host:* script together; each group has its own start script
+  const startKeys = entries.map(([k]) => k).filter(isGlobalStart);
   const lastStart = startKeys.at(-1);
   const scripts = {};
   for (const [k, v] of entries) {
     scripts[k] = v;
-    if (k === lastStart) scripts['start'] = startAll;
+    if (k === lastStart) {
+      scripts['start'] = concurrentlyOf(startKeys);
+      for (const g of Object.values(GROUPS)) {
+        // the group's host first, then its services
+        const keys = entries.map(([key]) => key).filter((key) => isStart(key) && groupOfScript(key) === g);
+        keys.sort((a, b) => Number(b === g.hostScript) - Number(a === g.hostScript));
+        if (keys.length) scripts[g.startScript] = concurrentlyOf(keys);
+      }
+    }
   }
   pkg.scripts = scripts;
   writeLike(p('package.json'), JSON.stringify(pkg, null, 2) + '\n', original);
@@ -353,7 +448,7 @@ if (kind === 'service') {
   editText(p('projects/a-common-lib/src/lib/service-catalog/service-catalog.ts'), (t) => {
     const lines = t.split('\n');
     const last = lines.map((l) => /^\s*\{ path: '/.test(l)).lastIndexOf(true);
-    lines.splice(last + 1, 0, `  { path: '${slug}', devPort: ${port} },`);
+    lines.splice(last + 1, 0, `  { path: '${slug}', devPort: ${port}${group ? `, host: '${group.host}'` : ''} },`);
     return lines.join('\n');
   });
 
@@ -371,7 +466,8 @@ if (kind === 'service') {
   });
 
   // Hosts' service workers must not answer navigations to the service's folder with the host's index.html.
-  for (const file of walk(p('projects/host-app')).filter((f) => f.endsWith('ngsw-config.json'))) {
+  // (A group's private service is only built under its own host, which has no service worker, so nothing to do.)
+  for (const file of group ? [] : walk(p('projects/host-app')).filter((f) => f.endsWith('ngsw-config.json'))) {
     editText(file, (t) => {
       if (t.includes(`"!/${slug}/**"`)) return t;
       const matches = [...t.matchAll(/"!\/[\w-]+\/\*\*"/g)];
@@ -385,7 +481,7 @@ if (kind === 'service') {
 
 // ---------- done ----------
 console.log(`\n✔ Created ${kind} app "${project}" in ${appRoot}`);
-console.log(`  port ${port}  →  npm run start:${kind}:${slug}   (also included in npm start)`);
+console.log(`  port ${port}  →  npm run start:${kind}:${slug}   (also included in ${group ? `npm run ${group.startScript}` : "npm start"})`);
 if (kind === 'host') {
   console.log('\nNext steps for the host:');
   console.log(`  - texts:   ${appRoot}/src/app/app.i18n.ts   (Bengali/Hindi club name + address are placeholders)`);
