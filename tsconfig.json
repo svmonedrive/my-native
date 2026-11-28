@@ -32,6 +32,8 @@
     { "path": "./projects/host-app/kakdwip-app/tsconfig.spec.json" },
     { "path": "./projects/host-app/namkhana-app/tsconfig.app.json" },
     { "path": "./projects/host-app/namkhana-app/tsconfig.spec.json" },
+    { "path": "./projects/host-app/_mannas-one-app/tsconfig.app.json" },
+    { "path": "./projects/host-app/_mannas-one-app/tsconfig.spec.json" },
     { "path": "./projects/service-app/doctors-app/tsconfig.app.json" },
     { "path": "./projects/service-app/doctors-app/tsconfig.spec.json" },
     { "path": "./projects/service-app/landhub-app/tsconfig.app.json" },
@@ -39,6 +41,14 @@
     { "path": "./projects/service-app/matrimony-app/tsconfig.app.json" },
     { "path": "./projects/service-app/matrimony-app/tsconfig.spec.json" },
     { "path": "./projects/service-app/trendhub-app/tsconfig.app.json" },
-    { "path": "./projects/service-app/trendhub-app/tsconfig.spec.json" }
+    { "path": "./projects/service-app/trendhub-app/tsconfig.spec.json" },
+    { "path": "./projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-client-app/tsconfig.app.json" },
+    { "path": "./projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-client-app/tsconfig.spec.json" },
+    { "path": "./projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-manager-app/tsconfig.app.json" },
+    { "path": "./projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-manager-app/tsconfig.spec.json" },
+    { "path": "./projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-admin-app/tsconfig.app.json" },
+    { "path": "./projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-admin-app/tsconfig.spec.json" },
+    { "path": "./projects/service-app/_mannas/khata-book-app/tsconfig.app.json" },
+    { "path": "./projects/service-app/_mannas/khata-book-app/tsconfig.spec.json" }
   ]
 }

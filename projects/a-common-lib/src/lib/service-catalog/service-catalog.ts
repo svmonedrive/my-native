@@ -29,6 +29,10 @@ export const SERVICE_APPS: readonly ServiceApp[] = [
   { path: 'matrimony', devPort: 6202 },
   { path: 'landhub', devPort: 6203 },
   { path: 'doctors', devPort: 6204 },
+  { path: 'shree-maa-hardware-client', devPort: 6205 },
+  { path: 'shree-maa-hardware-manager', devPort: 6206 },
+  { path: 'shree-maa-hardware-admin', devPort: 6207 },
+  { path: 'khata-book', devPort: 6208 },
 ];
 
 /** Dev: each app runs on its own port. Production: served under <base href>/<path>/ (relative, so it works on any host path). */

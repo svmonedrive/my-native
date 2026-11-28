@@ -548,6 +548,346 @@
           "builder": "@angular/build:unit-test"
         }
       }
+    },
+    "mannas-one-app": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/host-app/_mannas-one-app",
+      "sourceRoot": "projects/host-app/_mannas-one-app/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/host-app/_mannas-one-app/src/main.ts",
+            "tsConfig": "projects/host-app/_mannas-one-app/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/host-app/_mannas-one-app/public"
+              }
+            ],
+            "styles": [
+              "projects/host-app/_mannas-one-app/src/styles.scss"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "mannas-one-app:build:production"
+            },
+            "development": {
+              "buildTarget": "mannas-one-app:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "shree-maa-hardware-client-app": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-client-app",
+      "sourceRoot": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-client-app/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-client-app/src/main.ts",
+            "tsConfig": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-client-app/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-client-app/public"
+              }
+            ],
+            "styles": [
+              "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-client-app/src/styles.scss"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "shree-maa-hardware-client-app:build:production"
+            },
+            "development": {
+              "buildTarget": "shree-maa-hardware-client-app:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "shree-maa-hardware-manager-app": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-manager-app",
+      "sourceRoot": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-manager-app/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-manager-app/src/main.ts",
+            "tsConfig": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-manager-app/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-manager-app/public"
+              }
+            ],
+            "styles": [
+              "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-manager-app/src/styles.scss"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "shree-maa-hardware-manager-app:build:production"
+            },
+            "development": {
+              "buildTarget": "shree-maa-hardware-manager-app:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "shree-maa-hardware-admin-app": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-admin-app",
+      "sourceRoot": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-admin-app/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-admin-app/src/main.ts",
+            "tsConfig": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-admin-app/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-admin-app/public"
+              }
+            ],
+            "styles": [
+              "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-admin-app/src/styles.scss"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "shree-maa-hardware-admin-app:build:production"
+            },
+            "development": {
+              "buildTarget": "shree-maa-hardware-admin-app:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "khata-book-app": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/service-app/_mannas/khata-book-app",
+      "sourceRoot": "projects/service-app/_mannas/khata-book-app/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/service-app/_mannas/khata-book-app/src/main.ts",
+            "tsConfig": "projects/service-app/_mannas/khata-book-app/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/service-app/_mannas/khata-book-app/public"
+              }
+            ],
+            "styles": [
+              "projects/service-app/_mannas/khata-book-app/src/styles.scss"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "khata-book-app:build:production"
+            },
+            "development": {
+              "buildTarget": "khata-book-app:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
     }
   }
 }

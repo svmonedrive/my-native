@@ -9,7 +9,11 @@
     "!/trendhub/**",
     "!/matrimony/**",
     "!/landhub/**",
-    "!/doctors/**"
+    "!/doctors/**",
+    "!/shree-maa-hardware-client/**",
+    "!/shree-maa-hardware-manager/**",
+    "!/shree-maa-hardware-admin/**",
+    "!/khata-book/**"
   ],
   "assetGroups": [
     {
