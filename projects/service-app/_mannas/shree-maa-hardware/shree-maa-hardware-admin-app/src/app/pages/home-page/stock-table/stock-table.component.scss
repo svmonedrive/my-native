@@ -10,3 +10,38 @@ td input { width: 6rem; height: 2.25rem; text-align: right; }
 .num { text-align: right; white-space: nowrap; }
 .actions { text-align: right; white-space: nowrap; }
 .actions button + button { margin-left: .5rem; }
+.lot-chip {
+  display: inline-flex;
+  align-items: center;
+  min-width: 10rem;
+  height: 2.25rem;
+  margin: .75rem 0 .5rem;
+  padding: 0 2.25rem 0 1.1rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lot-chip:disabled { cursor: default; opacity: .6; }
+.lot-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 10rem;
+  max-height: 20rem;
+  overflow-y: auto;
+  margin-top: .25rem;
+  padding: .35rem;
+  border-radius: 1rem;
+  border: 1px solid var(--m-divider, color-mix(in srgb, currentColor 12%, transparent));
+  background: var(--m-surface, Canvas);
+  color: var(--m-text, CanvasText);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+}
+.lot-option { justify-content: flex-start; width: 100%; border-radius: .75rem; text-align: left; color: inherit; }
+.lot-option:hover, .lot-option.cdk-focused { background: color-mix(in srgb, currentColor 10%, transparent); }
+.lot-option.selected { font-weight: 700; background: color-mix(in srgb, currentColor 14%, transparent); }

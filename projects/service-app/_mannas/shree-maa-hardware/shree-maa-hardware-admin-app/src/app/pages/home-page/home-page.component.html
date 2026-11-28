@@ -1,8 +1,5 @@
 <app-header-toolbar />
 
-@if (stock.dirty()) {
-  <p class="notice">Unsaved changes.</p>
-}
 @if (stock.notice()) {
   <p class="notice">{{ stock.notice() }}</p>
 }

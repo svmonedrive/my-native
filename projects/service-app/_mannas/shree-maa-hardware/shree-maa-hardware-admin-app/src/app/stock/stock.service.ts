@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders, HttpResponse } from '@angul
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { NewLot } from '../dialogs/lot-file-dialog';
 import { StockItem } from './stock-item';
 import { LOT_INDEX_NAME, STOCK_BRANCH, TOKEN_KEY, lotApiUrl } from './stock.config';
 
@@ -207,7 +208,7 @@ export class StockService {
   }
 
   /** Creates `<name>.json` ({ info, itemList }), adds the name to lot-index.json and selects it. */
-  async createLotFile(name: string): Promise<boolean> {
+  async createLotFile({ name, ...costs }: NewLot): Promise<boolean> {
     this.error.set('');
     this.notice.set('');
     if (!/^[\w][\w .-]*$/.test(name) || name.endsWith('.') || name.toLowerCase() === LOT_INDEX_NAME) {
@@ -216,7 +217,8 @@ export class StockService {
     }
     this.saving.set(true);
     try {
-      const lot: LotFile = { info: { name, createdAt: new Date().toISOString() }, itemList: [] };
+      // The lot file's info holds only the costs: name and date are the file name itself.
+      const lot: LotFile = { info: { ...costs }, itemList: [] };
       let sha: string;
       try {
         sha = await this.putJson(name, lot, `Add lot file ${name}`, null);

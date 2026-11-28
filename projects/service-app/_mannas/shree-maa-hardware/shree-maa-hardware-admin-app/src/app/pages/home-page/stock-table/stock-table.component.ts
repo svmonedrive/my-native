@@ -1,4 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenuModule } from '@angular/cdk/menu';
 import { CdkTableModule } from '@angular/cdk/table';
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
@@ -10,7 +11,7 @@ import { StockService } from '../../../stock/stock.service';
 
 @Component({
   selector: 'app-stock-table',
-  imports: [CdkTableModule, CurrencyPipe],
+  imports: [CdkMenuModule, CdkTableModule, CurrencyPipe],
   templateUrl: './stock-table.component.html',
   styleUrl: './stock-table.component.scss',
 })
@@ -21,6 +22,12 @@ export class StockTableComponent {
 
   protected readonly columns = ['index', 'name', 'category', 'quantity', 'unit', 'price', 'value', 'actions'];
   protected readonly trackById = (_: number, item: StockItem) => item.id;
+
+  protected selectLot(lot: string) {
+    if (lot === this.stock.selectedLot()) return;
+    if (this.stock.dirty() && !confirm('Discard unsaved changes and switch lot?')) return;
+    this.stock.selectLot(lot);
+  }
 
   protected openAddDialog() {
     const ref = openDialog<NewItem>(this.dialog, AddItemDialogComponent, '34rem');

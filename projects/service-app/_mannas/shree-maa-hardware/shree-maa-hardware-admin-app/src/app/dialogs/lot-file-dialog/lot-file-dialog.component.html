@@ -8,6 +8,13 @@
   <input id="lot-name" autofocus [formField]="f.name" />
   <p class="hint">Saved to GitHub as {{ model().name.trim() || '...' }}.json</p>
 
+  @for (c of costFields; track c.key) {
+    <label [for]="'lot-' + c.key">{{ c.label }} (INR)</label>
+    <input [id]="'lot-' + c.key" type="number" [formField]="f[c.key]" />
+  }
+  <label for="lot-total">Total cost (INR)</label>
+  <input id="lot-total" type="number" readonly [value]="totalCost()" />
+
   <div class="actions">
     <button type="button" (click)="cancel()">Cancel</button>
     <button type="submit" class="primary">Save</button>
