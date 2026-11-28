@@ -28,3 +28,8 @@ h3, p { margin: 0; }
   line-height: 1;
 }
 label { font-size: .75rem; font-weight: 500; letter-spacing: .04em; color: color-mix(in srgb, currentColor 70%, transparent); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field { display: flex; flex-direction: column; gap: .35rem; }
+.field.wide { grid-column: 1 / -1; }
+@media (max-width: 36rem) { .grid { grid-template-columns: 1fr; } }
+input[readonly] { background: color-mix(in srgb, currentColor 8%, transparent); cursor: default; }

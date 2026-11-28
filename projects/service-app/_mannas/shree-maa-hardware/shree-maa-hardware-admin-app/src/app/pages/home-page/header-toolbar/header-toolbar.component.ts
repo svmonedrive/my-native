@@ -21,7 +21,7 @@ export class HeaderToolbarComponent {
   private readonly dialog = inject(Dialog);
 
   protected openLotDialog() {
-    const ref = openDialog<NewLot>(this.dialog, LotFileDialogComponent, '28rem');
+    const ref = openDialog<NewLot>(this.dialog, LotFileDialogComponent, '34rem');
     ref.closed.subscribe((lot) => {
       if (lot) this.stock.createLotFile(lot);
     });

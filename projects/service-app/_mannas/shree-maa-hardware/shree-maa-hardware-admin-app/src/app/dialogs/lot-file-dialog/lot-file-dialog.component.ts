@@ -23,10 +23,10 @@ export interface NewLot {
 }
 
 const COST_FIELDS = [
+  { key: 'gstCost', label: 'GST cost' },
   { key: 'giCost', label: 'GI cost' },
   { key: 'transportCost', label: 'Transport cost' },
   { key: 'unloadCost', label: 'Unload cost' },
-  { key: 'gstCost', label: 'GST cost' },
   { key: 'additionalCost', label: 'Additional cost' },
 ] as const;
 
