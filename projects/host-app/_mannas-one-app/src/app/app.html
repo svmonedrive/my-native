@@ -1,6 +1,27 @@
-<h1>Mannas One App</h1>
-<ul>
-  @for (app of apps; track app.path) {
-    <li><a [href]="app.url">{{ app.nameKey | t }}</a></li>
-  }
-</ul>
+<header class="hero">
+  <div class="hero__inner">
+    <span class="hero__badge">Mannas One</span>
+    <h1>All your Mannas apps,<br />in one place</h1>
+    <p>Pick an app below to get started.</p>
+  </div>
+</header>
+
+<main class="content">
+  <ul class="grid">
+    @for (card of cards; track card.app.path) {
+      <li>
+        <a class="card" [href]="card.app.url" [style.--accent]="card.accent">
+          <span class="card__icon" aria-hidden="true">{{ card.content?.icon ?? '🧩' }}</span>
+          @if (card.content?.tag) {
+            <span class="card__tag">{{ card.content?.tag }}</span>
+          }
+          <h2 class="card__title">{{ card.content?.title ?? (card.app.nameKey | t) }}</h2>
+          <p class="card__text">{{ card.content?.description ?? (card.app.descriptionKey | t) }}</p>
+          <span class="card__cta">Open app <span aria-hidden="true">→</span></span>
+        </a>
+      </li>
+    }
+  </ul>
+</main>
+
+<footer class="footer">© {{ year }} Mannas One</footer>
