@@ -1,3 +1,71 @@
 @use '@angular/cdk/overlay-prebuilt.css';
 
-.token-dialog-panel { max-width: 95vw; }
+// Material-like look for this app, driven by the club theme variables.
+:root {
+  --m-primary: var(--color-primary, #1e6fd9);
+  --m-on-primary: var(--color-on-primary, #fff);
+  --m-surface: var(--color-surface, Canvas);
+  --m-text: var(--color-text, CanvasText);
+  --m-outline: color-mix(in srgb, var(--m-text) 38%, transparent);
+  --m-divider: color-mix(in srgb, var(--m-text) 12%, transparent);
+  --m-danger: #b3261e;
+}
+
+// Every dialog panel is resizable; the header is the drag handle.
+.app-dialog-panel {
+  resize: both;
+  overflow: auto;
+  border-radius: 1rem;
+  .head { cursor: move; touch-action: none; user-select: none; }
+}
+
+// Buttons: text by default, `.primary` filled, `.danger` text in red.
+button {
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: transparent;
+  color: var(--m-primary);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 500;
+  letter-spacing: .02em;
+  cursor: pointer;
+  transition: background-color .15s, box-shadow .15s;
+
+  &:hover:not(:disabled) { background: color-mix(in srgb, var(--m-primary) 10%, transparent); }
+  &:focus-visible { outline: 2px solid var(--m-primary); outline-offset: 2px; }
+  &:disabled { opacity: .38; cursor: default; }
+
+  &.primary {
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--m-primary) 88%, black);
+      box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+    }
+  }
+  &.danger { color: var(--m-danger); &:hover:not(:disabled) { background: color-mix(in srgb, var(--m-danger) 10%, transparent); } }
+}
+
+// Outlined text fields.
+input {
+  box-sizing: border-box;
+  height: 3rem;
+  padding: 0 .875rem;
+  border: 1px solid var(--m-outline);
+  border-radius: .25rem;
+  background: transparent;
+  color: var(--m-text);
+  font: inherit;
+  transition: border-color .15s, box-shadow .15s;
+
+  &:hover { border-color: var(--m-text); }
+  &:focus { outline: none; border-color: var(--m-primary); box-shadow: 0 0 0 1px var(--m-primary); }
+  &.ng-invalid.ng-touched, &[aria-invalid='true'] { border-color: var(--m-danger); }
+}
+
+// Set by openDialog() once the panel is pinned to its top-left corner.
+.cdk-global-overlay-wrapper.app-dialog-anchored { justify-content: flex-start; align-items: flex-start; }

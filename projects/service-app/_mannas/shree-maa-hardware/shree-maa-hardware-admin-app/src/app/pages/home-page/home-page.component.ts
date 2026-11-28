@@ -1,19 +1,17 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { CdkTableModule } from '@angular/cdk/table';
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
-import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
+import { Component, inject } from '@angular/core';
 
+import { openDialog } from '../../dialogs/dialog-config';
+import { AddItemDialogComponent, NewItem } from '../../dialogs/add-item-dialog';
 import { TokenDialogComponent } from '../../dialogs/token-dialog';
 import { StockItem } from '../../stock/stock-item';
 import { StockService } from '../../stock/stock.service';
 
-type NewItem = { name: string; category: string; quantity: number; unit: string; price: number };
-
-const emptyItem = (): NewItem => ({ name: '', category: '', quantity: 0, unit: 'pc', price: 0 });
-
 @Component({
   selector: 'app-home-page',
-  imports: [CurrencyPipe, DatePipe, FormField, FormRoot],
+  imports: [CdkTableModule, CurrencyPipe, DatePipe],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
 })
@@ -22,31 +20,30 @@ export class HomePageComponent {
 
   private readonly dialog = inject(Dialog);
 
-  protected readonly model = signal<NewItem>(emptyItem());
-  protected readonly f = form(
-    this.model,
-    (p) => {
-      required(p.name, { message: 'Name is required.' });
-      min(p.quantity, 0, { message: 'Quantity cannot be negative.' });
-      min(p.price, 0, { message: 'Price cannot be negative.' });
-    },
-    {
-      submission: {
-        action: async () => {
-          const m = this.model();
-          this.stock.update((items) => [...items, { id: crypto.randomUUID(), ...m }]);
-          this.model.set(emptyItem());
-        },
-      },
-    },
-  );
+  protected readonly columns = ['index', 'name', 'category', 'quantity', 'unit', 'price', 'value', 'actions'];
+  protected readonly trackById = (_: number, item: StockItem) => item.id;
 
   constructor() {
     this.stock.load();
   }
 
+  protected openAddDialog() {
+    const ref = openDialog<NewItem>(this.dialog, AddItemDialogComponent, '34rem');
+    ref.closed.subscribe((item) => {
+      if (item) this.stock.update((items) => [...items, { id: crypto.randomUUID(), ...item }]);
+    });
+  }
+
+  protected openEditDialog(item: StockItem) {
+    const { id, ...data } = item;
+    const ref = openDialog<NewItem>(this.dialog, AddItemDialogComponent, '34rem', data);
+    ref.closed.subscribe((changed) => {
+      if (changed) this.stock.update((items) => items.map((i) => (i.id === id ? { id, ...changed } : i)));
+    });
+  }
+
   protected openTokenDialog() {
-    const ref = this.dialog.open<boolean>(TokenDialogComponent, { panelClass: 'token-dialog-panel' });
+    const ref = openDialog<boolean>(this.dialog, TokenDialogComponent, '28rem');
     ref.closed.subscribe((saved) => {
       if (saved) this.stock.load();
     });

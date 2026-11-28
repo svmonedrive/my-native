@@ -1,10 +1,12 @@
 import { DialogRef } from '@angular/cdk/dialog';
+import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, inject, signal } from '@angular/core';
 
 import { StockService } from '../../stock/stock.service';
 
 @Component({
   selector: 'app-token-dialog',
+  imports: [CdkDrag, CdkDragHandle],
   templateUrl: './token-dialog.component.html',
   styleUrl: './token-dialog.component.scss',
 })

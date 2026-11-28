@@ -1,0 +1,46 @@
+<header class="head" cdkDrag cdkDragHandle cdkDragRootElement=".app-dialog-panel">
+  <h3>{{ editing ? 'Edit item' : 'Add item' }}</h3>
+  <button type="button" class="close" aria-label="Close" (click)="cancel()">&times;</button>
+</header>
+
+<form [formRoot]="f">
+  <div class="grid">
+    <div class="field wide">
+      <label for="item-name">Name</label>
+      <input id="item-name" placeholder="e.g. Cement bag" autofocus [formField]="f.name" />
+    </div>
+    <div class="field wide">
+      <label for="item-category">Category</label>
+      <input id="item-category" placeholder="e.g. Building material" [formField]="f.category" />
+    </div>
+    <div class="field">
+      <label for="item-quantity">Quantity</label>
+      <input id="item-quantity" type="number" [formField]="f.quantity" />
+    </div>
+    <div class="field">
+      <span class="label" id="item-unit-label">Unit</span>
+      <div class="switch" role="radiogroup" aria-labelledby="item-unit-label">
+        @for (u of units; track u.value) {
+          <button
+            type="button"
+            role="radio"
+            [class.on]="model().unit === u.value"
+            [attr.aria-checked]="model().unit === u.value"
+            (click)="setUnit(u.value)"
+          >
+            {{ u.label }}
+          </button>
+        }
+      </div>
+    </div>
+    <div class="field wide">
+      <label for="item-price">Price (INR)</label>
+      <input id="item-price" type="number" [formField]="f.price" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" (click)="cancel()">Cancel</button>
+    <button type="submit" class="primary">{{ editing ? 'Save' : 'Add item' }}</button>
+  </div>
+</form>

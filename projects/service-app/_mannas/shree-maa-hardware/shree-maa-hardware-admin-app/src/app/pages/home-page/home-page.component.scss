@@ -6,12 +6,18 @@
 .add input { max-width: 9rem; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
-td input { width: 6rem; text-align: right; }
+th { font-weight: 600; }
+.empty { padding: .5rem .75rem; }
+th, td, .cdk-header-cell, .cdk-cell { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+td input { width: 6rem; height: 2.25rem; text-align: right; }
 .num { text-align: right; white-space: nowrap; }
 .notice { color: #b9770e; }
 .error { color: #c0392b; }
-.token-btn { background: #c0392b; border-color: #c0392b; color: #fff; }
-.token-btn.has-token { background: #1e8e5a; border-color: #1e8e5a; }
+.token-btn { background: #b3261e; color: #fff; }
+.token-btn:hover:not(:disabled) { background: color-mix(in srgb, #b3261e 85%, black); }
+.token-btn.has-token { background: #1e8e5a; }
+.token-btn.has-token:hover:not(:disabled) { background: color-mix(in srgb, #1e8e5a 85%, black); }
 .rate { font-size: .85rem; opacity: .75; }
 .rate.low { color: #c0392b; opacity: 1; }
+.actions { text-align: right; white-space: nowrap; }
+.actions button + button { margin-left: .5rem; }
