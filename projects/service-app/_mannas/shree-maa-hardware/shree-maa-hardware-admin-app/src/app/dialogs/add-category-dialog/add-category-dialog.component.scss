@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  max-width: 100%;
+  padding: 1.25rem;
+  border-radius: .75rem;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+form { display: flex; flex-direction: column; gap: .5rem; }
+h3, p { margin: 0; }
+.hint { font-size: .75rem; color: color-mix(in srgb, currentColor 60%, transparent); }
+.actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+.head { display: flex; align-items: center; justify-content: space-between; }
+.close {
+  width: 2.5rem;
+  height: 2.5rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  color: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+label { font-size: .75rem; font-weight: 500; letter-spacing: .04em; color: color-mix(in srgb, currentColor 70%, transparent); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field { display: flex; flex-direction: column; gap: .35rem; }
+.field.wide { grid-column: 1 / -1; }
+@media (max-width: 36rem) { .grid { grid-template-columns: 1fr; } }
+input[readonly] { background: color-mix(in srgb, currentColor 8%, transparent); cursor: default; }

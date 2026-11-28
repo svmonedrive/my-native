@@ -4,7 +4,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
 import { openDialog } from '../../../dialogs/dialog-config';
-import { ItemDetailsDialogComponent } from '../../../dialogs/item-details-dialog';
+import { ItemDetails, ItemDetailsDialogComponent, ItemDetailsService } from '../../../dialogs/item-details-dialog';
 import { LotFileDialogComponent, NewLot } from '../../../dialogs/lot-file-dialog';
 import { TokenDialogComponent } from '../../../dialogs/token-dialog';
 import { StockService } from '../../../stock/stock.service';
@@ -18,6 +18,7 @@ import { StockService } from '../../../stock/stock.service';
 export class HeaderToolbarComponent {
   protected readonly stock = inject(StockService);
 
+  private readonly itemDetails = inject(ItemDetailsService);
   private readonly dialog = inject(Dialog);
 
   protected openLotDialog() {
@@ -28,7 +29,10 @@ export class HeaderToolbarComponent {
   }
 
   protected openItemDetailsDialog() {
-    openDialog(this.dialog, ItemDetailsDialogComponent, '34rem');
+    const ref = openDialog<ItemDetails>(this.dialog, ItemDetailsDialogComponent, '34rem');
+    ref.closed.subscribe((details) => {
+      if (details) this.itemDetails.add(details);
+    });
   }
 
   protected openTokenDialog() {

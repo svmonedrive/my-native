@@ -3,8 +3,70 @@
   <button type="button" class="close" aria-label="Close" (click)="cancel()">&times;</button>
 </header>
 
-<p class="hint">Form coming soon.</p>
+<form [formRoot]="f">
+  <div class="grid">
+    <div class="field">
+      <label for="detail-id">ID</label>
+      <input id="detail-id" [formField]="f.id" />
+    </div>
+    <div class="field">
+      <span class="label" id="detail-category-label">Category</span>
+      <div class="category-row">
+        <button type="button" class="select-trigger" aria-labelledby="detail-category-label" [cdkMenuTriggerFor]="categoryMenu">
+          <span class="value" [class.placeholder-text]="!model().category">{{ model().category || 'Select category' }}</span>
+          <svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
+        </button>
+        <button type="button" class="add-category-btn" aria-label="Add new category" (click)="openAddCategoryDialog()">+</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="detail-name-en">Name (English)</label>
+      <input id="detail-name-en" [formField]="f.nameEn" />
+    </div>
+    <div class="field">
+      <label for="detail-name-bn">Name (Bengali)</label>
+      <input id="detail-name-bn" lang="bn" [formField]="f.nameBn" />
+    </div>
+    <div class="field wide">
+      <label for="detail-color">Color code</label>
+      <div class="color-row">
+        <input id="detail-color" placeholder="#RRGGBB" [formField]="f.colorCode" />
+        <input type="color" aria-label="Pick a color" [value]="pickerColor()" (input)="pickColor($event)" />
+      </div>
+      @if (colorInvalid()) {
+        <p class="error">Use a hex code like #1e6fd9.</p>
+      }
+    </div>
+    <div class="field wide">
+      <span class="label" id="detail-image-label">Image</span>
+      <div class="image-row">
+        @if (model().image) {
+          <img class="preview" [src]="model().image" alt="Item preview" />
+        } @else {
+          <div class="placeholder">No image</div>
+        }
+        <div class="image-actions">
+          <input type="file" accept="image/*" aria-labelledby="detail-image-label" (change)="pickImage($event)" />
+          @if (model().image) {
+            <button type="button" class="danger" (click)="removeImage()">Remove image</button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
 
-<div class="actions">
-  <button type="button" (click)="cancel()">Cancel</button>
-</div>
+  <div class="actions">
+    <button type="button" (click)="cancel()">Cancel</button>
+    <button type="submit" class="primary">Save</button>
+  </div>
+</form>
+
+<ng-template #categoryMenu>
+  <div class="category-menu" cdkMenu>
+    @for (c of categories(); track c) {
+      <button type="button" cdkMenuItem class="category-option" [class.selected]="c === model().category" (cdkMenuItemTriggered)="selectCategory(c)">{{ c }}</button>
+    } @empty {
+      <p class="hint menu-empty">No categories yet. Use + to add one.</p>
+    }
+  </div>
+</ng-template>

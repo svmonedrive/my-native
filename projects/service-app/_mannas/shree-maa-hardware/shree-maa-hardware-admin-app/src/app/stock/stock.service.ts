@@ -109,10 +109,15 @@ export class StockService {
   }
 
   /** Reads a JSON file from the data repo; null when it does not exist. */
-  private async getJson<T>(name: string): Promise<{ sha: string; data: T } | null> {
+  private getJson<T>(name: string) {
+    return this.getJsonAt<T>(lotApiUrl(name));
+  }
+
+  /** Reads a JSON file by its Contents API url; null when it does not exist. */
+  async getJsonAt<T>(url: string): Promise<{ sha: string; data: T } | null> {
     try {
       const res = await firstValueFrom(
-        this.http.get<ContentsResponse>(`${lotApiUrl(name)}?ref=${STOCK_BRANCH}&t=${Date.now()}`, {
+        this.http.get<ContentsResponse>(`${url}?ref=${STOCK_BRANCH}&t=${Date.now()}`, {
           headers: this.headers(),
           observe: 'response',
         }),
@@ -128,11 +133,16 @@ export class StockService {
   }
 
   /** Writes (creates or updates) a JSON file; returns the new sha. */
-  private async putJson(name: string, data: unknown, message: string, sha: string | null): Promise<string> {
+  private putJson(name: string, data: unknown, message: string, sha: string | null) {
+    return this.putJsonAt(lotApiUrl(name), data, message, sha);
+  }
+
+  /** Writes (creates or updates) a JSON file by its Contents API url; returns the new sha. */
+  async putJsonAt(url: string, data: unknown, message: string, sha: string | null): Promise<string> {
     try {
       const res = await firstValueFrom(
         this.http.put<{ content: { sha: string } }>(
-          lotApiUrl(name),
+          url,
           {
             message,
             branch: STOCK_BRANCH,
