@@ -15,7 +15,6 @@ td input { width: 6rem; height: 2.25rem; text-align: right; }
   align-items: center;
   min-width: 10rem;
   height: 2.25rem;
-  margin: .75rem 0 .5rem;
   padding: 0 2.25rem 0 1.1rem;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
@@ -45,3 +44,5 @@ td input { width: 6rem; height: 2.25rem; text-align: right; }
 .lot-option { justify-content: flex-start; width: 100%; border-radius: .75rem; text-align: left; color: inherit; }
 .lot-option:hover, .lot-option.cdk-focused { background: color-mix(in srgb, currentColor 10%, transparent); }
 .lot-option.selected { font-weight: 700; background: color-mix(in srgb, currentColor 14%, transparent); }
+.lot-row { display: flex; align-items: center; gap: .75rem; margin: .75rem 0 .5rem; }
+.add-lot-btn { display: inline-flex; align-items: center; gap: .35rem; }

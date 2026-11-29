@@ -34,19 +34,5 @@
   .primary.dirty:not(:disabled)::after { animation: none; }
 }
 
-.create-menu {
-  display: flex;
-  flex-direction: column;
-  min-width: 10rem;
-  margin-top: .25rem;
-  padding: .35rem;
-  border-radius: 1rem;
-  border: 1px solid var(--m-divider, color-mix(in srgb, currentColor 12%, transparent));
-  background: var(--m-surface, Canvas);
-  color: var(--m-text, CanvasText);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
-}
-.create-option { justify-content: flex-start; width: 100%; border-radius: .75rem; text-align: left; color: inherit; }
-.create-option:hover:not(:disabled), .create-option.cdk-focused { background: color-mix(in srgb, currentColor 10%, transparent); }
 
-.create-btn, .reload-btn { display: inline-flex; align-items: center; gap: .35rem; }
+.reload-btn { display: inline-flex; align-items: center; gap: .35rem; }

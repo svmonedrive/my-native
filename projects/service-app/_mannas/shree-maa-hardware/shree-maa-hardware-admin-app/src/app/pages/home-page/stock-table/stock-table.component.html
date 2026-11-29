@@ -1,3 +1,4 @@
+<div class="lot-row">
 <button
   type="button"
   class="lot-chip"
@@ -7,6 +8,11 @@
 >
   {{ stock.selectedLot() || 'No lot' }}
 </button>
+<button type="button" class="add-lot-btn" (click)="openLotDialog()" [disabled]="!stock.hasToken() || stock.saving()">
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+  Lot file
+</button>
+</div>
 
 <ng-template #lotMenu>
   <div class="lot-menu" cdkMenu>

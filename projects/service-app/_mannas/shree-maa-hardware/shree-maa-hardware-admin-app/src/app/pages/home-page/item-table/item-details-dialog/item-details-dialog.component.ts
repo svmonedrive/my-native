@@ -1,10 +1,10 @@
-import { Dialog, DialogRef } from '@angular/cdk/dialog';
+import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { CdkMenuModule } from '@angular/cdk/menu';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, FormRoot, form, required } from '@angular/forms/signals';
-import { openDialog } from '../dialog-config';
-import { AddCategoryDialogComponent } from '../add-category-dialog';
+import { FormField, FormRoot, form, readonly, required } from '@angular/forms/signals';
+import { openDialog } from '../../../../dialogs/dialog-config';
+import { AddCategoryDialogComponent } from '../../../../dialogs/add-category-dialog';
 
 /** What the dialog returns. `image` is a data URL (empty when none). */
 export interface ItemDetails {
@@ -29,7 +29,10 @@ export class ItemDetailsDialogComponent {
   private readonly ref = inject<DialogRef<ItemDetails>>(DialogRef);
   private readonly dialog = inject(Dialog);
 
-  protected readonly model = signal<ItemDetails>({ id: '', nameEn: '', nameBn: '', category: '', colorCode: '', image: '' });
+  private readonly data = inject<ItemDetails | null>(DIALOG_DATA, { optional: true });
+
+  protected readonly editing = !!this.data;
+  protected readonly model = signal<ItemDetails>(this.data ?? { id: '', nameEn: '', nameBn: '', category: '', colorCode: '', image: '' });
   /** Categories to pick from (kept in this dialog only for now). */
   protected readonly categories = signal<string[]>([]);
   protected readonly colorInvalid = computed(() => {
@@ -46,6 +49,7 @@ export class ItemDetailsDialogComponent {
     this.model,
     (p) => {
       required(p.id, { message: 'ID is required.' });
+      readonly(p.id, () => this.editing);
       required(p.nameEn, { message: 'English name is required.' });
       required(p.nameBn, { message: 'Bengali name is required.' });
     },

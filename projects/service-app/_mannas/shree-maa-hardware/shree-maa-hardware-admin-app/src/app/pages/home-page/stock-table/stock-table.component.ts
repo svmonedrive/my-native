@@ -5,6 +5,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
 import { openDialog } from '../../../dialogs/dialog-config';
+import { LotFileDialogComponent, NewLot } from '../../../dialogs/lot-file-dialog';
 import { AddItemDialogComponent, NewItem } from '../../../dialogs/add-item-dialog';
 import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
@@ -27,6 +28,13 @@ export class StockTableComponent {
     if (lot === this.stock.selectedLot()) return;
     if (this.stock.dirty() && !confirm('Discard unsaved changes and switch lot?')) return;
     this.stock.selectLot(lot);
+  }
+
+  protected openLotDialog() {
+    const ref = openDialog<NewLot>(this.dialog, LotFileDialogComponent, '34rem');
+    ref.closed.subscribe((lot) => {
+      if (lot) this.stock.createLotFile(lot);
+    });
   }
 
   protected openAddDialog() {

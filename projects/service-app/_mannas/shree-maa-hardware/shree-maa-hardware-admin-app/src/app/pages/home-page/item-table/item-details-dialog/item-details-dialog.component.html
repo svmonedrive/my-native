@@ -1,5 +1,5 @@
 <header class="head" cdkDrag cdkDragHandle cdkDragRootElement=".app-dialog-panel">
-  <h3>Item details</h3>
+  <h3>{{ editing ? 'Edit item details' : 'Item details' }}</h3>
   <button type="button" class="close" aria-label="Close" (click)="cancel()">&times;</button>
 </header>
 
