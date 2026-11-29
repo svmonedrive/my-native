@@ -1,5 +1,10 @@
 <header>
   <h1>{{ titleKey() | t }}</h1>
-  <lib-preferences />
+  <div class="header-right">
+    @if (headerTemplate(); as tpl) {
+      <ng-container [ngTemplateOutlet]="tpl" />
+    }
+    <lib-preferences />
+  </div>
 </header>
 <main><div class="content"><ng-content /></div></main>

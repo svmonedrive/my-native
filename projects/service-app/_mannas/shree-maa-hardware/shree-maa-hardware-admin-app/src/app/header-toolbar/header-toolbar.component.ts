@@ -2,9 +2,9 @@ import { Dialog } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
-import { openDialog } from '../../../dialogs/dialog-config';
+import { openDialog } from '../dialog-config';
 import { TokenDialogComponent } from './token-dialog';
-import { StockService } from '../../../stock/stock.service';
+import { StockService } from '../stock/stock.service';
 
 @Component({
   imports: [DatePipe],

@@ -2,7 +2,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { CdkTableModule } from '@angular/cdk/table';
 import { Component, inject } from '@angular/core';
 
-import { openDialog } from '../../../dialogs/dialog-config';
+import { openDialog } from '../../../dialog-config';
 import { ItemDetails, ItemDetailsDialogComponent, ItemDetailsService, StoredItem } from './item-details-dialog';
 
 @Component({

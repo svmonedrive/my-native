@@ -4,7 +4,7 @@ import { CdkTableModule } from '@angular/cdk/table';
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
-import { openDialog } from '../../../dialogs/dialog-config';
+import { openDialog } from '../../../dialog-config';
 import { NewLot } from '../../../stock/new-lot';
 import { LotFileDialogComponent } from './lot-file-dialog';
 import { AddItemDialogComponent, NewItem } from './add-item-dialog';

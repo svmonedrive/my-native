@@ -3,8 +3,8 @@ import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { CdkMenuModule } from '@angular/cdk/menu';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, readonly, required } from '@angular/forms/signals';
-import { openDialog } from '../../../../dialogs/dialog-config';
-import { AddCategoryDialogComponent } from '../../../../dialogs/add-category-dialog';
+import { openDialog } from '../../../../dialog-config';
+import { AddCategoryDialogComponent } from './add-category-dialog';
 
 /** What the dialog returns. `image` is a data URL (empty when none). */
 export interface ItemDetails {
