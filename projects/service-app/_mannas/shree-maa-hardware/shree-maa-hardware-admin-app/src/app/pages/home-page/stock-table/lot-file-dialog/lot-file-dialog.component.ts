@@ -2,6 +2,7 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
+import { NewLot } from '../../../../stock/new-lot';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -9,17 +10,6 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export function todayLotName(): string {
   const d = new Date();
   return `${String(d.getDate()).padStart(2, '0')}-${MONTHS[d.getMonth()]}-${d.getFullYear()}`;
-}
-
-/** What the dialog returns: the file name plus the cost figures stored in the lot's `info`. */
-export interface NewLot {
-  name: string;
-  giCost: number;
-  transportCost: number;
-  unloadCost: number;
-  gstCost: number;
-  additionalCost: number;
-  totalCost: number;
 }
 
 const COST_FIELDS = [

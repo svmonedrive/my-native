@@ -5,8 +5,9 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
 import { openDialog } from '../../../dialogs/dialog-config';
-import { LotFileDialogComponent, NewLot } from '../../../dialogs/lot-file-dialog';
-import { AddItemDialogComponent, NewItem } from '../../../dialogs/add-item-dialog';
+import { NewLot } from '../../../stock/new-lot';
+import { LotFileDialogComponent } from './lot-file-dialog';
+import { AddItemDialogComponent, NewItem } from './add-item-dialog';
 import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
 

@@ -2,7 +2,7 @@ import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
-import { StockUnit } from '../../stock/stock-item';
+import { StockUnit } from '../../../../stock/stock-item';
 
 export type NewItem = { name: string; category: string; quantity: number; unit: StockUnit; price: number };
 

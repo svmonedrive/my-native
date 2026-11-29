@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
 import { openDialog } from '../../../dialogs/dialog-config';
-import { TokenDialogComponent } from '../../../dialogs/token-dialog';
+import { TokenDialogComponent } from './token-dialog';
 import { StockService } from '../../../stock/stock.service';
 
 @Component({

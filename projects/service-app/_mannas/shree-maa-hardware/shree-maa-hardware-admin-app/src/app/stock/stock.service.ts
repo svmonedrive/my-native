@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders, HttpResponse } from '@angul
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { NewLot } from '../dialogs/lot-file-dialog';
+import { NewLot } from './new-lot';
 import { StockItem } from './stock-item';
 import { LOT_INDEX_NAME, STOCK_BRANCH, TOKEN_KEY, lotApiUrl } from './stock.config';
 
