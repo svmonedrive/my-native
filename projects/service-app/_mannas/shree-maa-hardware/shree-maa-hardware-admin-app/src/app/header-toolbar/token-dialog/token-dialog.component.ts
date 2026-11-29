@@ -2,7 +2,7 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, inject, signal } from '@angular/core';
 
-import { StockService } from '../../stock/stock.service';
+import { GithubApiService } from '../../github/github-api.service';
 
 @Component({
   selector: 'app-token-dialog',
@@ -12,7 +12,7 @@ import { StockService } from '../../stock/stock.service';
 })
 export class TokenDialogComponent {
   private readonly ref = inject<DialogRef<boolean>>(DialogRef);
-  protected readonly stock = inject(StockService);
+  protected readonly github = inject(GithubApiService);
 
   protected readonly value = signal('');
 
@@ -21,12 +21,12 @@ export class TokenDialogComponent {
   }
 
   protected save() {
-    this.stock.setToken(this.value());
+    this.github.setToken(this.value());
     this.ref.close(true);
   }
 
   protected remove() {
-    this.stock.setToken('');
+    this.github.setToken('');
     this.ref.close(false);
   }
 

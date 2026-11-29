@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 
+import { SaveStatusService } from '../../github/save-status.service';
 import { StockService } from '../../stock/stock.service';
 import { ItemTableComponent } from './item-table';
 import { StockTableComponent } from './stock-table';
@@ -12,6 +13,7 @@ import { StockTableComponent } from './stock-table';
 })
 export class HomePageComponent {
   protected readonly stock = inject(StockService);
+  protected readonly status = inject(SaveStatusService);
 
   constructor() {
     this.stock.load();

@@ -6,7 +6,9 @@ import { Component, inject } from '@angular/core';
 
 import { openDialog } from '../../../dialog-config';
 import { NewLot } from '../../../stock/new-lot';
-import { LotFileDialogComponent } from './lot-file-dialog';
+import { GithubApiService } from '../../../github/github-api.service';
+import { SaveStatusService } from '../../../github/save-status.service';
+import { LotFileDialogComponent, LotFileService } from './lot-file-dialog';
 import { AddItemDialogComponent, NewItem } from './add-item-dialog';
 import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
@@ -19,6 +21,9 @@ import { StockService } from '../../../stock/stock.service';
 })
 export class StockTableComponent {
   protected readonly stock = inject(StockService);
+  protected readonly github = inject(GithubApiService);
+  protected readonly status = inject(SaveStatusService);
+  private readonly lotFiles = inject(LotFileService);
 
   private readonly dialog = inject(Dialog);
 
@@ -34,7 +39,7 @@ export class StockTableComponent {
   protected openLotDialog() {
     const ref = openDialog<NewLot>(this.dialog, LotFileDialogComponent, '34rem');
     ref.closed.subscribe((lot) => {
-      if (lot) this.stock.createLotFile(lot);
+      if (lot) this.lotFiles.create(lot);
     });
   }
 

@@ -1,8 +1,8 @@
-@if (stock.notice()) {
-  <p class="notice">{{ stock.notice() }}</p>
+@if (status.notice()) {
+  <p class="notice">{{ status.notice() }}</p>
 }
-@if (stock.error()) {
-  <p class="error">{{ stock.error() }}</p>
+@if (status.error()) {
+  <p class="error">{{ status.error() }}</p>
 }
 
 <app-stock-table />

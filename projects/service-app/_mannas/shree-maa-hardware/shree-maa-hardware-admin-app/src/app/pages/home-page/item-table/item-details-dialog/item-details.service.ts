@@ -1,7 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 
+import { GithubApiService, saveErrorMessage } from '../../../../github/github-api.service';
+import { SaveStatusService } from '../../../../github/save-status.service';
 import { STOCK_REPO } from '../../../../stock/stock.config';
-import { StockService } from '../../../../stock/stock.service';
 import { ItemDetails } from './item-details-dialog.component';
 
 /** Item details live in one file next to the lots folder: an object keyed by item id. */
@@ -30,7 +31,8 @@ const toStored = (d: ItemDetails): StoredItem => ({
 
 @Injectable({ providedIn: 'root' })
 export class ItemDetailsService {
-  private readonly stock = inject(StockService);
+  private readonly github = inject(GithubApiService);
+  private readonly status = inject(SaveStatusService);
 
   /** Items of item-details.json, in file order. */
   readonly items = signal<StoredItem[]>([]);
@@ -42,7 +44,7 @@ export class ItemDetailsService {
     this.loading.set(true);
     this.loadError.set('');
     try {
-      const file = await this.stock.getJsonAt<unknown>(ITEM_DETAILS_URL);
+      const file = await this.github.getJson<unknown>(ITEM_DETAILS_URL);
       const raw = file?.data;
       this.items.set(raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.values(raw as StoredItems) : []);
     } catch {
@@ -83,33 +85,27 @@ export class ItemDetailsService {
 
   /** Reads the file, applies `change` (returns an error text to abort), writes it back. */
   private async write(commitMessage: string, notice: string, change: (items: StoredItems) => string): Promise<boolean> {
-    const { stock } = this;
-    stock.error.set('');
-    stock.notice.set('');
-    stock.saving.set(true);
+    const { status, github } = this;
+    status.reset();
+    status.saving.set(true);
     try {
-      const file = await stock.getJsonAt<unknown>(ITEM_DETAILS_URL);
+      const file = await github.getJson<unknown>(ITEM_DETAILS_URL);
       const raw = file?.data;
       const items: StoredItems = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as StoredItems) : {};
       const problem = change(items);
       if (problem) {
-        stock.error.set(problem);
+        status.error.set(problem);
         return false;
       }
-      await stock.putJsonAt(ITEM_DETAILS_URL, items, commitMessage, file?.sha ?? null);
+      await github.putJson(ITEM_DETAILS_URL, items, commitMessage, file?.sha ?? null);
       this.items.set(Object.values(items));
-      stock.notice.set(notice);
+      status.notice.set(notice);
       return true;
     } catch (e) {
-      const status = (e as { status?: number }).status ?? 0;
-      stock.error.set(
-        [401, 403, 404].includes(status)
-          ? 'GitHub refused the save: check the token (needs Contents: read and write on the data repo).'
-          : 'Could not save the item details.',
-      );
+      status.error.set(saveErrorMessage(e, 'Could not save the item details.'));
       return false;
     } finally {
-      stock.saving.set(false);
+      status.saving.set(false);
     }
   }
 }

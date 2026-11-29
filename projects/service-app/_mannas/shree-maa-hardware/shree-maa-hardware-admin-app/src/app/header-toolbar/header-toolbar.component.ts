@@ -4,6 +4,8 @@ import { Component, inject } from '@angular/core';
 
 import { openDialog } from '../dialog-config';
 import { TokenDialogComponent } from './token-dialog';
+import { GithubApiService } from '../github/github-api.service';
+import { SaveStatusService } from '../github/save-status.service';
 import { StockService } from '../stock/stock.service';
 
 @Component({
@@ -14,6 +16,8 @@ import { StockService } from '../stock/stock.service';
 })
 export class HeaderToolbarComponent {
   protected readonly stock = inject(StockService);
+  protected readonly github = inject(GithubApiService);
+  protected readonly status = inject(SaveStatusService);
 
   private readonly dialog = inject(Dialog);
 

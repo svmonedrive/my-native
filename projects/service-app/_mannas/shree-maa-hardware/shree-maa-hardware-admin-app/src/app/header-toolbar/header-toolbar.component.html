@@ -1,5 +1,5 @@
 <div class="bar">
-  @if (stock.rateLimit(); as rl) {
+  @if (github.rateLimit(); as rl) {
   <span class="rate" [class.low]="rl.remaining <= 5">
     {{ rl.remaining }} / {{ rl.limit }} API, resets at {{ rl.resetAt | date: 'shortTime' }}
   </span>
@@ -12,9 +12,9 @@
     Reload
   </button>
   <button type="button" class="primary" [class.dirty]="stock.dirty()" (click)="stock.save()"
-    [disabled]="!stock.dirty() || !stock.hasToken() || stock.saving()">
-    {{ stock.saving() ? 'Saving...' : 'Save to GitHub' }}
+    [disabled]="!stock.dirty() || !github.hasToken() || status.saving()">
+    {{ status.saving() ? 'Saving...' : 'Save to GitHub' }}
   </button>
-  <button type="button" class="token-btn" [class.has-token]="stock.hasToken()"
+  <button type="button" class="token-btn" [class.has-token]="github.hasToken()"
     (click)="openTokenDialog()">Token</button>
 </div>
