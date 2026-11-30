@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { AccordionComponent } from 'a-common-lib';
 
 import { SaveStatusService } from '../../github/save-status.service';
 import { StockService } from '../../stock/stock.service';
@@ -8,7 +9,7 @@ import { StockTableComponent } from './stock-table';
 
 @Component({
   selector: 'app-home-page',
-  imports: [ManageLotComponent, ItemDetailsTableComponent, StockTableComponent],
+  imports: [AccordionComponent, ManageLotComponent, ItemDetailsTableComponent, StockTableComponent],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
 })

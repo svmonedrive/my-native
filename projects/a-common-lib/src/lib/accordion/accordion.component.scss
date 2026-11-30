@@ -1,0 +1,86 @@
+:host {
+  display: block;
+}
+
+.accordion {
+  border: 1px solid var(--color-border, rgba(128, 128, 128, 0.3));
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: transparent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.chevron {
+  flex: none;
+  transition: transform 250ms ease;
+}
+
+.open .chevron {
+  transform: rotate(180deg);
+}
+
+// Animates to the content's natural height (no fixed max-height needed).
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 250ms ease,
+    visibility 0s linear 250ms;
+}
+
+.open .panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 250ms ease,
+    visibility 0s;
+}
+
+.panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.content {
+  padding: 0.25rem 1rem 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .chevron,
+  .panel,
+  .open .panel {
+    transition: none;
+  }
+}
