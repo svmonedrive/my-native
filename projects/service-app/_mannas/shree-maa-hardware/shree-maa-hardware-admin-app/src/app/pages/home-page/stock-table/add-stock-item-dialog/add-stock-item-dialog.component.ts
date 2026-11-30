@@ -1,9 +1,11 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { CdkMenuModule } from '@angular/cdk/menu';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
+
 import { StockUnit } from '../../../../stock/stock-item';
+import { StockService } from '../../../../stock/stock.service';
 import { ItemDetailsService } from '../../item-details-table/add-item-details-dialog';
 
 export type NewItem = { name: string; quantity: number; unit: StockUnit; price: number; giAdded: boolean };
@@ -27,6 +29,8 @@ export class AddStockItemDialogComponent {
   private readonly data = inject<NewItem | null>(DIALOG_DATA, { optional: true });
 
   protected readonly details = inject(ItemDetailsService);
+  private readonly stock = inject(StockService);
+  protected readonly taken = computed(() => new Set(this.stock.items().map((i) => i.name).filter((n) => n !== this.data?.name)));
   protected readonly units = UNITS;
   protected readonly yesNo = [
     { value: true, label: 'Yes' },

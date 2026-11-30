@@ -67,6 +67,7 @@ input { width: 100%; }
 }
 .name-option { justify-content: flex-start; width: 100%; border-radius: .75rem; text-align: left; color: inherit; }
 .name-option:hover, .name-option.cdk-focused { background: color-mix(in srgb, currentColor 10%, transparent); }
+.name-option[aria-disabled='true'] { opacity: .4; cursor: default; pointer-events: none; }
 .name-option.selected { font-weight: 700; background: color-mix(in srgb, currentColor 14%, transparent); }
 .menu-empty { margin: 0; padding: .5rem .75rem; font-size: .75rem; color: color-mix(in srgb, currentColor 60%, transparent); }
 .actions { display: flex; justify-content: flex-end; gap: .75rem; }

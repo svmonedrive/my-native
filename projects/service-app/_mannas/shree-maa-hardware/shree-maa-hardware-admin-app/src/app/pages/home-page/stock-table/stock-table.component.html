@@ -30,7 +30,7 @@
         <td cdk-footer-cell *cdkFooterCellDef class="num">Rs. {{ totals().price | number: '1.2-2' }}/-</td>
       </ng-container>
       <ng-container cdkColumnDef="sellPrice">
-        <th cdk-header-cell *cdkHeaderCellDef class="num">Sell Price</th>
+        <th cdk-header-cell *cdkHeaderCellDef class="num"><button type="button">Calculate sell price</button></th>
         <td cdk-cell *cdkCellDef="let item" class="num"></td>
         <td cdk-footer-cell *cdkFooterCellDef></td>
       </ng-container>
