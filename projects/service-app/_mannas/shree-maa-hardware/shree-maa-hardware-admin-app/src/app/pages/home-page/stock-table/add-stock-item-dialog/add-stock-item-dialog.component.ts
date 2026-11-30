@@ -6,14 +6,14 @@ import { FormField, FormRoot, form, min, required } from '@angular/forms/signals
 import { StockUnit } from '../../../../stock/stock-item';
 import { ItemDetailsService } from '../../item-details-table/add-item-details-dialog';
 
-export type NewItem = { name: string; quantity: number; unit: StockUnit; price: number };
+export type NewItem = { name: string; quantity: number; unit: StockUnit; price: number; giAdded: boolean };
 
 const UNITS: { value: StockUnit; label: string }[] = [
   { value: 'kg', label: 'Kgs' },
   { value: 'pc', label: 'Pcs' },
 ];
 
-const emptyItem = (): NewItem => ({ name: '', quantity: 0, unit: 'kg', price: 0 });
+const emptyItem = (): NewItem => ({ name: '', quantity: 0, unit: 'kg', price: 0, giAdded: true });
 
 @Component({
   selector: 'app-add-stock-item-dialog',
@@ -28,8 +28,12 @@ export class AddStockItemDialogComponent {
 
   protected readonly details = inject(ItemDetailsService);
   protected readonly units = UNITS;
+  protected readonly yesNo = [
+    { value: true, label: 'Yes' },
+    { value: false, label: 'No' },
+  ];
   protected readonly editing = !!this.data;
-  protected readonly model = signal<NewItem>(this.data ? { ...this.data, unit: this.data.unit === 'kg' ? 'kg' : 'pc' } : emptyItem());
+  protected readonly model = signal<NewItem>(this.data ? { ...this.data, unit: this.data.unit === 'kg' ? 'kg' : 'pc', giAdded: !!this.data.giAdded } : emptyItem());
   protected readonly f = form(
     this.model,
     (p) => {
@@ -56,6 +60,14 @@ export class AddStockItemDialogComponent {
 
   protected setUnit(unit: StockUnit) {
     this.model.update((m) => ({ ...m, unit }));
+  }
+
+  protected setGiAdded(giAdded: boolean) {
+    this.model.update((m) => ({ ...m, giAdded }));
+  }
+
+  protected toggleGiAdded() {
+    this.setGiAdded(!this.model().giAdded);
   }
 
   protected toggleUnit() {

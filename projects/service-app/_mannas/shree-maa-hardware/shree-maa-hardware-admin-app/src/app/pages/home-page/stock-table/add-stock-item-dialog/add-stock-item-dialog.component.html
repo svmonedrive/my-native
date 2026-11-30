@@ -32,9 +32,25 @@
         }
       </label>
     </div>
-    <div class="field wide">
+    <div class="field">
       <label for="item-price">Price (INR)</label>
       <input id="item-price" type="number" [formField]="f.price" />
+    </div>
+    <div class="field">
+      <span class="label" id="item-gi-label">GI added</span>
+      <label class="switch" aria-labelledby="item-gi-label">
+        <input
+          type="checkbox"
+          class="switch-input"
+          role="switch"
+          aria-label="GI added: yes when on, no when off"
+          [checked]="model().giAdded"
+          (change)="toggleGiAdded()"
+        />
+        @for (o of yesNo; track o.value) {
+          <span class="opt" [class.on]="model().giAdded === o.value" (click)="$event.preventDefault(); setGiAdded(o.value)">{{ o.label }}</span>
+        }
+      </label>
     </div>
   </div>
 

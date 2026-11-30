@@ -14,11 +14,15 @@ export function todayLotName(): string {
 
 const COST_FIELDS = [
   { key: 'gstCost', label: 'GST cost' },
-  { key: 'giCost', label: 'GI cost' },
+  { key: 'giCost', label: 'GI + GST of GI cost' },
   { key: 'transportCost', label: 'Transport cost' },
   { key: 'unloadCost', label: 'Unload cost' },
   { key: 'additionalCost', label: 'Additional cost' },
 ] as const;
+
+/** Shown first in the dialog; it is not one of the extra costs added up into the total cost. */
+const ITEM_COST_FIELD = { key: 'totalItemCost', label: 'Total item cost' } as const;
+const FORM_FIELDS = [ITEM_COST_FIELD, ...COST_FIELDS] as const;
 
 @Component({
   selector: 'app-add-lot-file-dialog',
@@ -32,9 +36,10 @@ export class AddLotFileDialogComponent {
   private readonly data = inject<NewLot | null>(DIALOG_DATA, { optional: true });
 
   protected readonly editing = !!this.data;
-  protected readonly costFields = COST_FIELDS;
+  protected readonly costFields = FORM_FIELDS;
   protected readonly model = signal({
     name: this.data?.name ?? todayLotName(),
+    totalItemCost: this.data?.totalItemCost ?? 0,
     giCost: this.data?.giCost ?? 0,
     transportCost: this.data?.transportCost ?? 0,
     unloadCost: this.data?.unloadCost ?? 0,
@@ -50,7 +55,7 @@ export class AddLotFileDialogComponent {
     (p) => {
       required(p.name, { message: 'File name is required.' });
       readonly(p.name, () => this.editing);
-      for (const c of COST_FIELDS) min(p[c.key], 0, { message: `${c.label} cannot be negative.` });
+      for (const c of FORM_FIELDS) min(p[c.key], 0, { message: `${c.label} cannot be negative.` });
     },
     {
       submission: {
@@ -58,6 +63,7 @@ export class AddLotFileDialogComponent {
           const m = this.model();
           this.ref.close({
             name: m.name.trim(),
+            totalItemCost: Number(m.totalItemCost) || 0,
             giCost: Number(m.giCost) || 0,
             transportCost: Number(m.transportCost) || 0,
             unloadCost: Number(m.unloadCost) || 0,

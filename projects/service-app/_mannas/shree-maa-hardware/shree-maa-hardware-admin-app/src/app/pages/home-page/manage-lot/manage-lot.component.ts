@@ -12,7 +12,8 @@ import { StockService } from '../../../stock/stock.service';
 import { AddLotFileDialogComponent, LotFileService } from './add-lot-file-dialog';
 
 const COST_FIELDS = [
-  { key: 'giCost', label: 'GI cost' },
+  { key: 'totalItemCost', label: 'Total item cost' },
+  { key: 'giCost', label: 'GI + GST of GI cost' },
   { key: 'transportCost', label: 'Transport cost' },
   { key: 'unloadCost', label: 'Unload cost' },
   { key: 'gstCost', label: 'GST cost' },
@@ -35,7 +36,7 @@ export class ManageLotComponent {
   /** Cost figures of the loaded lot file, empty when the lot has none. */
   protected readonly infoRows = computed(() => {
     const info = this.stock.info();
-    return COST_FIELDS.filter((f) => typeof info[f.key] === 'number').map((f) => ({ label: f.label, value: info[f.key] as number }));
+    return COST_FIELDS.map((f) => ({ label: f.label, value: typeof info[f.key] === 'number' ? (info[f.key] as number) : 0 }));
   });
 
   protected readonly totalCost = computed(() => {
@@ -54,6 +55,7 @@ export class ManageLotComponent {
     const num = (key: string) => (typeof info[key] === 'number' ? (info[key] as number) : 0);
     const data: NewLot = {
       name: this.stock.selectedLot(),
+      totalItemCost: num('totalItemCost'),
       giCost: num('giCost'),
       transportCost: num('transportCost'),
       unloadCost: num('unloadCost'),

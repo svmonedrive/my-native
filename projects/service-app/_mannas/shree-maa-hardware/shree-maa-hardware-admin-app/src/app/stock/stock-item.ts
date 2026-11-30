@@ -7,4 +7,6 @@ export interface StockItem {
   quantity: number;
   unit: StockUnit;
   price: number;
+  /** Whether the GI has been added for this item (older lot files do not have it). */
+  giAdded?: boolean;
 }

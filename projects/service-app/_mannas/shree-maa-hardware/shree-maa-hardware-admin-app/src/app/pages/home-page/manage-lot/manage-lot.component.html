@@ -17,19 +17,15 @@
 @if (stock.selectedLot()) {
   <lib-accordion class="lot-info" [title]="stock.selectedLot()">
     <span accordion-header class="total-cost"> (Total Cost: Rs. {{ totalCost() | number: '1.2-2' }}/-)</span>
-    @if (infoRows().length) {
-      <dl class="info-grid">
-        @for (r of infoRows(); track r.label) {
-          <div class="info-item">
-            <dt>{{ r.label }}</dt>
-            <dd>Rs. {{ r.value | number: '1.2-2' }}/-</dd>
-          </div>
-        }
-        <button type="button" class="edit-info-btn" (click)="openEditDialog()">Edit</button>
-      </dl>
-    } @else {
-      <p class="info-empty">No cost info stored in this lot file.</p>
-    }
+    <dl class="info-grid">
+      @for (r of infoRows(); track r.label) {
+        <div class="info-item">
+          <dt>{{ r.label }}</dt>
+          <dd>Rs. {{ r.value | number: '1.2-2' }}/-</dd>
+        </div>
+      }
+      <button type="button" class="edit-info-btn" (click)="openEditDialog()">Edit</button>
+    </dl>
   </lib-accordion>
 }
 
