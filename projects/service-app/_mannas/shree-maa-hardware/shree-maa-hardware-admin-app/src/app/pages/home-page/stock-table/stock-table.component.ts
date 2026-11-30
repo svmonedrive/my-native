@@ -1,10 +1,11 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkTableModule } from '@angular/cdk/table';
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 
 import { openDialog } from '../../../dialog-config';
 import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
+import { calculateSellPrices } from '../../../stock/sell-price';
 import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
 
@@ -30,7 +31,17 @@ export class StockTableComponent {
     }
     return { quantities: [...byUnit].map(([unit, quantity]) => ({ unit, quantity })), price };
   });
+  /** Set once the Sell Price button is pressed; the results then follow the items live. */
+  private readonly calculated = signal(false);
+  protected readonly sellPrices = computed(() => {
+    if (!this.calculated()) return {};
+    return Object.fromEntries(calculateSellPrices(this.stock.items(), this.stock.info()).map((b) => [b.id, b]));
+  });
   protected readonly trackById = (_: number, item: StockItem) => item.id;
+
+  protected calculate() {
+    this.calculated.set(true);
+  }
 
   protected openAddDialog() {
     const ref = openDialog<NewItem>(this.dialog, AddStockItemDialogComponent, '34rem');
