@@ -6,34 +6,33 @@
       <ng-container cdkColumnDef="index">
         <th cdk-header-cell *cdkHeaderCellDef>#</th>
         <td cdk-cell *cdkCellDef="let item; let i = index">{{ i + 1 }}</td>
+        <td cdk-footer-cell *cdkFooterCellDef></td>
       </ng-container>
       <ng-container cdkColumnDef="name">
         <th cdk-header-cell *cdkHeaderCellDef>Name</th>
         <td cdk-cell *cdkCellDef="let item">{{ item.name }}</td>
-      </ng-container>
-      <ng-container cdkColumnDef="category">
-        <th cdk-header-cell *cdkHeaderCellDef>Category</th>
-        <td cdk-cell *cdkCellDef="let item">{{ item.category }}</td>
+        <td cdk-footer-cell *cdkFooterCellDef>Total</td>
       </ng-container>
       <ng-container cdkColumnDef="quantity">
         <th cdk-header-cell *cdkHeaderCellDef class="num">Quantity</th>
         <td cdk-cell *cdkCellDef="let item" class="num">
-          <input type="number" min="0" [value]="item.quantity" (change)="setNumber(item, 'quantity', $event)" />
+          {{ item.quantity }} <span class="unit">{{ item.unit }}</span>
         </td>
-      </ng-container>
-      <ng-container cdkColumnDef="unit">
-        <th cdk-header-cell *cdkHeaderCellDef>Unit</th>
-        <td cdk-cell *cdkCellDef="let item">{{ item.unit }}</td>
+        <td cdk-footer-cell *cdkFooterCellDef class="num">
+          @for (t of totals().quantities; track t.unit; let last = $last) {
+            {{ t.quantity }} <span class="unit">{{ t.unit }}</span>@if (!last) { + }
+          }
+        </td>
       </ng-container>
       <ng-container cdkColumnDef="price">
-        <th cdk-header-cell *cdkHeaderCellDef class="num">Price</th>
-        <td cdk-cell *cdkCellDef="let item" class="num">
-          <input type="number" min="0" [value]="item.price" (change)="setNumber(item, 'price', $event)" />
-        </td>
+        <th cdk-header-cell *cdkHeaderCellDef class="num">Buy Price</th>
+        <td cdk-cell *cdkCellDef="let item" class="num">Rs. {{ item.price | number: '1.2-2' }}/-</td>
+        <td cdk-footer-cell *cdkFooterCellDef class="num">Rs. {{ totals().price | number: '1.2-2' }}/-</td>
       </ng-container>
-      <ng-container cdkColumnDef="value">
-        <th cdk-header-cell *cdkHeaderCellDef class="num">Value</th>
-        <td cdk-cell *cdkCellDef="let item" class="num">{{ item.quantity * item.price | currency: 'INR' }}</td>
+      <ng-container cdkColumnDef="sellPrice">
+        <th cdk-header-cell *cdkHeaderCellDef class="num">Sell Price</th>
+        <td cdk-cell *cdkCellDef="let item" class="num"></td>
+        <td cdk-footer-cell *cdkFooterCellDef></td>
       </ng-container>
       <ng-container cdkColumnDef="actions">
         <th cdk-header-cell *cdkHeaderCellDef class="actions"><button type="button" class="primary" (click)="openAddDialog()" [disabled]="!stock.selectedLot()">Add item</button></th>
@@ -41,10 +40,12 @@
           <button type="button" (click)="openEditDialog(item)">Edit</button>
           <button type="button" class="danger" (click)="remove(item)">Delete</button>
         </td>
+        <td cdk-footer-cell *cdkFooterCellDef></td>
       </ng-container>
 
       <tr cdk-header-row *cdkHeaderRowDef="columns"></tr>
       <tr cdk-row *cdkRowDef="let row; columns: columns"></tr>
+      <tr cdk-footer-row *cdkFooterRowDef="columns"></tr>
     </table>
     @if (!stock.items().length) {
       <div class="empty">

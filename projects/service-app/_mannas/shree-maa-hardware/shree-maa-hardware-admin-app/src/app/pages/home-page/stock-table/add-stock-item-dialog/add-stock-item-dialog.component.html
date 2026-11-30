@@ -6,12 +6,11 @@
 <form [formRoot]="f">
   <div class="grid">
     <div class="field wide">
-      <label for="item-name">Name</label>
-      <input id="item-name" placeholder="e.g. Cement bag" autofocus [formField]="f.name" />
-    </div>
-    <div class="field wide">
-      <label for="item-category">Category</label>
-      <input id="item-category" placeholder="e.g. Building material" [formField]="f.category" />
+      <span class="label" id="item-name-label">Name</span>
+      <button type="button" class="select-trigger" aria-labelledby="item-name-label" [cdkMenuTriggerFor]="nameMenu">
+        <span class="value" [class.placeholder-text]="!model().name">{{ model().name || 'Select item' }}</span>
+        <svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
+      </button>
     </div>
     <div class="field">
       <label for="item-quantity">Quantity</label>
@@ -44,3 +43,13 @@
     <button type="submit" class="primary">{{ editing ? 'Save' : 'Add item' }}</button>
   </div>
 </form>
+
+<ng-template #nameMenu>
+  <div class="name-menu" cdkMenu>
+    @for (i of details.items(); track i.id) {
+      <button type="button" cdkMenuItem class="name-option" [class.selected]="i.name_en === model().name" (cdkMenuItemTriggered)="selectName(i.name_en)">{{ i.name_en }}</button>
+    } @empty {
+      <p class="menu-empty">{{ details.loading() ? 'Loading items...' : 'No items yet. Add them in Item details first.' }}</p>
+    }
+  </div>
+</ng-template>

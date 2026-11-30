@@ -16,8 +16,8 @@ export class StockService {
   private readonly status = inject(SaveStatusService);
   /** sha of the loaded lot file (null: not on GitHub yet). */
   private sha: string | null = null;
-  /** `info` of the loaded lot file, written back unchanged on save. */
-  private info: Record<string, unknown> = {};
+  /** `info` of the loaded lot file (cost figures), written back unchanged on save. */
+  readonly info = signal<Record<string, unknown>>({});
 
   /** Lot names from lot-index.json. */
   readonly lots = signal<string[]>([]);
@@ -63,12 +63,18 @@ export class StockService {
     this.dirty.set(true);
   }
 
+  /** Replaces the loaded lot's info (cost figures); nothing is pushed until save(). */
+  updateInfo(info: Record<string, unknown>) {
+    this.info.set(info);
+    this.dirty.set(true);
+  }
+
   /** Makes a freshly created (empty) lot file the selected one. */
   adoptNewLot(name: string, lots: string[], sha: string, info: Record<string, unknown>) {
     this.lots.set(lots);
     this.selectedLot.set(name);
     this.sha = sha;
-    this.info = info;
+    this.info.set(info);
     this.items.set([]);
     this.dirty.set(false);
   }
@@ -80,7 +86,7 @@ export class StockService {
     this.status.saving.set(true);
     this.status.reset();
     try {
-      const lot: LotFile = { info: this.info, itemList: this.items() };
+      const lot: LotFile = { info: this.info(), itemList: this.items() };
       this.sha = await this.github.putJson(lotApiUrl(name), lot, `Update lot ${name}`, this.sha);
       this.dirty.set(false);
     } catch (e) {
@@ -101,14 +107,14 @@ export class StockService {
     const file = await this.github.getJson<LotFile>(lotApiUrl(name));
     if (!file) return this.clearLot();
     this.sha = file.sha;
-    this.info = file.data.info ?? {};
+    this.info.set(file.data.info ?? {});
     this.items.set(file.data.itemList ?? []);
     this.dirty.set(false);
   }
 
   private clearLot() {
     this.sha = null;
-    this.info = {};
+    this.info.set({});
     this.items.set([]);
     this.dirty.set(false);
   }

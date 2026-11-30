@@ -1,21 +1,23 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
+import { CdkMenuModule } from '@angular/cdk/menu';
 import { Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
 import { StockUnit } from '../../../../stock/stock-item';
+import { ItemDetailsService } from '../../item-details-table/add-item-details-dialog';
 
-export type NewItem = { name: string; category: string; quantity: number; unit: StockUnit; price: number };
+export type NewItem = { name: string; quantity: number; unit: StockUnit; price: number };
 
 const UNITS: { value: StockUnit; label: string }[] = [
   { value: 'kg', label: 'Kgs' },
   { value: 'pc', label: 'Pcs' },
 ];
 
-const emptyItem = (): NewItem => ({ name: '', category: '', quantity: 0, unit: 'kg', price: 0 });
+const emptyItem = (): NewItem => ({ name: '', quantity: 0, unit: 'kg', price: 0 });
 
 @Component({
   selector: 'app-add-stock-item-dialog',
-  imports: [CdkDrag, CdkDragHandle, FormField, FormRoot],
+  imports: [CdkDrag, CdkDragHandle, CdkMenuModule, FormField, FormRoot],
   templateUrl: './add-stock-item-dialog.component.html',
   styleUrl: './add-stock-item-dialog.component.scss',
 })
@@ -24,6 +26,7 @@ export class AddStockItemDialogComponent {
 
   private readonly data = inject<NewItem | null>(DIALOG_DATA, { optional: true });
 
+  protected readonly details = inject(ItemDetailsService);
   protected readonly units = UNITS;
   protected readonly editing = !!this.data;
   protected readonly model = signal<NewItem>(this.data ? { ...this.data, unit: this.data.unit === 'kg' ? 'kg' : 'pc' } : emptyItem());
@@ -42,6 +45,14 @@ export class AddStockItemDialogComponent {
       },
     },
   );
+
+  constructor() {
+    if (!this.details.items().length && !this.details.loading()) this.details.load();
+  }
+
+  protected selectName(name: string) {
+    this.model.update((m) => ({ ...m, name }));
+  }
 
   protected setUnit(unit: StockUnit) {
     this.model.update((m) => ({ ...m, unit }));

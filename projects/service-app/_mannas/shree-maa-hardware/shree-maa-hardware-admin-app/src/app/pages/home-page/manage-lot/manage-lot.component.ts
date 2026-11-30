@@ -1,6 +1,8 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkMenuModule } from '@angular/cdk/menu';
-import { Component, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { AccordionComponent } from 'a-common-lib';
 
 import { openDialog } from '../../../dialog-config';
 import { GithubApiService } from '../../../github/github-api.service';
@@ -9,9 +11,17 @@ import { NewLot } from '../../../stock/new-lot';
 import { StockService } from '../../../stock/stock.service';
 import { AddLotFileDialogComponent, LotFileService } from './add-lot-file-dialog';
 
+const COST_FIELDS = [
+  { key: 'giCost', label: 'GI cost' },
+  { key: 'transportCost', label: 'Transport cost' },
+  { key: 'unloadCost', label: 'Unload cost' },
+  { key: 'gstCost', label: 'GST cost' },
+  { key: 'additionalCost', label: 'Additional cost' },
+];
+
 @Component({
   selector: 'app-manage-lot',
-  imports: [CdkMenuModule],
+  imports: [AccordionComponent, CdkMenuModule, DecimalPipe],
   templateUrl: './manage-lot.component.html',
   styleUrl: './manage-lot.component.scss',
 })
@@ -22,10 +32,41 @@ export class ManageLotComponent {
   private readonly lotFiles = inject(LotFileService);
   private readonly dialog = inject(Dialog);
 
+  /** Cost figures of the loaded lot file, empty when the lot has none. */
+  protected readonly infoRows = computed(() => {
+    const info = this.stock.info();
+    return COST_FIELDS.filter((f) => typeof info[f.key] === 'number').map((f) => ({ label: f.label, value: info[f.key] as number }));
+  });
+
+  protected readonly totalCost = computed(() => {
+    const total = this.stock.info()['totalCost'];
+    return typeof total === 'number' ? total : 0;
+  });
+
   protected selectLot(lot: string) {
     if (lot === this.stock.selectedLot()) return;
     if (this.stock.dirty() && !confirm('Discard unsaved changes and switch lot?')) return;
     this.stock.selectLot(lot);
+  }
+
+  protected openEditDialog() {
+    const info = this.stock.info();
+    const num = (key: string) => (typeof info[key] === 'number' ? (info[key] as number) : 0);
+    const data: NewLot = {
+      name: this.stock.selectedLot(),
+      giCost: num('giCost'),
+      transportCost: num('transportCost'),
+      unloadCost: num('unloadCost'),
+      gstCost: num('gstCost'),
+      additionalCost: num('additionalCost'),
+      totalCost: num('totalCost'),
+    };
+    const ref = openDialog<NewLot>(this.dialog, AddLotFileDialogComponent, '34rem', data);
+    ref.closed.subscribe((lot) => {
+      if (!lot) return;
+      const { name, ...costs } = lot;
+      this.stock.updateInfo({ ...info, ...costs });
+    });
   }
 
   protected openLotDialog() {

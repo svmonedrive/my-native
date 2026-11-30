@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkTableModule } from '@angular/cdk/table';
-import { CurrencyPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
 
 import { openDialog } from '../../../dialog-config';
 import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
@@ -10,7 +10,7 @@ import { StockService } from '../../../stock/stock.service';
 
 @Component({
   selector: 'app-stock-table',
-  imports: [CdkTableModule, CurrencyPipe],
+  imports: [CdkTableModule, DecimalPipe],
   templateUrl: './stock-table.component.html',
   styleUrl: './stock-table.component.scss',
 })
@@ -19,7 +19,17 @@ export class StockTableComponent {
 
   private readonly dialog = inject(Dialog);
 
-  protected readonly columns = ['index', 'name', 'category', 'quantity', 'unit', 'price', 'value', 'actions'];
+  protected readonly columns = ['index', 'name', 'quantity', 'price', 'sellPrice', 'actions'];
+  /** Quantities are summed per unit (kg and pc cannot be added together). */
+  protected readonly totals = computed(() => {
+    const byUnit = new Map<string, number>();
+    let price = 0;
+    for (const i of this.stock.items()) {
+      byUnit.set(i.unit, (byUnit.get(i.unit) ?? 0) + i.quantity);
+      price += i.price;
+    }
+    return { quantities: [...byUnit].map(([unit, quantity]) => ({ unit, quantity })), price };
+  });
   protected readonly trackById = (_: number, item: StockItem) => item.id;
 
   protected openAddDialog() {
@@ -35,12 +45,6 @@ export class StockTableComponent {
     ref.closed.subscribe((changed) => {
       if (changed) this.stock.update((items) => items.map((i) => (i.id === id ? { id, ...changed } : i)));
     });
-  }
-
-  protected setNumber(item: StockItem, key: 'quantity' | 'price', event: Event) {
-    const value = Number((event.target as HTMLInputElement).value);
-    if (!Number.isFinite(value) || value < 0) return;
-    this.stock.update((items) => items.map((i) => (i.id === item.id ? { ...i, [key]: value } : i)));
   }
 
   protected remove(item: StockItem) {

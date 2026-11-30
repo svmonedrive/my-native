@@ -1,12 +1,14 @@
 :host { display: block; }
 .table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
+table { width: 100%; min-width: 40rem; border-collapse: collapse; table-layout: fixed; }
+.cdk-column-index { width: 3.5rem; }
 th { font-weight: 600; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 1.5rem .75rem; text-align: center; }
 .empty p { margin: 0; }
 .empty-img { opacity: .7; }
-th, td, .cdk-header-cell, .cdk-cell { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
-td input { width: 6rem; height: 2.25rem; text-align: right; }
+.cdk-footer-cell { font-weight: 700; }
+th, td, .cdk-header-cell, .cdk-cell, .cdk-footer-cell { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.unit { opacity: .75; }
 .num { text-align: right; white-space: nowrap; }
 .actions { text-align: right; white-space: nowrap; }
 .actions button + button { margin-left: .5rem; }

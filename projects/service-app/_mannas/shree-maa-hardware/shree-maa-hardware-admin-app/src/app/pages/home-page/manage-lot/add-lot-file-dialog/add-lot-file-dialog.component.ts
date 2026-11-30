@@ -1,7 +1,7 @@
-import { DialogRef } from '@angular/cdk/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
+import { FormField, FormRoot, form, min, readonly, required } from '@angular/forms/signals';
 import { NewLot } from '../../../../stock/new-lot';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -28,9 +28,19 @@ const COST_FIELDS = [
 })
 export class AddLotFileDialogComponent {
   private readonly ref = inject<DialogRef<NewLot>>(DialogRef);
+  /** Set when editing an existing lot file. */
+  private readonly data = inject<NewLot | null>(DIALOG_DATA, { optional: true });
 
+  protected readonly editing = !!this.data;
   protected readonly costFields = COST_FIELDS;
-  protected readonly model = signal({ name: todayLotName(), giCost: 0, transportCost: 0, unloadCost: 0, gstCost: 0, additionalCost: 0 });
+  protected readonly model = signal({
+    name: this.data?.name ?? todayLotName(),
+    giCost: this.data?.giCost ?? 0,
+    transportCost: this.data?.transportCost ?? 0,
+    unloadCost: this.data?.unloadCost ?? 0,
+    gstCost: this.data?.gstCost ?? 0,
+    additionalCost: this.data?.additionalCost ?? 0,
+  });
   protected readonly totalCost = computed(() => {
     const m = this.model();
     return COST_FIELDS.reduce((sum, c) => sum + (Number(m[c.key]) || 0), 0);
@@ -39,6 +49,7 @@ export class AddLotFileDialogComponent {
     this.model,
     (p) => {
       required(p.name, { message: 'File name is required.' });
+      readonly(p.name, () => this.editing);
       for (const c of COST_FIELDS) min(p[c.key], 0, { message: `${c.label} cannot be negative.` });
     },
     {

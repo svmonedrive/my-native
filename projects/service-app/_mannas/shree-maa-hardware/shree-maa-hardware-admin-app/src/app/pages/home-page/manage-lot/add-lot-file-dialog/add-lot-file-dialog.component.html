@@ -1,5 +1,5 @@
 <header class="head" cdkDrag cdkDragHandle cdkDragRootElement=".app-dialog-panel">
-  <h3>Add new lot file</h3>
+  <h3>{{ editing ? 'Edit ' + model().name : 'Add new lot file' }}</h3>
   <button type="button" class="close" aria-label="Close" (click)="cancel()">&times;</button>
 </header>
 
@@ -8,7 +8,9 @@
     <div class="field wide">
       <label for="lot-name">File name</label>
       <input id="lot-name" autofocus [formField]="f.name" />
-      <p class="hint">Saved to GitHub as {{ model().name.trim() || '...' }}.json</p>
+      @if (!editing) {
+        <p class="hint">Saved to GitHub as {{ model().name.trim() || '...' }}.json</p>
+      }
     </div>
 
     @for (c of costFields; track c.key) {
