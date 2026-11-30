@@ -7,7 +7,7 @@ import { GithubApiService } from '../../../github/github-api.service';
 import { SaveStatusService } from '../../../github/save-status.service';
 import { NewLot } from '../../../stock/new-lot';
 import { StockService } from '../../../stock/stock.service';
-import { LotFileDialogComponent, LotFileService } from './lot-file-dialog';
+import { AddLotFileDialogComponent, LotFileService } from './add-lot-file-dialog';
 
 @Component({
   selector: 'app-manage-lot',
@@ -29,7 +29,7 @@ export class ManageLotComponent {
   }
 
   protected openLotDialog() {
-    const ref = openDialog<NewLot>(this.dialog, LotFileDialogComponent, '34rem');
+    const ref = openDialog<NewLot>(this.dialog, AddLotFileDialogComponent, '34rem');
     ref.closed.subscribe((lot) => {
       if (lot) this.lotFiles.create(lot);
     });

@@ -14,12 +14,12 @@ const UNITS: { value: StockUnit; label: string }[] = [
 const emptyItem = (): NewItem => ({ name: '', category: '', quantity: 0, unit: 'kg', price: 0 });
 
 @Component({
-  selector: 'app-add-item-dialog',
+  selector: 'app-add-stock-item-dialog',
   imports: [CdkDrag, CdkDragHandle, FormField, FormRoot],
-  templateUrl: './add-item-dialog.component.html',
-  styleUrl: './add-item-dialog.component.scss',
+  templateUrl: './add-stock-item-dialog.component.html',
+  styleUrl: './add-stock-item-dialog.component.scss',
 })
-export class AddItemDialogComponent {
+export class AddStockItemDialogComponent {
   private readonly ref = inject<DialogRef<NewItem>>(DialogRef);
 
   private readonly data = inject<NewItem | null>(DIALOG_DATA, { optional: true });

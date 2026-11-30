@@ -21,12 +21,12 @@ const COST_FIELDS = [
 ] as const;
 
 @Component({
-  selector: 'app-lot-file-dialog',
+  selector: 'app-add-lot-file-dialog',
   imports: [CdkDrag, CdkDragHandle, FormField, FormRoot],
-  templateUrl: './lot-file-dialog.component.html',
-  styleUrl: './lot-file-dialog.component.scss',
+  templateUrl: './add-lot-file-dialog.component.html',
+  styleUrl: './add-lot-file-dialog.component.scss',
 })
-export class LotFileDialogComponent {
+export class AddLotFileDialogComponent {
   private readonly ref = inject<DialogRef<NewLot>>(DialogRef);
 
   protected readonly costFields = COST_FIELDS;

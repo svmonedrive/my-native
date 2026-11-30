@@ -20,12 +20,12 @@ const MAX_IMAGE_SIZE = 256;
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 @Component({
-  selector: 'app-item-details-dialog',
+  selector: 'app-add-item-details-dialog',
   imports: [CdkDrag, CdkDragHandle, CdkMenuModule, FormField, FormRoot],
-  templateUrl: './item-details-dialog.component.html',
-  styleUrl: './item-details-dialog.component.scss',
+  templateUrl: './add-item-details-dialog.component.html',
+  styleUrl: './add-item-details-dialog.component.scss',
 })
-export class ItemDetailsDialogComponent {
+export class AddItemDetailsDialogComponent {
   private readonly ref = inject<DialogRef<ItemDetails>>(DialogRef);
   private readonly dialog = inject(Dialog);
 

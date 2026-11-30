@@ -4,7 +4,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
 import { openDialog } from '../../../dialog-config';
-import { AddItemDialogComponent, NewItem } from './add-item-dialog';
+import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
 import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
 
@@ -23,7 +23,7 @@ export class StockTableComponent {
   protected readonly trackById = (_: number, item: StockItem) => item.id;
 
   protected openAddDialog() {
-    const ref = openDialog<NewItem>(this.dialog, AddItemDialogComponent, '34rem');
+    const ref = openDialog<NewItem>(this.dialog, AddStockItemDialogComponent, '34rem');
     ref.closed.subscribe((item) => {
       if (item) this.stock.update((items) => [...items, { id: crypto.randomUUID(), ...item }]);
     });
@@ -31,7 +31,7 @@ export class StockTableComponent {
 
   protected openEditDialog(item: StockItem) {
     const { id, ...data } = item;
-    const ref = openDialog<NewItem>(this.dialog, AddItemDialogComponent, '34rem', data);
+    const ref = openDialog<NewItem>(this.dialog, AddStockItemDialogComponent, '34rem', data);
     ref.closed.subscribe((changed) => {
       if (changed) this.stock.update((items) => items.map((i) => (i.id === id ? { id, ...changed } : i)));
     });

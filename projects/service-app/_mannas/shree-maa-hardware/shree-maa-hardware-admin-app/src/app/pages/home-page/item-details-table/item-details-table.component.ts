@@ -3,15 +3,15 @@ import { CdkTableModule } from '@angular/cdk/table';
 import { Component, inject } from '@angular/core';
 
 import { openDialog } from '../../../dialog-config';
-import { ItemDetails, ItemDetailsDialogComponent, ItemDetailsService, StoredItem } from './item-details-dialog';
+import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredItem } from './add-item-details-dialog';
 
 @Component({
-  selector: 'app-item-table',
+  selector: 'app-item-details-table',
   imports: [CdkTableModule],
-  templateUrl: './item-table.component.html',
-  styleUrl: './item-table.component.scss',
+  templateUrl: './item-details-table.component.html',
+  styleUrl: './item-details-table.component.scss',
 })
-export class ItemTableComponent {
+export class ItemDetailsTableComponent {
   protected readonly details = inject(ItemDetailsService);
 
   private readonly dialog = inject(Dialog);
@@ -24,7 +24,7 @@ export class ItemTableComponent {
   }
 
   protected openAddDialog() {
-    const ref = openDialog<ItemDetails>(this.dialog, ItemDetailsDialogComponent, '34rem');
+    const ref = openDialog<ItemDetails>(this.dialog, AddItemDetailsDialogComponent, '34rem');
     ref.closed.subscribe((item) => {
       if (item) this.details.add(item);
     });
@@ -39,7 +39,7 @@ export class ItemTableComponent {
       colorCode: item.color_code,
       image: item.image,
     };
-    const ref = openDialog<ItemDetails>(this.dialog, ItemDetailsDialogComponent, '34rem', data);
+    const ref = openDialog<ItemDetails>(this.dialog, AddItemDetailsDialogComponent, '34rem', data);
     ref.closed.subscribe((changed) => {
       if (changed) this.details.update(changed);
     });

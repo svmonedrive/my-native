@@ -3,12 +3,12 @@ import { Component, inject } from '@angular/core';
 import { SaveStatusService } from '../../github/save-status.service';
 import { StockService } from '../../stock/stock.service';
 import { ManageLotComponent } from './manage-lot';
-import { ItemTableComponent } from './item-table';
+import { ItemDetailsTableComponent } from './item-details-table';
 import { StockTableComponent } from './stock-table';
 
 @Component({
   selector: 'app-home-page',
-  imports: [ManageLotComponent, ItemTableComponent, StockTableComponent],
+  imports: [ManageLotComponent, ItemDetailsTableComponent, StockTableComponent],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
 })

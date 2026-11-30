@@ -3,7 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { GithubApiService, saveErrorMessage } from '../../../../github/github-api.service';
 import { SaveStatusService } from '../../../../github/save-status.service';
 import { STOCK_REPO } from '../../../../stock/stock.config';
-import { ItemDetails } from './item-details-dialog.component';
+import { ItemDetails } from './add-item-details-dialog.component';
 
 /** Item details live in one file next to the lots folder: an object keyed by item id. */
 const ITEM_DETAILS_URL = `https://api.github.com/repos/${STOCK_REPO}/contents/shree-maa-hardware/item-details.json`;
