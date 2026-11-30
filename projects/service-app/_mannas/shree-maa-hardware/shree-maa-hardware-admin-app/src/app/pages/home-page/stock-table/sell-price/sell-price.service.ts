@@ -29,14 +29,16 @@ export class SellPriceService {
     const transport = this.transportCosts(items, info);
     const unload = this.unloadCosts(items, info);
     const additional = this.additionalCosts(items, info);
+    const gi = this.giCosts(items, info);
 
     return items.map((item) => {
       const rawCost = raw[item.id] ?? 0;
       const transportCost = transport[item.id] ?? 0;
       const unloadCost = unload[item.id] ?? 0;
       const additionalCost = additional[item.id] ?? 0;
+      const giCost = gi[item.id] ?? 0;
       // Later steps are added to this sum, one by one.
-      const totalCost = round2(rawCost + transportCost + unloadCost + additionalCost);
+      const totalCost = round2(rawCost + transportCost + unloadCost + additionalCost + giCost);
       return {
         id: item.id,
         quantity: item.quantity,
@@ -45,6 +47,7 @@ export class SellPriceService {
         transportCost,
         unloadCost,
         additionalCost,
+        giCost,
         totalCost,
         costPerUnit: item.quantity > 0 ? round2(totalCost / item.quantity) : 0,
       };
@@ -71,6 +74,19 @@ export class SellPriceService {
   /** Step 4: the additional cost of the lot, split by weight. */
   private additionalCosts(items: StockItem[], info: LotInfo): AmountById {
     return this.distributeByWeight(infoNumber(info, 'additionalCost'), this.itemWeights(items, info));
+  }
+
+  /**
+   * Step 5: the GI cost of the lot ("GI + GST of GI cost"). The raw items went for GI, so only the items
+   * marked "GI added" carry it, split between them by weight. Other items get 0.
+   */
+  private giCosts(items: StockItem[], info: LotInfo): AmountById {
+    const weights = this.itemWeights(items, info);
+    const giWeights: AmountById = {};
+    for (const item of items) {
+      if (item.giAdded) giWeights[item.id] = weights[item.id];
+    }
+    return this.distributeByWeight(infoNumber(info, 'giCost'), giWeights);
   }
 
   /**

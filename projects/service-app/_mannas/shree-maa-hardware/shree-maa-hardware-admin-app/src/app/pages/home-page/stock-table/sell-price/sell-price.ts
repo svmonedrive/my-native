@@ -18,6 +18,8 @@ export interface ItemCostBreakdown {
   unloadCost: number;
   /** Step 4: the item's share of the additional cost. */
   additionalCost: number;
+  /** Step 5: the item's share of the GI cost (0 for items that did not go for GI). */
+  giCost: number;
   /** All steps so far added together. */
   totalCost: number;
   /** totalCost / quantity: the cost of one kg (or one piece) so far. */
