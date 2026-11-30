@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 import { StockItem } from '../../../../stock/stock-item';
-import { AmountById, ItemCostBreakdown, LotInfo } from './sell-price';
+import { AmountById, ItemCostBreakdown, LotInfo, SellPriceOptions } from './sell-price';
 
 /** Rounds to paise. */
 const round2 = (n: number): number => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -22,14 +22,23 @@ const infoNumber = (info: LotInfo, key: string): number => {
  */
 @Injectable({ providedIn: 'root' })
 export class SellPriceService {
+  /** The switches of the calculation; shared, so a button anywhere in the page can flip them. */
+  readonly options = signal<SellPriceOptions>({ includeGst: true });
+
+  /** Turns the GST cost on or off in the item cost. */
+  toggleGst(): void {
+    this.options.update((o) => ({ ...o, includeGst: !o.includeGst }));
+  }
+
   /** Master: runs every step and returns the cost breakdown of each item, in table order. */
-  calculateSellPrices(items: StockItem[], info: LotInfo): ItemCostBreakdown[] {
+  calculateSellPrices(items: StockItem[], info: LotInfo, options: SellPriceOptions): ItemCostBreakdown[] {
     const weights = this.itemWeights(items, info);
     const raw = this.rawItemCosts(items);
     const transport = this.transportCosts(items, info);
     const unload = this.unloadCosts(items, info);
     const additional = this.additionalCosts(items, info);
     const gi = this.giCosts(items, info);
+    const gst = options.includeGst ? this.gstCosts(items, info) : {};
 
     return items.map((item) => {
       const rawCost = raw[item.id] ?? 0;
@@ -37,8 +46,9 @@ export class SellPriceService {
       const unloadCost = unload[item.id] ?? 0;
       const additionalCost = additional[item.id] ?? 0;
       const giCost = gi[item.id] ?? 0;
+      const gstCost = gst[item.id] ?? 0;
       // Later steps are added to this sum, one by one.
-      const totalCost = round2(rawCost + transportCost + unloadCost + additionalCost + giCost);
+      const totalCost = round2(rawCost + transportCost + unloadCost + additionalCost + giCost + gstCost);
       return {
         id: item.id,
         quantity: item.quantity,
@@ -48,6 +58,7 @@ export class SellPriceService {
         unloadCost,
         additionalCost,
         giCost,
+        gstCost,
         totalCost,
         costPerUnit: item.quantity > 0 ? round2(totalCost / item.quantity) : 0,
       };
@@ -63,17 +74,17 @@ export class SellPriceService {
 
   /** Step 2: the transport cost of the lot, split by weight. */
   private transportCosts(items: StockItem[], info: LotInfo): AmountById {
-    return this.distributeByWeight(infoNumber(info, 'transportCost'), this.itemWeights(items, info));
+    return this.distributeProportionally(infoNumber(info, 'transportCost'), this.itemWeights(items, info));
   }
 
   /** Step 3: the unload cost of the lot, split by weight. */
   private unloadCosts(items: StockItem[], info: LotInfo): AmountById {
-    return this.distributeByWeight(infoNumber(info, 'unloadCost'), this.itemWeights(items, info));
+    return this.distributeProportionally(infoNumber(info, 'unloadCost'), this.itemWeights(items, info));
   }
 
   /** Step 4: the additional cost of the lot, split by weight. */
   private additionalCosts(items: StockItem[], info: LotInfo): AmountById {
-    return this.distributeByWeight(infoNumber(info, 'additionalCost'), this.itemWeights(items, info));
+    return this.distributeProportionally(infoNumber(info, 'additionalCost'), this.itemWeights(items, info));
   }
 
   /**
@@ -86,7 +97,16 @@ export class SellPriceService {
     for (const item of items) {
       if (item.giAdded) giWeights[item.id] = weights[item.id];
     }
-    return this.distributeByWeight(infoNumber(info, 'giCost'), giWeights);
+    return this.distributeProportionally(infoNumber(info, 'giCost'), giWeights);
+  }
+
+  /**
+   * Step 6: the GST cost of the lot, added to the item cost. We never charge GST separately to the
+   * customer, so the GST we pay on the purchase has to be recovered through the price. GST is charged on
+   * the value of the goods, so it is split between all the items in proportion to their raw cost.
+   */
+  private gstCosts(items: StockItem[], info: LotInfo): AmountById {
+    return this.distributeProportionally(infoNumber(info, 'gstCost'), this.rawItemCosts(items));
   }
 
   /**
@@ -117,20 +137,21 @@ export class SellPriceService {
   }
 
   /**
-   * Helper for the weight based costs: splits `total` between the items in proportion to their weight.
-   * Each share is rounded to paise and the rounding difference goes to the heaviest item, so the shares
-   * always add up to exactly `total`. When nothing weighs anything there is nothing to split on: all 0.
+   * Helper for all the splits: divides `total` between the items in proportion to `basis` (the weight
+   * of each item for the weight based costs, the raw cost for the GST). Each share is rounded to paise
+   * and the rounding difference goes to the item with the biggest basis, so the shares always add up to
+   * exactly `total`. When the basis is all 0 there is nothing to split on: all 0.
    */
-  private distributeByWeight(total: number, weights: AmountById): AmountById {
-    const ids = Object.keys(weights);
+  private distributeProportionally(total: number, basis: AmountById): AmountById {
+    const ids = Object.keys(basis);
     const result: AmountById = Object.fromEntries(ids.map((id) => [id, 0]));
-    const weightSum = ids.reduce((sum, id) => sum + weights[id], 0);
-    if (!ids.length || weightSum <= 0 || total === 0) return result;
+    const basisSum = ids.reduce((sum, id) => sum + basis[id], 0);
+    if (!ids.length || basisSum <= 0 || total === 0) return result;
 
-    for (const id of ids) result[id] = round2((total * weights[id]) / weightSum);
-    const heaviest = ids.reduce((a, b) => (weights[b] > weights[a] ? b : a));
+    for (const id of ids) result[id] = round2((total * basis[id]) / basisSum);
+    const biggest = ids.reduce((a, b) => (basis[b] > basis[a] ? b : a));
     const difference = round2(total - ids.reduce((sum, id) => sum + result[id], 0));
-    result[heaviest] = round2(result[heaviest] + difference);
+    result[biggest] = round2(result[biggest] + difference);
     return result;
   }
 }

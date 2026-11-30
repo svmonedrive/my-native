@@ -36,7 +36,9 @@ export class StockTableComponent {
   private readonly calculated = signal(false);
   protected readonly sellPrices = computed(() => {
     if (!this.calculated()) return {};
-    return Object.fromEntries(this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info()).map((b) => [b.id, b]));
+    return Object.fromEntries(
+      this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info(), this.sellPrice.options()).map((b) => [b.id, b]),
+    );
   });
   protected readonly trackById = (_: number, item: StockItem) => item.id;
 

@@ -9,6 +9,7 @@ import { GithubApiService } from '../../../github/github-api.service';
 import { SaveStatusService } from '../../../github/save-status.service';
 import { NewLot } from '../../../stock/new-lot';
 import { StockService } from '../../../stock/stock.service';
+import { SellPriceService } from '../stock-table/sell-price';
 import { AddLotFileDialogComponent, LotFileService } from './add-lot-file-dialog';
 
 const COST_FIELDS = [
@@ -30,6 +31,7 @@ export class ManageLotComponent {
   protected readonly stock = inject(StockService);
   protected readonly github = inject(GithubApiService);
   protected readonly status = inject(SaveStatusService);
+  protected readonly sellPrice = inject(SellPriceService);
   private readonly lotFiles = inject(LotFileService);
   private readonly dialog = inject(Dialog);
 
