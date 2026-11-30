@@ -2,6 +2,8 @@
 export interface NewLot {
   name: string;
   totalItemCost: number;
+  /** In kg; not part of the total cost. */
+  totalItemWeight: number;
   giCost: number;
   transportCost: number;
   unloadCost: number;

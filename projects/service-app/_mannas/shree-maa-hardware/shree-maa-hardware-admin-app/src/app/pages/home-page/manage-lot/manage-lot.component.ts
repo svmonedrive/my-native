@@ -44,6 +44,11 @@ export class ManageLotComponent {
     return typeof total === 'number' ? total : 0;
   });
 
+  protected readonly totalWeight = computed(() => {
+    const weight = this.stock.info()['totalItemWeight'];
+    return typeof weight === 'number' ? weight : 0;
+  });
+
   protected selectLot(lot: string) {
     if (lot === this.stock.selectedLot()) return;
     if (this.stock.dirty() && !confirm('Discard unsaved changes and switch lot?')) return;
@@ -56,6 +61,7 @@ export class ManageLotComponent {
     const data: NewLot = {
       name: this.stock.selectedLot(),
       totalItemCost: num('totalItemCost'),
+      totalItemWeight: num('totalItemWeight'),
       giCost: num('giCost'),
       transportCost: num('transportCost'),
       unloadCost: num('unloadCost'),

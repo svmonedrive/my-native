@@ -13,16 +13,18 @@ export function todayLotName(): string {
 }
 
 const COST_FIELDS = [
-  { key: 'gstCost', label: 'GST cost' },
-  { key: 'giCost', label: 'GI + GST of GI cost' },
-  { key: 'transportCost', label: 'Transport cost' },
-  { key: 'unloadCost', label: 'Unload cost' },
-  { key: 'additionalCost', label: 'Additional cost' },
+  { key: 'gstCost', label: 'GST cost', unit: 'INR' },
+  { key: 'giCost', label: 'GI + GST of GI cost', unit: 'INR' },
+  { key: 'transportCost', label: 'Transport cost', unit: 'INR' },
+  { key: 'unloadCost', label: 'Unload cost', unit: 'INR' },
+  { key: 'additionalCost', label: 'Additional cost', unit: 'INR' },
 ] as const;
 
-/** Shown first in the dialog; it is not one of the extra costs added up into the total cost. */
-const ITEM_COST_FIELD = { key: 'totalItemCost', label: 'Total item cost' } as const;
-const FORM_FIELDS = [ITEM_COST_FIELD, ...COST_FIELDS] as const;
+/** Shown first in the dialog; the total cost is this plus all the costs above. */
+const ITEM_COST_FIELD = { key: 'totalItemCost', label: 'Total item cost', unit: 'INR' } as const;
+/** A weight, not a cost: it is not added into the total cost. */
+const ITEM_WEIGHT_FIELD = { key: 'totalItemWeight', label: 'Total item weight', unit: 'kg' } as const;
+const FORM_FIELDS = [ITEM_WEIGHT_FIELD, ITEM_COST_FIELD, ...COST_FIELDS] as const;
 
 @Component({
   selector: 'app-add-lot-file-dialog',
@@ -40,6 +42,7 @@ export class AddLotFileDialogComponent {
   protected readonly model = signal({
     name: this.data?.name ?? todayLotName(),
     totalItemCost: this.data?.totalItemCost ?? 0,
+    totalItemWeight: this.data?.totalItemWeight ?? 0,
     giCost: this.data?.giCost ?? 0,
     transportCost: this.data?.transportCost ?? 0,
     unloadCost: this.data?.unloadCost ?? 0,
@@ -48,7 +51,7 @@ export class AddLotFileDialogComponent {
   });
   protected readonly totalCost = computed(() => {
     const m = this.model();
-    return COST_FIELDS.reduce((sum, c) => sum + (Number(m[c.key]) || 0), 0);
+    return FORM_FIELDS.filter((c) => c.unit === 'INR').reduce((sum, c) => sum + (Number(m[c.key]) || 0), 0);
   });
   protected readonly f = form(
     this.model,
@@ -64,6 +67,7 @@ export class AddLotFileDialogComponent {
           this.ref.close({
             name: m.name.trim(),
             totalItemCost: Number(m.totalItemCost) || 0,
+            totalItemWeight: Number(m.totalItemWeight) || 0,
             giCost: Number(m.giCost) || 0,
             transportCost: Number(m.transportCost) || 0,
             unloadCost: Number(m.unloadCost) || 0,

@@ -35,6 +35,7 @@
 .lot-option.selected { font-weight: 700; background: color-mix(in srgb, currentColor 14%, transparent); }
 .lot-row { display: flex; align-items: center; gap: .75rem; margin: .75rem 0 .5rem; }
 .lot-info { display: block; margin-bottom: .5rem; }
+.total-cost { color: color-mix(in srgb, currentColor 60%, transparent); }
 .info-grid { display: grid; grid-template-columns: repeat(6, 1fr) auto; align-items: center; gap: .75rem 1.5rem; margin: 0; }
 .edit-info-btn { justify-self: end; }
 @media (max-width: 52rem) { .info-grid { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); } }

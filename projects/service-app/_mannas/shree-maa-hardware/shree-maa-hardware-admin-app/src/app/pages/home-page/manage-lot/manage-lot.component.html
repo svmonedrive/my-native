@@ -16,7 +16,7 @@
 
 @if (stock.selectedLot()) {
   <lib-accordion class="lot-info" [title]="stock.selectedLot()">
-    <span accordion-header class="total-cost"> (Total Cost: Rs. {{ totalCost() | number: '1.2-2' }}/-)</span>
+    <span accordion-header class="total-cost"> (Rs. {{ totalCost() | number: '1.2-2' }}/- for {{ totalWeight() | number: '1.2-2' }} kg)</span>
     <dl class="info-grid">
       @for (r of infoRows(); track r.label) {
         <div class="info-item">
