@@ -1,80 +1,82 @@
 @if (stock.loading()) {
-  <p>Loading stock...</p>
+<p>Loading stock...</p>
 } @else {
-  <div class="table-wrap">
-    <table cdk-table [dataSource]="stock.items()" [trackBy]="trackById">
-      <ng-container cdkColumnDef="index">
-        <th cdk-header-cell *cdkHeaderCellDef>#</th>
-        <td cdk-cell *cdkCellDef="let item; let i = index">{{ i + 1 }}</td>
-        <td cdk-footer-cell *cdkFooterCellDef></td>
-      </ng-container>
-      <ng-container cdkColumnDef="name">
-        <th cdk-header-cell *cdkHeaderCellDef>Name</th>
-        <td cdk-cell *cdkCellDef="let item">{{ item.name }}</td>
-        <td cdk-footer-cell *cdkFooterCellDef>Total</td>
-      </ng-container>
-      <ng-container cdkColumnDef="quantity">
-        <th cdk-header-cell *cdkHeaderCellDef class="num">Quantity</th>
-        <td cdk-cell *cdkCellDef="let item" class="num">
-          {{ item.quantity }} <span class="unit">{{ item.unit }}</span>
-        </td>
-        <td cdk-footer-cell *cdkFooterCellDef class="num">
-          @for (t of totals().quantities; track t.unit; let last = $last) {
-            {{ t.quantity }} <span class="unit">{{ t.unit }}</span>@if (!last) { + }
-          }
-        </td>
-      </ng-container>
-      <ng-container cdkColumnDef="price">
-        <th cdk-header-cell *cdkHeaderCellDef class="num">Buy Price</th>
-        <td cdk-cell *cdkCellDef="let item" class="num">Rs. {{ item.price | number: '1.2-2' }}/-</td>
-        <td cdk-footer-cell *cdkFooterCellDef class="num">Rs. {{ totals().price | number: '1.2-2' }}/-</td>
-      </ng-container>
-      <ng-container cdkColumnDef="sellPrice">
-        <th cdk-header-cell *cdkHeaderCellDef class="num"><button type="button">Calculate sell price</button></th>
-        <td cdk-cell *cdkCellDef="let item" class="num"></td>
-        <td cdk-footer-cell *cdkFooterCellDef></td>
-      </ng-container>
-      <ng-container cdkColumnDef="giAdded">
-        <th cdk-header-cell *cdkHeaderCellDef>GI Added</th>
-        <td cdk-cell *cdkCellDef="let item">{{ item.giAdded ? 'Yes' : 'No' }}</td>
-        <td cdk-footer-cell *cdkFooterCellDef></td>
-      </ng-container>
-      <ng-container cdkColumnDef="actions">
-        <th cdk-header-cell *cdkHeaderCellDef class="actions"><button type="button" class="primary" (click)="openAddDialog()" [disabled]="!stock.selectedLot()">Add item</button></th>
-        <td cdk-cell *cdkCellDef="let item" class="actions">
-          <button type="button" (click)="openEditDialog(item)">Edit</button>
-          <button type="button" class="danger" (click)="remove(item)">Delete</button>
-        </td>
-        <td cdk-footer-cell *cdkFooterCellDef></td>
-      </ng-container>
+<div class="table-wrap">
+  <table cdk-table [dataSource]="stock.items()" [trackBy]="trackById">
+    <ng-container cdkColumnDef="index">
+      <th cdk-header-cell *cdkHeaderCellDef>#</th>
+      <td cdk-cell *cdkCellDef="let item; let i = index">{{ i + 1 }}</td>
+      <td cdk-footer-cell *cdkFooterCellDef></td>
+    </ng-container>
+    <ng-container cdkColumnDef="name">
+      <th cdk-header-cell *cdkHeaderCellDef>Name</th>
+      <td cdk-cell *cdkCellDef="let item">{{ item.name }}</td>
+      <td cdk-footer-cell *cdkFooterCellDef>Total</td>
+    </ng-container>
+    <ng-container cdkColumnDef="quantity">
+      <th cdk-header-cell *cdkHeaderCellDef class="num">Quantity</th>
+      <td cdk-cell *cdkCellDef="let item" class="num">
+        {{ item.quantity }} <span class="unit">{{ item.unit }}</span>
+      </td>
+      <td cdk-footer-cell *cdkFooterCellDef class="num">
+        @for (t of totals().quantities; track t.unit; let last = $last) {
+        {{ t.quantity }} <span class="unit">{{ t.unit }}</span>@if (!last) { + }
+        }
+      </td>
+    </ng-container>
+    <ng-container cdkColumnDef="price">
+      <th cdk-header-cell *cdkHeaderCellDef class="num">Buy Price</th>
+      <td cdk-cell *cdkCellDef="let item" class="num">Rs. {{ item.price | number: '1.2-2' }}/-</td>
+      <td cdk-footer-cell *cdkFooterCellDef class="num">Rs. {{ totals().price | number: '1.2-2' }}/-</td>
+    </ng-container>
+    <ng-container cdkColumnDef="sellPrice">
+      <th cdk-header-cell *cdkHeaderCellDef class="num"><button type="button">Sell price</button></th>
+      <td cdk-cell *cdkCellDef="let item" class="num"></td>
+      <td cdk-footer-cell *cdkFooterCellDef></td>
+    </ng-container>
+    <ng-container cdkColumnDef="giAdded">
+      <th cdk-header-cell *cdkHeaderCellDef>GI Added</th>
+      <td cdk-cell *cdkCellDef="let item">{{ item.giAdded ? 'Yes' : 'No' }}</td>
+      <td cdk-footer-cell *cdkFooterCellDef></td>
+    </ng-container>
+    <ng-container cdkColumnDef="actions">
+      <th cdk-header-cell *cdkHeaderCellDef class="actions"><button type="button" class="primary"
+          (click)="openAddDialog()" [disabled]="!stock.selectedLot()">Add item</button></th>
+      <td cdk-cell *cdkCellDef="let item" class="actions">
+        <button type="button" (click)="openEditDialog(item)">Edit</button>
+        <button type="button" class="danger" (click)="remove(item)">Delete</button>
+      </td>
+      <td cdk-footer-cell *cdkFooterCellDef></td>
+    </ng-container>
 
-      <tr cdk-header-row *cdkHeaderRowDef="columns"></tr>
-      <tr cdk-row *cdkRowDef="let row; columns: columns"></tr>
-      <tr cdk-footer-row *cdkFooterRowDef="columns"></tr>
-    </table>
-    @if (!stock.items().length) {
-      <div class="empty">
-        <svg class="empty-img" viewBox="0 0 200 140" width="200" height="140" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-          <ellipse cx="100" cy="130" rx="85" ry="6" fill="currentColor" fill-opacity=".1" stroke="none" />
-          <!-- open empty box -->
-          <path d="M112 88h58v38h-58z" fill="currentColor" fill-opacity=".06" />
-          <path d="M170 88l12-12v38l-12 12z" fill="currentColor" fill-opacity=".12" />
-          <path d="M112 88l12-12h58" />
-          <path d="M112 88l-10-9 22-3M170 88" />
-          <path d="M124 76l46 12" stroke-width="1.5" stroke-dasharray="3 4" />
-          <!-- person leaning over the box -->
-          <path d="M64 126l5-34M80 126l-5-34" />
-          <path d="M72 94l12-32" stroke="#4a7bd0" stroke-width="9" />
-          <circle cx="94" cy="50" r="10" fill="currentColor" fill-opacity=".1" />
-          <path d="M86 64l20 10" />
-          <!-- question marks -->
-          <g fill="currentColor" stroke="none" font-family="sans-serif" font-weight="700">
-            <text x="132" y="52" font-size="22">?</text>
-            <text x="154" y="38" font-size="15">?</text>
-          </g>
-        </svg>
-        <p>{{ stock.selectedLot() ? 'No stock items in this lot.' : 'No lot yet: create one with "Add new lot file".' }}</p>
-      </div>
-    }
+    <tr cdk-header-row *cdkHeaderRowDef="columns"></tr>
+    <tr cdk-row *cdkRowDef="let row; columns: columns"></tr>
+    <tr cdk-footer-row *cdkFooterRowDef="columns"></tr>
+  </table>
+  @if (!stock.items().length) {
+  <div class="empty">
+    <svg class="empty-img" viewBox="0 0 200 140" width="200" height="140" fill="none" stroke="currentColor"
+      stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <ellipse cx="100" cy="130" rx="85" ry="6" fill="currentColor" fill-opacity=".1" stroke="none" />
+      <!-- open empty box -->
+      <path d="M112 88h58v38h-58z" fill="currentColor" fill-opacity=".06" />
+      <path d="M170 88l12-12v38l-12 12z" fill="currentColor" fill-opacity=".12" />
+      <path d="M112 88l12-12h58" />
+      <path d="M112 88l-10-9 22-3M170 88" />
+      <path d="M124 76l46 12" stroke-width="1.5" stroke-dasharray="3 4" />
+      <!-- person leaning over the box -->
+      <path d="M64 126l5-34M80 126l-5-34" />
+      <path d="M72 94l12-32" stroke="#4a7bd0" stroke-width="9" />
+      <circle cx="94" cy="50" r="10" fill="currentColor" fill-opacity=".1" />
+      <path d="M86 64l20 10" />
+      <!-- question marks -->
+      <g fill="currentColor" stroke="none" font-family="sans-serif" font-weight="700">
+        <text x="132" y="52" font-size="22">?</text>
+        <text x="154" y="38" font-size="15">?</text>
+      </g>
+    </svg>
+    <p>{{ stock.selectedLot() ? 'No stock items in this lot.' : 'No lot yet: create one with "Add new lot file".' }}</p>
   </div>
+  }
+</div>
 }
