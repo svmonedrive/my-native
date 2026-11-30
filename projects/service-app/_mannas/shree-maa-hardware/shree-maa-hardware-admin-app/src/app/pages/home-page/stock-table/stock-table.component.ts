@@ -5,9 +5,9 @@ import { Component, computed, inject, signal } from '@angular/core';
 
 import { openDialog } from '../../../dialog-config';
 import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
-import { calculateSellPrices } from '../../../stock/sell-price';
 import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
+import { SellPriceService } from './sell-price';
 
 @Component({
   selector: 'app-stock-table',
@@ -19,6 +19,7 @@ export class StockTableComponent {
   protected readonly stock = inject(StockService);
 
   private readonly dialog = inject(Dialog);
+  private readonly sellPrice = inject(SellPriceService);
 
   protected readonly columns = ['index', 'giAdded', 'name', 'quantity', 'price', 'sellPrice', 'actions'];
   /** Quantities are summed per unit (kg and pc cannot be added together). */
@@ -35,7 +36,7 @@ export class StockTableComponent {
   private readonly calculated = signal(false);
   protected readonly sellPrices = computed(() => {
     if (!this.calculated()) return {};
-    return Object.fromEntries(calculateSellPrices(this.stock.items(), this.stock.info()).map((b) => [b.id, b]));
+    return Object.fromEntries(this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info()).map((b) => [b.id, b]));
   });
   protected readonly trackById = (_: number, item: StockItem) => item.id;
 

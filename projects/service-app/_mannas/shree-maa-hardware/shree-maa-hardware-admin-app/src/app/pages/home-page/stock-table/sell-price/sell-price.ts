@@ -1,0 +1,25 @@
+/** Amount per item id. */
+export type AmountById = Record<string, number>;
+
+/** `info` of the lot file (cost figures). */
+export type LotInfo = Record<string, unknown>;
+
+/** How the cost of one item was built up. Grows by one field for each step added. */
+export interface ItemCostBreakdown {
+  id: string;
+  quantity: number;
+  /** The item's share of the lot weight, in kg (see itemWeights). */
+  weight: number;
+  /** Step 1: the raw item cost (quantity x buy price). */
+  rawCost: number;
+  /** Step 2: the item's share of the transport cost. */
+  transportCost: number;
+  /** Step 3: the item's share of the unload cost. */
+  unloadCost: number;
+  /** Step 4: the item's share of the additional cost. */
+  additionalCost: number;
+  /** All steps so far added together. */
+  totalCost: number;
+  /** totalCost / quantity: the cost of one kg (or one piece) so far. */
+  costPerUnit: number;
+}
