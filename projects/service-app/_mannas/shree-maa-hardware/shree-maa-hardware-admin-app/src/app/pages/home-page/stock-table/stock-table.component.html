@@ -26,11 +26,14 @@
     </ng-container>
     <ng-container cdkColumnDef="price">
       <th cdk-header-cell *cdkHeaderCellDef class="num">Buy Price</th>
-      <td cdk-cell *cdkCellDef="let item" class="num">Rs. {{ item.price | number: '1.2-2' }}/-</td>
+      <td cdk-cell *cdkCellDef="let item" class="num">
+        Rs. {{ item.quantity * item.price | number: '1.2-2' }}/-
+        <span class="per-unit">(Rs. {{ item.price | number: '1.2-2' }}/{{ item.unit }})</span>
+      </td>
       <td cdk-footer-cell *cdkFooterCellDef class="num">Rs. {{ totals().price | number: '1.2-2' }}/-</td>
     </ng-container>
     <ng-container cdkColumnDef="sellPrice">
-      <th cdk-header-cell *cdkHeaderCellDef class="num"><button type="button">Sell price</button></th>
+      <th cdk-header-cell *cdkHeaderCellDef class="num"><button type="button">Sell Price</button></th>
       <td cdk-cell *cdkCellDef="let item" class="num"></td>
       <td cdk-footer-cell *cdkFooterCellDef></td>
     </ng-container>

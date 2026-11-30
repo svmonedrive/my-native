@@ -26,7 +26,7 @@ export class StockTableComponent {
     let price = 0;
     for (const i of this.stock.items()) {
       byUnit.set(i.unit, (byUnit.get(i.unit) ?? 0) + i.quantity);
-      price += i.price;
+      price += i.quantity * i.price;
     }
     return { quantities: [...byUnit].map(([unit, quantity]) => ({ unit, quantity })), price };
   });
