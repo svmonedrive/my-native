@@ -1,29 +1,3 @@
-<div class="lot-row">
-<button
-  type="button"
-  class="lot-chip"
-  aria-label="Lot"
-  [cdkMenuTriggerFor]="lotMenu"
-  [disabled]="stock.loading() || !stock.lots().length"
->
-  {{ stock.selectedLot() || 'No lot' }}
-</button>
-<button type="button" class="add-lot-btn" (click)="openLotDialog()" [disabled]="!github.hasToken() || status.saving()">
-  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-  Lot file
-</button>
-</div>
-
-<ng-template #lotMenu>
-  <div class="lot-menu" cdkMenu>
-    @for (lot of stock.lots(); track lot) {
-      <button type="button" cdkMenuItem class="lot-option" [class.selected]="lot === stock.selectedLot()" (cdkMenuItemTriggered)="selectLot(lot)">
-        {{ lot }}
-      </button>
-    }
-  </div>
-</ng-template>
-
 @if (stock.loading()) {
   <p>Loading stock...</p>
 } @else {
