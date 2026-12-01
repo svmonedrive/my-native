@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Redirecting…</title>
+<script>(function(){
+  var bases=["/my-native/mannas-one/shree-maa-hardware-manager/","/my-native/mannas-one/shree-maa-hardware-client/","/my-native/mannas-one/shree-maa-hardware-admin/","/my-native/mannas-one/khata-book/","/my-native/namkhana/matrimony/","/my-native/kakdwip/matrimony/","/my-native/namkhana/trendhub/","/my-native/kakdwip/trendhub/","/my-native/namkhana/landhub/","/my-native/namkhana/doctors/","/my-native/kakdwip/landhub/","/my-native/kakdwip/doctors/","/my-native/mannas-one/","/my-native/namkhana/","/my-native/kakdwip/"],l=window.location,p=l.pathname;
+  for(var i=0;i<bases.length;i++){
+    var b=bases[i];
+    if(p.indexOf(b)===0||p+'/'===b){
+      var rest=p.slice(b.length)+l.search;
+      l.replace(b+(rest?'?__route='+encodeURIComponent(rest):'')+l.hash);
+      return;
+    }
+  }
+  document.addEventListener('DOMContentLoaded',function(){document.body.textContent='404 - page not found';});
+})();</script>
+</head><body></body></html>
