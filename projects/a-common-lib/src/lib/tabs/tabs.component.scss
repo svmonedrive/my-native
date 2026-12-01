@@ -1,0 +1,205 @@
+// Material-like tabs inside one bordered card: header (tab bar) on top, body below.
+:host {
+  --tabs-border: var(--color-border, rgba(128, 128, 128, 0.3));
+  --tabs-radius: 0.75rem;
+
+  display: block;
+  color: var(--color-text);
+}
+
+// ----- Header -----
+.bar {
+  display: flex;
+  align-items: stretch;
+  // Scroll sideways only. overflow-x: auto alone turns overflow-y into auto too,
+  // so state hidden explicitly to never get a vertical scrollbar.
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  border: 1px solid var(--tabs-border);
+  border-radius: var(--tabs-radius) var(--tabs-radius) 0 0;
+  background: var(--color-surface);
+}
+
+// Material tab: 48px high, centered label, state layer on hover/press,
+// primary-coloured indicator at the bottom of the active tab.
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex: none;
+  min-width: 90px;
+  height: 48px;
+  padding: 0 1.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted, inherit);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+
+  // Active indicator: grows from the centre when the tab becomes active.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-primary);
+    transform: scaleX(0);
+    transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--color-text);
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  }
+
+  &:active:not(:disabled) {
+    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  }
+
+  &.active {
+    color: var(--color-primary);
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+}
+
+// ----- Body -----
+.panels {
+  padding: 1rem;
+  border: 1px solid var(--tabs-border);
+  border-top: 0;
+  border-radius: 0 0 var(--tabs-radius) var(--tabs-radius);
+  background: var(--color-surface);
+}
+
+// ----- Stepper variant (same card, numbered steps instead of tabs) -----
+.bar.stepper {
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+
+  .tab {
+    height: auto;
+    min-width: 0;
+    padding: 0.4rem 0.5rem;
+    border-radius: 0.5rem;
+    font-size: inherit;
+    text-align: left;
+
+    &::after {
+      content: none;
+    }
+
+    &.active {
+      color: var(--color-text);
+    }
+  }
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--tabs-border);
+  background: var(--color-surface);
+  color: var(--color-muted, inherit);
+  font-size: 0.85rem;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+
+  .done & {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .active & {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary, #fff);
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.hint {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-muted, inherit);
+}
+
+.connector {
+  flex: 1 1 1.5rem;
+  min-width: 1.5rem;
+  height: 2px;
+  background: var(--tabs-border);
+  transition: background 150ms ease;
+
+  &.done {
+    background: var(--color-primary);
+  }
+}
+
+// ----- fill mode: full parent height, fixed header, scrolling body -----
+// min-height: 0 lets the flex children shrink below their content so overflow can scroll.
+:host(.fill) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+
+  .bar {
+    flex: none;
+  }
+
+  // Column layout: content that is taller scrolls the body; content that should
+  // fit exactly (e.g. a page with its own scrolling table) sets `flex: 1; min-height: 0`.
+  .panels {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tab::after,
+  .badge,
+  .connector {
+    transition: none;
+  }
+}

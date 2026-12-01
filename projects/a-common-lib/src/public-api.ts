@@ -26,5 +26,6 @@ export * from './lib/site/card-grid/card-grid.component';
 export * from './lib/site/logo-strip/logo-strip.component';
 export * from './lib/site/cta-banner/cta-banner.component';
 export * from './lib/accordion/accordion.component';
+export * from './lib/tabs';
 export * from './lib/firestore';
 export * from './lib/cloudinary';

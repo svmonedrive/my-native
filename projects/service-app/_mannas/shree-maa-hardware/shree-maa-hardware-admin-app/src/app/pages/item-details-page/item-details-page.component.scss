@@ -1,0 +1,8 @@
+// Takes exactly the tab body's height (lib-tabs [fill]) so the table scrolls, not the body.
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  // padding: 1rem;
+}

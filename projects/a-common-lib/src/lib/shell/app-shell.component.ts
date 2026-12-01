@@ -16,9 +16,15 @@ import { PreferencesComponent } from '../preferences/preferences.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
+  host: { '[class.fill]': 'fill()' },
 })
 export class AppShellComponent {
   readonly titleKey = input.required<string>();
+  /**
+   * `true`: the content area does not scroll itself; it gives its child the full remaining height
+   * (e.g. `<lib-tabs [fill]="true">`, whose body then scrolls). Default: the whole content area scrolls.
+   */
+  readonly fill = input<boolean>(false);
   /** Optional `<ng-template #headerActions>` from the host: rendered in the header, right side, before the preferences. */
   protected readonly headerTemplate = contentChild<TemplateRef<unknown>>('headerActions');
 }

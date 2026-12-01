@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
 import { DashboardPageComponent } from './pages/dashboard-page';
-import { HomePageComponent } from './pages/home-page';
+import { ItemDetailsPageComponent } from './pages/item-details-page';
+import { StockDetailsPageComponent } from './pages/stock-details-page';
 
 export const routes: Routes = [
-  { path: 'dashboard-page', component: DashboardPageComponent },
-  { path: 'home-page', component: HomePageComponent },
-  { path: '', pathMatch: 'full', redirectTo: 'home-page' },
-  { path: '**', redirectTo: 'home-page' },
+  { path: 'dashboard', component: DashboardPageComponent },
+  { path: 'item-details', component: ItemDetailsPageComponent },
+  { path: 'stock-details', component: StockDetailsPageComponent },
+  { path: '', pathMatch: 'full', redirectTo: 'stock-details' },
+  { path: '**', redirectTo: 'stock-details' },
 ];

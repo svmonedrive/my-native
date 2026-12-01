@@ -6,7 +6,7 @@ import { FormField, FormRoot, form, min, required } from '@angular/forms/signals
 
 import { StockUnit } from '../../../../stock/stock-item';
 import { StockService } from '../../../../stock/stock.service';
-import { ItemDetailsService } from '../../item-details-table/add-item-details-dialog';
+import { ItemDetailsService } from '../../../item-details-page/item-details-table/add-item-details-dialog';
 
 export type NewItem = { name: string; quantity: number; unit: StockUnit; price: number; giAdded: boolean };
 

@@ -1,0 +1,45 @@
+<div class="bar" [class.stepper]="variant() === 'stepper'" role="tablist" aria-orientation="horizontal">
+  @for (tab of tabs(); track tab; let i = $index; let last = $last) {
+    <button
+      #tabButton
+      type="button"
+      role="tab"
+      class="tab"
+      [id]="idPrefix + '-tab-' + i"
+      [class.active]="i === selectedIndex()"
+      [class.done]="variant() === 'stepper' && isDone(i)"
+      [attr.aria-selected]="i === selectedIndex()"
+      [attr.aria-controls]="idPrefix + '-panel-' + i"
+      [tabIndex]="i === selectedIndex() ? 0 : -1"
+      [disabled]="!canSelect(i)"
+      (click)="select(i)"
+      (keydown)="onKeydown($event, i)"
+    >
+      @if (variant() === 'stepper') {
+        <span class="badge" aria-hidden="true">
+          @if (isDone(i) && i !== selectedIndex()) {
+            <svg viewBox="0 0 24 24" width="14" height="14">
+              <path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          } @else {
+            {{ i + 1 }}
+          }
+        </span>
+        <span class="text">
+          <span class="label">{{ tab.label() }}</span>
+          @if (tab.hint()) {
+            <span class="hint">{{ tab.hint() }}</span>
+          }
+        </span>
+      } @else {
+        <span class="label">{{ tab.label() }}</span>
+      }
+    </button>
+    @if (variant() === 'stepper' && !last) {
+      <span class="connector" [class.done]="isDone(i)" aria-hidden="true"></span>
+    }
+  }
+</div>
+<div class="panels">
+  <ng-content />
+</div>

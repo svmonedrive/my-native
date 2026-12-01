@@ -1,4 +1,18 @@
-<lib-app-shell [titleKey]="titleKey">
+<lib-app-shell [titleKey]="titleKey" [fill]="true">
   <ng-template #headerActions><app-header-toolbar /></ng-template>
-  <router-outlet />
+  <!-- Tabs only hold the labels; the routed page renders in the outlet below them.
+       fill: the tab bar stays put and the page area takes the rest of the height and scrolls. -->
+  <lib-tabs [fill]="true" [selectedIndex]="selectedTab()" (selectedIndexChange)="openTab($event)">
+    @for (tab of navTabs; track tab.path) {
+      <lib-tab [label]="tab.label" />
+    }
+    <!-- Load/save messages for every tab (shared SaveStatusService). -->
+    @if (status.notice()) {
+      <p class="notice">{{ status.notice() }}</p>
+    }
+    @if (status.error()) {
+      <p class="error">{{ status.error() }}</p>
+    }
+    <router-outlet />
+  </lib-tabs>
 </lib-app-shell>
