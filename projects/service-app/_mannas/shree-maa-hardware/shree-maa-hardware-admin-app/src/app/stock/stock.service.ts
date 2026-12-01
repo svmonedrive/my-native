@@ -63,6 +63,25 @@ export class StockService {
     this.dirty.set(true);
   }
 
+  /**
+   * Stores the calculated prices (per kg / per piece, by item id) on the items. Only a real change marks
+   * the stock dirty (enabling Save), so calling this again with the same prices does nothing.
+   */
+  applyPrices(prices: Record<string, { sellPerUnit: number; costPerUnit: number }>) {
+    const items = this.items();
+    const changed = items.some((i) => {
+      const p = prices[i.id];
+      return !!p && (i.sellPrice !== p.sellPerUnit || i.neutralPrice !== p.costPerUnit);
+    });
+    if (!changed) return;
+    this.update((all) =>
+      all.map((i) => {
+        const p = prices[i.id];
+        return p ? { ...i, sellPrice: p.sellPerUnit, neutralPrice: p.costPerUnit } : i;
+      }),
+    );
+  }
+
   /** Replaces the loaded lot's info (cost figures); nothing is pushed until save(). */
   updateInfo(info: Record<string, unknown>) {
     this.info.set(info);

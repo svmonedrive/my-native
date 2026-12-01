@@ -1,9 +1,10 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkTableModule } from '@angular/cdk/table';
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { ConfirmDialogService } from 'a-common-lib';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ConfirmDialogService, ProgressBarComponent } from 'a-common-lib';
 
+import { SaveStatusService } from '../../../github/save-status.service';
 import { openDialog } from '../../../dialog-config';
 import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
 import { StockItem } from '../../../stock/stock-item';
@@ -13,13 +14,16 @@ import { SellPriceBreakdownData, SellPriceBreakdownDialogComponent } from './sel
 
 @Component({
   selector: 'app-stock-table',
-  imports: [CdkTableModule, DecimalPipe],
+  imports: [CdkTableModule, DecimalPipe, ProgressBarComponent],
   templateUrl: './stock-table.component.html',
   styleUrl: './stock-table.component.scss',
   host: { '[class.fullscreen]': 'fullscreen()' },
 })
 export class StockTableComponent {
   protected readonly stock = inject(StockService);
+  private readonly status = inject(SaveStatusService);
+  /** An API call is running: loading the lot or saving it. */
+  protected readonly busy = computed(() => this.stock.loading() || this.status.saving());
 
   private readonly dialog = inject(Dialog);
   private readonly confirmDialog = inject(ConfirmDialogService);
@@ -52,6 +56,12 @@ export class StockTableComponent {
       sell: all.reduce((sum, b) => sum + b.sellTotal, 0),
       neutral: all.reduce((sum, b) => sum + b.totalCost, 0),
     };
+  });
+  /** Once the sell price is on screen, its per unit prices are written onto the items (enables the Git save). */
+  private readonly storePrices = effect(() => {
+    if (!this.calculated()) return;
+    const prices = this.sellPrices();
+    untracked(() => this.stock.applyPrices(prices));
   });
   protected readonly trackById = (_: number, item: StockItem) => item.id;
 
