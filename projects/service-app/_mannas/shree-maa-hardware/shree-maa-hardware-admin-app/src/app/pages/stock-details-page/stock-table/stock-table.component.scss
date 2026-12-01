@@ -28,6 +28,8 @@ th, .cdk-footer-cell { color: color-mix(in srgb, currentColor 50%, transparent);
 th, td, .cdk-header-cell, .cdk-cell, .cdk-footer-cell { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
 .unit { opacity: .75; }
 .sell { color: #166534; }
+.clickable { cursor: pointer; }
+.clickable:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
 .per-unit { display: block; font-size: .7rem; opacity: .75; }
 .num { text-align: right; white-space: nowrap; }
 .actions { text-align: right; white-space: nowrap; }

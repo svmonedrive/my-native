@@ -47,7 +47,9 @@
     </ng-container>
     <ng-container cdkColumnDef="sellPrice">
       <th cdk-header-cell *cdkHeaderCellDef class="num"><button type="button" (click)="calculate()" [disabled]="!stock.items().length">Sell Price</button></th>
-      <td cdk-cell *cdkCellDef="let item" class="num">
+      <td cdk-cell *cdkCellDef="let item" class="num" [class.clickable]="sellPrices()[item.id]"
+        [attr.tabindex]="sellPrices()[item.id] ? 0 : null" [attr.title]="sellPrices()[item.id] ? 'Show the breakdown' : null"
+        (click)="openBreakdown(item)" (keydown.enter)="openBreakdown(item)">
         @if (sellPrices()[item.id]; as s) {
           <span class="sell">Rs. {{ s.sellPerUnit | number: '1.2-2' }}/{{ item.unit }}</span>
           <span class="per-unit">(Rs. {{ s.costPerUnit | number: '1.2-2' }}/{{ item.unit }})</span>

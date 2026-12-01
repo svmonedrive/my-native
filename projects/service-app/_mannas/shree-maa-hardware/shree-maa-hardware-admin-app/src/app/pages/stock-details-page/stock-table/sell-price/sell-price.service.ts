@@ -7,7 +7,7 @@ import { AmountById, ItemCostBreakdown, LotInfo, SellPriceOptions } from './sell
 const round2 = (n: number): number => Math.round((n + Number.EPSILON) * 100) / 100;
 
 /** Profit added on top of the neutral cost of every item. */
-const PROFIT_RATE = 0.02;
+export const PROFIT_RATE = 0.02;
 
 /** A number from the lot info; 0 when missing. */
 const infoNumber = (info: LotInfo, key: string): number => {
@@ -52,6 +52,14 @@ export class SellPriceService {
       );
     }
     const profit = this.profitAmounts(neutral);
+    // Transport is split by weight, so the lot's transport cost per kg is the rate behind every item's share.
+    const lotWeight = Object.values(weights).reduce((sum, w) => sum + w, 0);
+    const lotTransportCost = infoNumber(info, 'transportCost');
+    const transportPerKg = lotWeight > 0 ? lotTransportCost / lotWeight : 0;
+    const lotUnloadCost = infoNumber(info, 'unloadCost');
+    const unloadPerKg = lotWeight > 0 ? lotUnloadCost / lotWeight : 0;
+    const lotAdditionalCost = infoNumber(info, 'additionalCost');
+    const additionalPerKg = lotWeight > 0 ? lotAdditionalCost / lotWeight : 0;
 
     return items.map((item) => {
       const rawCost = raw[item.id] ?? 0;
@@ -69,8 +77,15 @@ export class SellPriceService {
         weight: round2(weights[item.id] ?? 0),
         rawCost,
         transportCost,
+        transportPerKg: round2(transportPerKg),
+        lotTransportCost,
+        lotWeight: round2(lotWeight),
         unloadCost,
+        unloadPerKg: round2(unloadPerKg),
+        lotUnloadCost,
         additionalCost,
+        additionalPerKg: round2(additionalPerKg),
+        lotAdditionalCost,
         giCost,
         gstCost,
         totalCost,

@@ -9,6 +9,7 @@ import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
 import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
 import { SellPriceService } from './sell-price';
+import { SellPriceBreakdownData, SellPriceBreakdownDialogComponent } from './sell-price-breakdown-dialog';
 
 @Component({
   selector: 'app-stock-table',
@@ -59,6 +60,13 @@ export class StockTableComponent {
 
   protected toggleFullscreen() {
     this.fullscreen.update((v) => !v);
+  }
+
+  protected openBreakdown(item: StockItem) {
+    const breakdown = this.sellPrices()[item.id];
+    if (!breakdown) return;
+    const data: SellPriceBreakdownData = { name: item.name, unit: item.unit, price: item.price, breakdown };
+    openDialog(this.dialog, SellPriceBreakdownDialogComponent, '50rem', data);
   }
 
   protected calculate() {
