@@ -56,6 +56,19 @@ const slug = (name) => name.replace(/-app$/, '');
 const repo = repoName();
 const baseOf = (...segments) => `/${[repo, ...segments].join('/')}/`;
 
+/**
+ * Deep links / reloads (e.g. /<repo>/mannas-one/shree-maa-hardware-admin/stock-details): GitHub Pages has no SPA fallback,
+ * it serves the site's root 404.html. That page finds the app whose base is the longest prefix of the path and redirects
+ * to `<base>?__route=<rest of path + query>#hash`. The script below (injected into every app's index.html, runs before
+ * Angular boots) turns it back into the real URL with history.replaceState, so the router sees the original route.
+ */
+const ROUTE_PARAM = '__route';
+const restoreScript =
+  `<script>(function(){var q=new URLSearchParams(location.search),r=q.get('${ROUTE_PARAM}');` +
+  `if(r!==null){history.replaceState(null,'',location.pathname.replace(/\\/?$/,'/')+r.replace(/^\\//,'')+location.hash);}})();</script>`;
+
+const appBases = [];
+
 /** Production build into a temp dir, then copy the browser bundle to `target`. */
 function build(project, baseHref, target) {
   rmSync(tmpDir, { recursive: true, force: true });
@@ -65,6 +78,30 @@ function build(project, baseHref, target) {
   const browser = join(tmpDir, 'browser');
   mkdirSync(target, { recursive: true });
   cpSync(existsSync(browser) ? browser : tmpDir, target, { recursive: true });
+
+  const index = join(target, 'index.html');
+  writeFileSync(index, readFileSync(index, 'utf8').replace('</head>', `${restoreScript}</head>`));
+  appBases.push(baseHref);
+}
+
+function notFoundPage() {
+  const bases = JSON.stringify([...appBases].sort((a, b) => b.length - a.length));
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><title>Redirecting…</title>
+<script>(function(){
+  var bases=${bases},l=window.location,p=l.pathname;
+  for(var i=0;i<bases.length;i++){
+    var b=bases[i];
+    if(p.indexOf(b)===0||p+'/'===b){
+      var rest=p.slice(b.length)+l.search;
+      l.replace(b+(rest?'?${ROUTE_PARAM}='+encodeURIComponent(rest):'')+l.hash);
+      return;
+    }
+  }
+  document.addEventListener('DOMContentLoaded',function(){document.body.textContent='404 - page not found';});
+})();</script>
+</head><body></body></html>
+`;
 }
 
 rmSync(outDir, { recursive: true, force: true });
@@ -84,5 +121,7 @@ rmSync(tmpDir, { recursive: true, force: true });
 
 // Disable Jekyll processing on GitHub Pages.
 writeFileSync(join(outDir, '.nojekyll'), '');
+// SPA fallback for deep links / reloads (see notFoundPage).
+writeFileSync(join(outDir, '404.html'), notFoundPage());
 
 console.log(`\nPages build ready in dist/pages (site: /${repo}/). Hosts: ${hosts.map(slug).join(', ')}.`);
