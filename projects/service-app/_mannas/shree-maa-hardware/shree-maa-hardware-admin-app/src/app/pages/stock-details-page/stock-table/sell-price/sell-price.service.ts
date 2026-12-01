@@ -6,6 +6,9 @@ import { AmountById, ItemCostBreakdown, LotInfo, SellPriceOptions } from './sell
 /** Rounds to paise. */
 const round2 = (n: number): number => Math.round((n + Number.EPSILON) * 100) / 100;
 
+/** Profit added on top of the neutral cost of every item. */
+const PROFIT_RATE = 0.02;
+
 /** A number from the lot info; 0 when missing. */
 const infoNumber = (info: LotInfo, key: string): number => {
   const v = info[key];
@@ -40,6 +43,16 @@ export class SellPriceService {
     const gi = this.giCosts(items, info);
     const gst = options.includeGst ? this.gstCosts(items, info) : {};
 
+    // The neutral cost (everything we paid) of each item; the profit is worked out on top of it.
+    const neutral: AmountById = {};
+    for (const item of items) {
+      neutral[item.id] = round2(
+        (raw[item.id] ?? 0) + (transport[item.id] ?? 0) + (unload[item.id] ?? 0) +
+          (additional[item.id] ?? 0) + (gi[item.id] ?? 0) + (gst[item.id] ?? 0),
+      );
+    }
+    const profit = this.profitAmounts(neutral);
+
     return items.map((item) => {
       const rawCost = raw[item.id] ?? 0;
       const transportCost = transport[item.id] ?? 0;
@@ -47,8 +60,9 @@ export class SellPriceService {
       const additionalCost = additional[item.id] ?? 0;
       const giCost = gi[item.id] ?? 0;
       const gstCost = gst[item.id] ?? 0;
-      // Later steps are added to this sum, one by one.
-      const totalCost = round2(rawCost + transportCost + unloadCost + additionalCost + giCost + gstCost);
+      const totalCost = neutral[item.id];
+      const profitAmount = profit[item.id] ?? 0;
+      const sellTotal = round2(totalCost + profitAmount);
       return {
         id: item.id,
         quantity: item.quantity,
@@ -61,8 +75,18 @@ export class SellPriceService {
         gstCost,
         totalCost,
         costPerUnit: item.quantity > 0 ? round2(totalCost / item.quantity) : 0,
+        profitAmount,
+        sellTotal,
+        sellPerUnit: item.quantity > 0 ? round2(sellTotal / item.quantity) : 0,
       };
     });
+  }
+
+  /** Step 7: the profit, 2% of the neutral cost of each item. */
+  private profitAmounts(neutralCosts: AmountById): AmountById {
+    const profit: AmountById = {};
+    for (const id of Object.keys(neutralCosts)) profit[id] = round2(neutralCosts[id] * PROFIT_RATE);
+    return profit;
   }
 
   /** Step 1: raw cost of each item = quantity x buy price (the price is per kg or per piece). */

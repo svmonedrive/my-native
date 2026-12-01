@@ -28,8 +28,14 @@ export interface ItemCostBreakdown {
   giCost: number;
   /** Step 6: the item's share of the GST cost (split by raw cost). */
   gstCost: number;
-  /** All steps so far added together. */
+  /** Steps 1-6 added together: the neutral cost (no profit). */
   totalCost: number;
-  /** totalCost / quantity: the cost of one kg (or one piece) so far. */
+  /** totalCost / quantity: the neutral cost of one kg (or one piece). */
   costPerUnit: number;
+  /** Step 7: the profit (2% of the neutral cost). */
+  profitAmount: number;
+  /** The final sell amount: neutral cost + profit. */
+  sellTotal: number;
+  /** sellTotal / quantity: the final sell price of one kg (or one piece). */
+  sellPerUnit: number;
 }

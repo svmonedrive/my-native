@@ -43,10 +43,14 @@ export class StockTableComponent {
       this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info(), this.sellPrice.options()).map((b) => [b.id, b]),
     );
   });
-  /** Sum of every item's total sell cost; derived on the fly, never stored. Null until Sell Price is calculated. */
-  protected readonly sellTotal = computed(() => {
+  /** Sums of the final sell amounts and of the neutral costs; derived on the fly, never stored. Null until Sell Price is calculated. */
+  protected readonly sellTotals = computed(() => {
     if (!this.calculated()) return null;
-    return Object.values(this.sellPrices()).reduce((sum, b) => sum + b.totalCost, 0);
+    const all = Object.values(this.sellPrices());
+    return {
+      sell: all.reduce((sum, b) => sum + b.sellTotal, 0),
+      neutral: all.reduce((sum, b) => sum + b.totalCost, 0),
+    };
   });
   protected readonly trackById = (_: number, item: StockItem) => item.id;
 

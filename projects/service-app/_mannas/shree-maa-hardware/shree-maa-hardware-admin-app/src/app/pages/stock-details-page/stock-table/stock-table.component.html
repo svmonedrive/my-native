@@ -49,12 +49,14 @@
       <th cdk-header-cell *cdkHeaderCellDef class="num"><button type="button" (click)="calculate()" [disabled]="!stock.items().length">Sell Price</button></th>
       <td cdk-cell *cdkCellDef="let item" class="num">
         @if (sellPrices()[item.id]; as s) {
-          Rs. {{ s.costPerUnit | number: '1.2-2' }}/{{ item.unit }}
+          <span class="sell">Rs. {{ s.sellPerUnit | number: '1.2-2' }}/{{ item.unit }}</span>
+          <span class="per-unit">(Rs. {{ s.costPerUnit | number: '1.2-2' }}/{{ item.unit }})</span>
         }
       </td>
       <td cdk-footer-cell *cdkFooterCellDef class="num">
-        @if (sellTotal() !== null) {
-          Rs. {{ sellTotal() | number: '1.2-2' }}/-
+        @if (sellTotals(); as t) {
+          <span class="sell">Rs. {{ t.sell | number: '1.2-2' }}/-</span>
+          <span class="per-unit">(Rs. {{ t.neutral | number: '1.2-2' }}/-)</span>
         }
       </td>
     </ng-container>
