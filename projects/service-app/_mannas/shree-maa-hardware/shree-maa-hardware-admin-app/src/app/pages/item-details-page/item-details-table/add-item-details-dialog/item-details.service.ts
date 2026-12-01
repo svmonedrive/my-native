@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { EventBroadcastService, toast } from 'a-common-lib';
 
 import { GithubApiService, saveErrorMessage } from '../../../../github/github-api.service';
 import { SaveStatusService } from '../../../../github/save-status.service';
@@ -33,22 +34,25 @@ const toStored = (d: ItemDetails): StoredItem => ({
 export class ItemDetailsService {
   private readonly github = inject(GithubApiService);
   private readonly status = inject(SaveStatusService);
+  private readonly broadcast = inject(EventBroadcastService);
 
   /** Items of item-details.json, in file order. */
   readonly items = signal<StoredItem[]>([]);
   readonly loading = signal(false);
-  readonly loadError = signal('');
+  /** The last load failed (the error itself is shown as a toast); hides the "no items yet" text. */
+  readonly loadFailed = signal(false);
 
   /** Reads item-details.json into `items` (empty when the file does not exist yet). */
   async load() {
     this.loading.set(true);
-    this.loadError.set('');
+    this.loadFailed.set(false);
     try {
       const file = await this.github.getJson<unknown>(ITEM_DETAILS_URL);
       const raw = file?.data;
       this.items.set(raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.values(raw as StoredItems) : []);
     } catch {
-      this.loadError.set('Could not load the item details.');
+      this.loadFailed.set(true);
+      this.broadcast.next(toast('error', 'Could not load the item details.'));
     } finally {
       this.loading.set(false);
     }
@@ -86,7 +90,6 @@ export class ItemDetailsService {
   /** Reads the file, applies `change` (returns an error text to abort), writes it back. */
   private async write(commitMessage: string, notice: string, change: (items: StoredItems) => string): Promise<boolean> {
     const { status, github } = this;
-    status.reset();
     status.saving.set(true);
     try {
       const file = await github.getJson<unknown>(ITEM_DETAILS_URL);
@@ -94,15 +97,15 @@ export class ItemDetailsService {
       const items: StoredItems = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as StoredItems) : {};
       const problem = change(items);
       if (problem) {
-        status.error.set(problem);
+        this.broadcast.next(toast('error', problem));
         return false;
       }
       await github.putJson(ITEM_DETAILS_URL, items, commitMessage, file?.sha ?? null);
       this.items.set(Object.values(items));
-      status.notice.set(notice);
+      this.broadcast.next(toast('success', notice));
       return true;
     } catch (e) {
-      status.error.set(saveErrorMessage(e, 'Could not save the item details.'));
+      this.broadcast.next(toast('error', saveErrorMessage(e, 'Could not save the item details.')));
       return false;
     } finally {
       status.saving.set(false);

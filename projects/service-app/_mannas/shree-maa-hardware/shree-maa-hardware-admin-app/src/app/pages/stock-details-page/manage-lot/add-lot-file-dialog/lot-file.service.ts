@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { EventBroadcastService, toast } from 'a-common-lib';
 
 import { GithubApiService, saveErrorMessage, statusOf } from '../../../../github/github-api.service';
 import { SaveStatusService } from '../../../../github/save-status.service';
@@ -12,13 +13,13 @@ import { LOT_INDEX_NAME, lotApiUrl } from '../../../../stock/stock.config';
 export class LotFileService {
   private readonly github = inject(GithubApiService);
   private readonly status = inject(SaveStatusService);
+  private readonly broadcast = inject(EventBroadcastService);
   private readonly stock = inject(StockService);
 
   /** Creates `<name>.json` ({ info, itemList }), indexes it and selects it in the stock table. */
   async create({ name, ...costs }: NewLot): Promise<boolean> {
-    this.status.reset();
     if (!/^[\w][\w .-]*$/.test(name) || name.endsWith('.') || name.toLowerCase() === LOT_INDEX_NAME) {
-      this.status.error.set('Invalid file name: use letters, numbers, spaces, "-", "_" and ".", and not "lot-index".');
+      this.broadcast.next(toast('error', 'Invalid file name: use letters, numbers, spaces, "-", "_" and ".", and not "lot-index".'));
       return false;
     }
     this.status.saving.set(true);
@@ -30,7 +31,7 @@ export class LotFileService {
         sha = await this.github.putJson(lotApiUrl(name), lot, `Add lot file ${name}`, null);
       } catch (e) {
         if (statusOf(e) === 422) {
-          this.status.error.set(`A lot file named "${name}.json" already exists.`);
+          this.broadcast.next(toast('error', `A lot file named "${name}.json" already exists.`));
           return false;
         }
         throw e;
@@ -42,10 +43,10 @@ export class LotFileService {
       await this.github.putJson(lotApiUrl(LOT_INDEX_NAME), entries, `Add ${name} to lot index`, index?.sha ?? null);
 
       this.stock.adoptNewLot(name, entries.map((e) => e.fileName), sha, lot.info);
-      this.status.notice.set(`Lot file "${name}.json" created on GitHub.`);
+      this.broadcast.next(toast('success', `Lot file "${name}.json" created on GitHub.`));
       return true;
     } catch (e) {
-      this.status.error.set(saveErrorMessage(e, 'Could not create the lot file.'));
+      this.broadcast.next(toast('error', saveErrorMessage(e, 'Could not create the lot file.')));
       return false;
     } finally {
       this.status.saving.set(false);

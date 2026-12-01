@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { EventBroadcastService, toast } from 'a-common-lib';
 
 import { GithubApiService, saveErrorMessage, statusOf } from '../github/github-api.service';
 import { SaveStatusService } from '../github/save-status.service';
@@ -14,6 +15,7 @@ import { LOT_INDEX_NAME, lotApiUrl } from './stock.config';
 export class StockService {
   private readonly github = inject(GithubApiService);
   private readonly status = inject(SaveStatusService);
+  private readonly broadcast = inject(EventBroadcastService);
   /** sha of the loaded lot file (null: not on GitHub yet). */
   private sha: string | null = null;
   /** `info` of the loaded lot file (cost figures), written back unchanged on save. */
@@ -29,7 +31,6 @@ export class StockService {
   /** Reloads the lot index, then the selected lot (the newest one when none is selected). */
   async load() {
     this.loading.set(true);
-    this.status.reset();
     try {
       const index = await this.github.getJson<unknown>(lotApiUrl(LOT_INDEX_NAME));
       const lots = toEntries(index?.data).map((e) => e.fileName);
@@ -37,7 +38,7 @@ export class StockService {
       if (!lots.includes(this.selectedLot())) this.selectedLot.set(lots[0] ?? '');
       await this.loadSelected();
     } catch {
-      this.status.error.set('Could not load the lot list.');
+      this.broadcast.next(toast('error', 'Could not load the lot list.'));
     } finally {
       this.loading.set(false);
     }
@@ -47,11 +48,10 @@ export class StockService {
   async selectLot(name: string) {
     this.selectedLot.set(name);
     this.loading.set(true);
-    this.status.reset();
     try {
       await this.loadSelected();
     } catch {
-      this.status.error.set(`Could not load lot "${name}".`);
+      this.broadcast.next(toast('error', `Could not load lot "${name}".`));
     } finally {
       this.loading.set(false);
     }
@@ -84,18 +84,18 @@ export class StockService {
     const name = this.selectedLot();
     if (!name) return;
     this.status.saving.set(true);
-    this.status.reset();
     try {
       const lot: LotFile = { info: this.info(), itemList: this.items() };
       this.sha = await this.github.putJson(lotApiUrl(name), lot, `Update lot ${name}`, this.sha);
       this.dirty.set(false);
+      this.broadcast.next(toast('success', `Lot "${name}" saved to GitHub.`));
     } catch (e) {
       const code = statusOf(e);
-      this.status.error.set(
+      const message =
         code === 409 || code === 422
           ? 'The file changed on GitHub. Press Reload and apply your change again.'
-          : saveErrorMessage(e, 'Save failed.'),
-      );
+          : saveErrorMessage(e, 'Save failed.');
+      this.broadcast.next(toast('error', message));
     } finally {
       this.status.saving.set(false);
     }

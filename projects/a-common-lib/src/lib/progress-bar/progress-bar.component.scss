@@ -1,0 +1,58 @@
+// Sits on the bottom edge of the nearest positioned ancestor; takes no layout space.
+:host {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+:host(.active) {
+  opacity: 1;
+}
+
+// Indeterminate: a primary-coloured segment sliding from left to right.
+.bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: var(--color-primary);
+  animation: slide 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+// No sliding for users who reduce motion: a gentle pulse still shows activity.
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
+
+  .bar {
+    width: 100%;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
+}

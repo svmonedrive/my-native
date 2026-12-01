@@ -1,14 +1,11 @@
-@if (details.loadError()) {
-  <p class="error">{{ details.loadError() }}</p>
-}
-
-@if (details.loading()) {
-  <p>Loading item details...</p>
-} @else {
-  <div class="table-wrap">
+<div class="table-wrap">
     <table cdk-table [dataSource]="details.items()" [trackBy]="trackById">
       <ng-container cdkColumnDef="index">
-        <th cdk-header-cell *cdkHeaderCellDef>#</th>
+        <th cdk-header-cell *cdkHeaderCellDef>
+          #
+          <!-- Anchored to the sticky <thead>: runs along the header's bottom border while loading or saving. -->
+          <lib-progress-bar [active]="busy()" [label]="details.loading() ? 'Loading item details' : 'Saving item details'" />
+        </th>
         <td cdk-cell *cdkCellDef="let item; let i = index">{{ i + 1 }}</td>
       </ng-container>
       <ng-container cdkColumnDef="id">
@@ -56,8 +53,7 @@
       <tr cdk-header-row *cdkHeaderRowDef="columns"></tr>
       <tr cdk-row *cdkRowDef="let row; columns: columns"></tr>
     </table>
-    @if (!details.items().length) {
+    @if (!details.loading() && !details.loadFailed() && !details.items().length) {
       <p class="empty">No item details yet: use Create New → Item details.</p>
     }
-  </div>
-}
+</div>

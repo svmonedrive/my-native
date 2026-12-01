@@ -1,10 +1,17 @@
-import { Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { AppShellComponent, TabComponent, TabsComponent } from 'a-common-lib';
+import {
+  AppShellComponent,
+  EventBroadcastService,
+  TabComponent,
+  TabsComponent,
+  TOAST_EVENT,
+  ToasterComponent,
+  ToastMessage,
+} from 'a-common-lib';
 
-import { SaveStatusService } from './github/save-status.service';
 import { HeaderToolbarComponent } from './header-toolbar';
 
 interface NavTab {
@@ -13,14 +20,14 @@ interface NavTab {
 }
 
 @Component({
-  imports: [RouterOutlet, AppShellComponent, HeaderToolbarComponent, TabsComponent, TabComponent],
+  imports: [RouterOutlet, AppShellComponent, HeaderToolbarComponent, TabsComponent, TabComponent, ToasterComponent],
   selector: 'app-root',
   styleUrl: './app.component.scss',
   templateUrl: './app.component.html',
 })
 export class AppComponent {
   private readonly router = inject(Router);
-  protected readonly status = inject(SaveStatusService);
+  private readonly toaster = viewChild.required(ToasterComponent);
 
   protected readonly titleKey = 'service.shree-maa-hardware-admin.name';
 
@@ -43,6 +50,14 @@ export class AppComponent {
   protected readonly selectedTab = computed(() =>
     this.navTabs.findIndex((tab) => tab.path === this.currentPath()),
   );
+
+  constructor() {
+    // Success/error messages broadcast from anywhere in the app are shown as toasts.
+    inject(EventBroadcastService)
+      .on<ToastMessage>(TOAST_EVENT)
+      .pipe(takeUntilDestroyed())
+      .subscribe((message) => this.toaster().show(message));
+  }
 
   protected openTab(index: number): void {
     const tab = this.navTabs[index];

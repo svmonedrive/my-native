@@ -1,15 +1,11 @@
 import { Injectable, signal } from '@angular/core';
 
-/** What the page tells the user about loads and saves: error and notice texts, and whether a save is running. */
+/**
+ * Whether a save to GitHub is running (drives progress bars and disabled buttons).
+ * Success and error messages are not kept here: they are sent as toasts on the
+ * EventBroadcastService (`broadcast.next(toast('error', ...))`) and shown by the app's lib-toaster.
+ */
 @Injectable({ providedIn: 'root' })
 export class SaveStatusService {
   readonly saving = signal(false);
-  readonly error = signal('');
-  readonly notice = signal('');
-
-  /** Clears the messages before a new action. */
-  reset() {
-    this.error.set('');
-    this.notice.set('');
-  }
 }

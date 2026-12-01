@@ -1,0 +1,40 @@
+<!-- Two live regions: errors interrupt screen readers (assertive), the rest wait their turn (polite). -->
+<div class="stack" aria-live="polite">
+  @for (t of toasts(); track t.id) {
+    @if (t.kind !== 'error') {
+      <ng-container *ngTemplateOutlet="toastTpl; context: { $implicit: t }" />
+    }
+  }
+</div>
+<div class="stack errors" role="alert" aria-live="assertive">
+  @for (t of toasts(); track t.id) {
+    @if (t.kind === 'error') {
+      <ng-container *ngTemplateOutlet="toastTpl; context: { $implicit: t }" />
+    }
+  }
+</div>
+
+<ng-template #toastTpl let-t>
+  <div class="toast" [class]="t.kind">
+    <span class="icon" aria-hidden="true">
+      @switch (t.kind) {
+        @case ('success') {
+          <svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg>
+        }
+        @case ('error') {
+          <svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01" /><circle cx="12" cy="12" r="9" /></svg>
+        }
+        @case ('warning') {
+          <svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z" /><path d="M12 10v4M12 17h.01" /></svg>
+        }
+        @default {
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7h.01" /></svg>
+        }
+      }
+    </span>
+    <span class="text">{{ t.text }}</span>
+    <button type="button" class="close" aria-label="Close message" (click)="dismiss(t.id)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+</ng-template>

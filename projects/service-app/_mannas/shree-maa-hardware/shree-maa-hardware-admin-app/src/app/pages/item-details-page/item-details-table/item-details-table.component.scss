@@ -21,12 +21,19 @@ table {
     border-collapse: collapse;
 }
 
-// Sticky header: needs its own background so rows don't show through, and its line as a
-// shadow because a collapsed border is not carried along with a sticky cell.
-th {
+// Sticky header row (not each th): the row is then the positioned ancestor, so
+// lib-progress-bar spans the whole header along its bottom border.
+// Not `thead`: CDK table creates the <thead> in its own template, so this component's
+// scoped styles never reach it; the header <tr> is in this template.
+tr[cdk-header-row] {
     position: sticky;
     top: 0;
     z-index: 1;
+}
+
+// Cells need their own background so rows don't show through, and the line as a shadow
+// because a collapsed border is not carried along with a sticky header.
+th {
     font-weight: 600;
     // Very light gray, still opaque (mixed into the surface) and theme-aware in dark mode.
     background: color-mix(in srgb, var(--color-text) 5%, var(--color-surface));
@@ -45,10 +52,6 @@ td,
 .empty {
     padding: 1rem .75rem;
     text-align: center;
-}
-
-.error {
-    color: #c0392b;
 }
 
 .swatch {

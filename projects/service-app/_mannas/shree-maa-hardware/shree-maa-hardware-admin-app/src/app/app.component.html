@@ -4,15 +4,16 @@
        fill: the tab bar stays put and the page area takes the rest of the height and scrolls. -->
   <lib-tabs [fill]="true" [selectedIndex]="selectedTab()" (selectedIndexChange)="openTab($event)">
     @for (tab of navTabs; track tab.path) {
-      <lib-tab [label]="tab.label" />
-    }
-    <!-- Load/save messages for every tab (shared SaveStatusService). -->
-    @if (status.notice()) {
-      <p class="notice">{{ status.notice() }}</p>
-    }
-    @if (status.error()) {
-      <p class="error">{{ status.error() }}</p>
+    <lib-tab [label]="tab.label" />
     }
     <router-outlet />
   </lib-tabs>
 </lib-app-shell>
+
+
+
+
+
+
+<!-- Success/error toasts from the EventBroadcastService (see AppComponent constructor). -->
+<lib-toaster />

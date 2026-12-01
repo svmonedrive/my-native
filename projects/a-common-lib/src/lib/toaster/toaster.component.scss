@@ -1,0 +1,124 @@
+// Fixed stack in the bottom-right corner; newest at the bottom. Clicks pass through the gaps.
+:host {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toast {
+  --toast-accent: var(--color-primary);
+
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 0.5rem 0.75rem 0.85rem;
+  border: 1px solid var(--color-border, rgba(128, 128, 128, 0.3));
+  border-left: 4px solid var(--toast-accent);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  pointer-events: auto;
+  animation: enter 200ms ease-out;
+
+  &.success {
+    --toast-accent: #2e7d32;
+  }
+
+  &.error {
+    --toast-accent: #c62828;
+  }
+
+  &.warning {
+    --toast-accent: #b9770e;
+  }
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  color: var(--toast-accent);
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.1rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.2rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted, inherit);
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+// Phones: full width along the bottom.
+@media (max-width: 480px) {
+  :host {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

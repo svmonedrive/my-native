@@ -1,18 +1,24 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkTableModule } from '@angular/cdk/table';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { ProgressBarComponent } from 'a-common-lib';
 
 import { openDialog } from '../../../dialog-config';
+import { SaveStatusService } from '../../../github/save-status.service';
 import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredItem } from './add-item-details-dialog';
 
 @Component({
   selector: 'app-item-details-table',
-  imports: [CdkTableModule],
+  imports: [CdkTableModule, ProgressBarComponent],
   templateUrl: './item-details-table.component.html',
   styleUrl: './item-details-table.component.scss',
 })
 export class ItemDetailsTableComponent {
   protected readonly details = inject(ItemDetailsService);
+  private readonly status = inject(SaveStatusService);
+
+  /** An API call is running: loading the list or saving a change. */
+  protected readonly busy = computed(() => this.details.loading() || this.status.saving());
 
   private readonly dialog = inject(Dialog);
 
