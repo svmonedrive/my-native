@@ -1,3 +1,4 @@
+<div class="lot-bar">
 <div class="lot-row">
 <button
   type="button"
@@ -8,9 +9,8 @@
 >
   {{ stock.selectedLot() || 'No lot' }}
 </button>
-<button type="button" class="add-lot-btn" (click)="openLotDialog()" [disabled]="!github.hasToken() || status.saving()">
+<button type="button" class="add-lot-btn" aria-label="Add lot file" title="Add lot file" (click)="openLotDialog()" [disabled]="!github.hasToken() || status.saving()">
   <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-  Lot file
 </button>
 </div>
 
@@ -33,6 +33,7 @@
     </dl>
   </lib-accordion>
 }
+</div>
 
 <ng-template #lotMenu>
   <div class="lot-menu" cdkMenu>

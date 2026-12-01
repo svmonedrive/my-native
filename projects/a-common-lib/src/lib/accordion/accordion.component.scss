@@ -16,7 +16,8 @@
   justify-content: space-between;
   gap: 0.75rem;
   width: 100%;
-  padding: 0.85rem 1rem;
+  // A host can slim the header down by setting --accordion-header-py.
+  padding: var(--accordion-header-py, 0.85rem) 1rem;
   border: 0;
   background: transparent;
   color: inherit;
@@ -43,6 +44,11 @@
 .chevron {
   flex: none;
   transition: transform 250ms ease;
+}
+
+// A host can tint the whole accordion while it is open by setting --accordion-open-bg.
+.accordion.open {
+  background: var(--accordion-open-bg, var(--color-surface));
 }
 
 .open .chevron {
