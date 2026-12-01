@@ -2,7 +2,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { CdkMenuModule } from '@angular/cdk/menu';
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { AccordionComponent } from 'a-common-lib';
+import { AccordionComponent, ConfirmDialogService } from 'a-common-lib';
 
 import { openDialog } from '../../../dialog-config';
 import { GithubApiService } from '../../../github/github-api.service';
@@ -34,6 +34,7 @@ export class ManageLotComponent {
   protected readonly sellPrice = inject(SellPriceService);
   private readonly lotFiles = inject(LotFileService);
   private readonly dialog = inject(Dialog);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   /** Cost figures of the loaded lot file, empty when the lot has none. */
   protected readonly infoRows = computed(() => {
@@ -51,9 +52,18 @@ export class ManageLotComponent {
     return typeof weight === 'number' ? weight : 0;
   });
 
-  protected selectLot(lot: string) {
+  protected async selectLot(lot: string) {
     if (lot === this.stock.selectedLot()) return;
-    if (this.stock.dirty() && !confirm('Discard unsaved changes and switch lot?')) return;
+    if (this.stock.dirty()) {
+      const confirmed = await this.confirmDialog.confirm({
+        title: 'Discard unsaved changes?',
+        message: `Lot "${this.stock.selectedLot()}" has changes that are not saved to GitHub. Switching to "${lot}" discards them.`,
+        confirmText: 'Discard and switch',
+        cancelText: 'Keep editing',
+        danger: true,
+      });
+      if (!confirmed) return;
+    }
     this.stock.selectLot(lot);
   }
 

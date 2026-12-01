@@ -2,6 +2,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { CdkTableModule } from '@angular/cdk/table';
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { ConfirmDialogService } from 'a-common-lib';
 
 import { openDialog } from '../../../dialog-config';
 import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
@@ -19,6 +20,7 @@ export class StockTableComponent {
   protected readonly stock = inject(StockService);
 
   private readonly dialog = inject(Dialog);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly sellPrice = inject(SellPriceService);
 
   protected readonly columns = ['index', 'giAdded', 'name', 'quantity', 'price', 'sellPrice', 'actions'];
@@ -61,7 +63,13 @@ export class StockTableComponent {
     });
   }
 
-  protected remove(item: StockItem) {
-    if (confirm(`Delete "${item.name}"?`)) this.stock.update((items) => items.filter((i) => i.id !== item.id));
+  protected async remove(item: StockItem) {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Delete stock item',
+      message: `Delete "${item.name}" from this lot?`,
+      confirmText: 'Delete',
+      danger: true,
+    });
+    if (confirmed) this.stock.update((items) => items.filter((i) => i.id !== item.id));
   }
 }

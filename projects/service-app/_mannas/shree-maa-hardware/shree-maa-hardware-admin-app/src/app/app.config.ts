@@ -3,7 +3,7 @@ import { registerLocaleData } from '@angular/common';
 import localeEnIn from '@angular/common/locales/en-IN';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideFirebase, provideI18n, provideTheme } from 'a-common-lib';
+import { provideConfirmDialog, provideFirebase, provideI18n, provideTheme } from 'a-common-lib';
 
 import { APP_MESSAGES } from './app.i18n';
 import { firebaseConfig } from './firebase.config';
@@ -22,5 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideI18n(APP_MESSAGES),
     // No palette given: reuses the palette of the club the user came from.
     provideTheme(),
+    // Confirmation dialogs get this app's dialog panel class (resizable, rounded, move cursor on the header).
+    provideConfirmDialog({ panelClass: 'app-dialog-panel' }),
   ],
 };

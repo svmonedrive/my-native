@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkTableModule } from '@angular/cdk/table';
 import { Component, computed, inject } from '@angular/core';
-import { ProgressBarComponent } from 'a-common-lib';
+import { ConfirmDialogService, ProgressBarComponent } from 'a-common-lib';
 
 import { openDialog } from '../../../dialog-config';
 import { SaveStatusService } from '../../../github/save-status.service';
@@ -21,6 +21,7 @@ export class ItemDetailsTableComponent {
   protected readonly busy = computed(() => this.details.loading() || this.status.saving());
 
   private readonly dialog = inject(Dialog);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   protected readonly columns = ['index', 'id', 'name_en', 'name_bn', 'category', 'color', 'image', 'actions'];
   protected readonly trackById = (_: number, item: StoredItem) => item.id;
@@ -51,7 +52,13 @@ export class ItemDetailsTableComponent {
     });
   }
 
-  protected remove(item: StoredItem) {
-    if (confirm(`Delete item details "${item.id}"?`)) this.details.remove(item.id);
+  protected async remove(item: StoredItem) {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Delete item details',
+      message: `Delete item details "${item.id}"? It is removed from GitHub straight away and cannot be undone.`,
+      confirmText: 'Delete',
+      danger: true,
+    });
+    if (confirmed) this.details.remove(item.id);
   }
 }

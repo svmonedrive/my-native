@@ -30,5 +30,6 @@ export * from './lib/tabs';
 export * from './lib/progress-bar';
 export * from './lib/event-broadcast';
 export * from './lib/toaster';
+export * from './lib/confirm-dialog';
 export * from './lib/firestore';
 export * from './lib/cloudinary';

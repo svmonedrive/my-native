@@ -1,0 +1,117 @@
+// Self-contained card look from the theme variables, so it works in any app.
+:host {
+  --confirm-accent: var(--color-primary, #1e6fd9);
+  --confirm-danger: #b3261e;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--color-surface, Canvas);
+  color: var(--color-text, CanvasText);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.message {
+  margin: 0;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--confirm-accent);
+    outline-offset: 1px;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+// Material-like buttons: text (cancel) and filled (confirm; red when `danger`).
+.btn {
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: transparent;
+  color: var(--confirm-accent);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background: color-mix(in srgb, var(--confirm-accent) 10%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--confirm-accent);
+    outline-offset: 2px;
+  }
+
+  &.filled {
+    background: var(--confirm-accent);
+    color: var(--color-on-primary, #fff);
+
+    &:hover {
+      background: color-mix(in srgb, var(--confirm-accent) 88%, black);
+    }
+
+    &.danger {
+      --confirm-accent: var(--confirm-danger);
+    }
+  }
+}
