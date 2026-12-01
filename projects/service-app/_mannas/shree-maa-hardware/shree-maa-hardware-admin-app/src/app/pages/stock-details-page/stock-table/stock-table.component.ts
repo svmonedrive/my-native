@@ -15,6 +15,7 @@ import { SellPriceService } from './sell-price';
   imports: [CdkTableModule, DecimalPipe],
   templateUrl: './stock-table.component.html',
   styleUrl: './stock-table.component.scss',
+  host: { '[class.fullscreen]': 'fullscreen()' },
 })
 export class StockTableComponent {
   protected readonly stock = inject(StockService);
@@ -42,7 +43,19 @@ export class StockTableComponent {
       this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info(), this.sellPrice.options()).map((b) => [b.id, b]),
     );
   });
+  /** Sum of every item's total sell cost; derived on the fly, never stored. Null until Sell Price is calculated. */
+  protected readonly sellTotal = computed(() => {
+    if (!this.calculated()) return null;
+    return Object.values(this.sellPrices()).reduce((sum, b) => sum + b.totalCost, 0);
+  });
   protected readonly trackById = (_: number, item: StockItem) => item.id;
+
+  /** Full screen is a fixed overlay (not the Fullscreen API) so the add/edit/confirm dialogs still show on top. */
+  protected readonly fullscreen = signal(false);
+
+  protected toggleFullscreen() {
+    this.fullscreen.update((v) => !v);
+  }
 
   protected calculate() {
     this.calculated.set(true);

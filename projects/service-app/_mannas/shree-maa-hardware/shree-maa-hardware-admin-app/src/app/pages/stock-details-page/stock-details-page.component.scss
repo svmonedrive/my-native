@@ -1,4 +1,9 @@
+// Takes exactly the tab body's height (lib-tabs [fill]): the lot section stays on top and
+// the stock table below scrolls by itself with a sticky header.
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   padding: 1rem;
 }

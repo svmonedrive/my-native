@@ -21,7 +21,7 @@
   .head { cursor: move; touch-action: none; user-select: none; }
 }
 
-// Buttons: text by default, `.primary` filled, `.danger` text in red.
+// Buttons: text by default, `.primary` filled, `.ghost` outlined, `.danger` text in red.
 button {
   min-height: 2.25rem;
   padding: 0 1rem;
@@ -48,6 +48,10 @@ button {
       background: color-mix(in srgb, var(--m-primary) 88%, black);
       box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
     }
+  }
+  &.ghost {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-primary) 60%, transparent);
+    &:hover:not(:disabled) { background: var(--m-primary); color: var(--m-on-primary); box-shadow: none; }
   }
   &.danger { color: var(--m-danger); &:hover:not(:disabled) { background: color-mix(in srgb, var(--m-danger) 10%, transparent); } }
 }
