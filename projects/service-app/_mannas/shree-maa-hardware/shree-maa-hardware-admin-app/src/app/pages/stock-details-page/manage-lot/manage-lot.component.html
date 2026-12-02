@@ -30,6 +30,7 @@
         GST: {{ sellPrice.options().includeGst ? 'On' : 'Off' }}
       </button>
       <button type="button" (click)="openEditDialog()">Edit</button>
+      <button type="button" class="danger" (click)="deleteLot()" [disabled]="!github.hasToken() || status.saving()">Delete</button>
     </div>
   </lib-accordion>
 }

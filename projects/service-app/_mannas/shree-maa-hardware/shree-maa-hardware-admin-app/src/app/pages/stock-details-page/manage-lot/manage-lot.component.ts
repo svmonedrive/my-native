@@ -11,6 +11,7 @@ import { NewLot } from '../../../stock/new-lot';
 import { StockService } from '../../../stock/stock.service';
 import { SellPriceService } from '../stock-table/sell-price';
 import { AddLotFileDialogComponent, LotFileService } from './add-lot-file-dialog';
+import { DeleteLotData, DeleteLotDialogComponent } from './delete-lot-dialog';
 
 const COST_FIELDS = [
   { key: 'totalItemCost', label: 'Total item cost' },
@@ -88,6 +89,16 @@ export class ManageLotComponent {
       if (!lot) return;
       const { name, ...costs } = lot;
       this.stock.updateInfo({ ...info, ...costs });
+    });
+  }
+
+  /** Asks for a reason first (see DeleteLotDialogComponent), then deletes the selected lot file. */
+  protected deleteLot() {
+    const name = this.stock.selectedLot();
+    const data: DeleteLotData = { name, itemCount: this.stock.items().length, unsaved: this.stock.dirty() };
+    const ref = openDialog<string>(this.dialog, DeleteLotDialogComponent, '28rem', data);
+    ref.closed.subscribe((reason) => {
+      if (reason) this.lotFiles.remove(name, reason);
     });
   }
 

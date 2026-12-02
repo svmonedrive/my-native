@@ -1,0 +1,25 @@
+<header class="head" cdkDrag cdkDragHandle cdkDragRootElement=".app-dialog-panel">
+  <h3>Delete lot file</h3>
+  <button type="button" class="close" aria-label="Close" (click)="cancel()">&times;</button>
+</header>
+
+<form [formRoot]="f">
+  <p>
+    Delete lot <strong>"{{ data.name }}"</strong> with all its {{ data.itemCount }} {{ data.itemCount === 1 ? 'item' : 'items' }}?
+    It is removed from GitHub straight away and cannot be undone.
+    @if (data.unsaved) {
+      Its unsaved changes are lost too.
+    }
+  </p>
+
+  <div class="field">
+    <label for="delete-lot-reason">Reason for deleting</label>
+    <input id="delete-lot-reason" autocomplete="off" [formField]="f.reason" />
+    <p class="hint">Saved in the GitHub history with the delete.</p>
+  </div>
+
+  <div class="actions">
+    <button type="button" (click)="cancel()">Cancel</button>
+    <button type="submit" class="danger" [disabled]="f().invalid()">Delete</button>
+  </div>
+</form>
