@@ -50,6 +50,10 @@ export class StockTableComponent {
       this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info(), this.sellPrice.options()).map((b) => [b.itemId, b]),
     );
   });
+  /** Why the sell prices may be wrong (see SellPriceService.lotWarnings); shown once Sell Price is pressed. */
+  protected readonly warnings = computed(() =>
+    this.calculated() ? this.sellPrice.lotWarnings(this.stock.items(), this.stock.info(), this.sellPrice.options()) : [],
+  );
   /** Sums of the final sell amounts and of the neutral costs; derived on the fly, never stored. Null until Sell Price is calculated. */
   protected readonly sellTotals = computed(() => {
     if (!this.calculated()) return null;

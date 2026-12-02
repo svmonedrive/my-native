@@ -9,6 +9,11 @@ const round2 = (n: number): number => Math.round((n + Number.EPSILON) * 100) / 1
 /** Profit added on top of the neutral cost of every item. */
 export const PROFIT_RATE = 0.02;
 
+/** "Rs. 1,23,456.78" (Indian grouping). */
+const rs = (n: number): string => `Rs. ${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** "21,940 kg" (up to 2 decimals). */
+const kg = (n: number): string => `${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })} kg`;
+
 /** A number from the lot info; 0 when missing. */
 const infoNumber = (info: LotInfo, key: string): number => {
   const v = info[key];
@@ -102,6 +107,66 @@ export class SellPriceService {
         sellPerUnit: item.quantity > 0 ? round2(sellTotal / item.quantity) : 0,
       };
     });
+  }
+
+  /**
+   * Problems that make the sell prices wrong without it being visible in the prices themselves, as
+   * sentences for the user (empty when all is well):
+   * - a lot cost that is not charged to any item (e.g. a GI cost but no item marked "GI added"), so the
+   *   sell prices are too low by that amount;
+   * - the items' buy cost (quantity x price) not adding up to the lot's Total item cost;
+   * - the items' weight not adding up to the lot's Total item weight (the weight based costs are split
+   *   over the items' weight, so the per kg rates are off).
+   * Lot figures left at 0 are taken as "not entered" and not compared.
+   */
+  lotWarnings(items: StockItem[], info: LotInfo, options: SellPriceOptions): string[] {
+    if (!items.length) return [];
+    const warnings: string[] = [];
+    const out = this.calculateSellPrices(items, info, options);
+    const sum = (pick: (b: ItemCostBreakdown) => number) => round2(out.reduce((s, b) => s + pick(b), 0));
+    const lotWeight = sum((b) => b.weight);
+
+    const reasonByWeight =
+      "the items have no weight (piece items only get a weight from the lot's Total item weight).";
+    const charged: { key: string; label: string; share: number; reason: string }[] = [
+      { key: 'transportCost', label: 'Transport cost', share: sum((b) => b.transportCost), reason: reasonByWeight },
+      { key: 'loadingCost', label: 'Loading cost', share: sum((b) => b.loadingCost), reason: reasonByWeight },
+      { key: 'unloadCost', label: 'Unload cost', share: sum((b) => b.unloadCost), reason: reasonByWeight },
+      { key: 'additionalCost', label: 'Additional cost', share: sum((b) => b.additionalCost), reason: reasonByWeight },
+      {
+        key: 'giCost',
+        label: 'GI + GST of GI cost',
+        share: sum((b) => b.giCost),
+        reason: items.some((i) => i.giAdded)
+          ? 'the items marked "GI added" have no weight.'
+          : 'no item is marked "GI added" = Yes.',
+      },
+    ];
+    if (options.includeGst) {
+      charged.push({ key: 'gstCost', label: 'GST cost', share: sum((b) => b.gstCost), reason: 'the items have no buy cost.' });
+    }
+    for (const c of charged) {
+      const missing = round2(infoNumber(info, c.key) - c.share);
+      if (missing > 0) warnings.push(`${c.label} ${rs(missing)} is not in any sell price: ${c.reason}`);
+    }
+
+    const lotItemCost = infoNumber(info, 'totalItemCost');
+    const itemCost = sum((b) => b.rawCost);
+    if (lotItemCost > 0 && Math.abs(itemCost - lotItemCost) >= 0.01) {
+      warnings.push(
+        `The items' buy cost adds up to ${rs(itemCost)}, but the lot's Total item cost is ${rs(lotItemCost)} ` +
+          `(${rs(Math.abs(itemCost - lotItemCost))} ${itemCost > lotItemCost ? 'more' : 'less'}). Check the quantities and prices, or the lot figures.`,
+      );
+    }
+
+    const lotItemWeight = infoNumber(info, 'totalItemWeight');
+    if (lotItemWeight > 0 && Math.abs(lotWeight - lotItemWeight) >= 0.01) {
+      warnings.push(
+        `The items weigh ${kg(lotWeight)}, but the lot's Total item weight is ${kg(lotItemWeight)}. ` +
+          `The costs split by weight are shared over the items' ${kg(lotWeight)}, so their per kg rates are off.`,
+      );
+    }
+    return warnings;
   }
 
   /** Step 8: the profit, 2% of the neutral cost of each item. */

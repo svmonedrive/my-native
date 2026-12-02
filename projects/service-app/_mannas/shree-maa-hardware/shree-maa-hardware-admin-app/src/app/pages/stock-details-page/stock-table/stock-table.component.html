@@ -1,3 +1,10 @@
+@if (warnings().length) {
+  <ul class="warnings" role="alert" aria-label="Sell price warnings">
+    @for (w of warnings(); track w) {
+      <li>{{ w }}</li>
+    }
+  </ul>
+}
 <div class="table-wrap">
   <table cdk-table [dataSource]="stock.items()" [trackBy]="trackByItemId">
     <ng-container cdkColumnDef="index">
