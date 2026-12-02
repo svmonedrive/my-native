@@ -1,14 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, pattern, required } from '@angular/forms/signals';
-import { OrderItem } from '../../models/order';
+import { I18nService } from 'a-common-lib';
+import { CatalogItem } from '../../models/item';
+import { ItemsService } from '../../services/items';
 import { OrdersService } from '../../services/orders';
-
-/** Static test order until the real item picker exists. */
-const DUMMY_ITEMS: OrderItem[] = [
-  { name: 'Cement (OPC 53)', qty: 10, unit: 'bag', price: 380 },
-  { name: 'TMT Bar 12mm', qty: 50, unit: 'kg', price: 68 },
-  { name: 'Wall Putty', qty: 2, unit: 'bag', price: 750 },
-];
 
 @Component({
   selector: 'app-home-page',
@@ -18,8 +13,14 @@ const DUMMY_ITEMS: OrderItem[] = [
 })
 export class HomePageComponent {
   private readonly orders = inject(OrdersService);
+  private readonly i18n = inject(I18nService);
+  protected readonly itemsService = inject(ItemsService);
 
-  protected readonly items = DUMMY_ITEMS;
+  /** Ids of the chips the customer has picked. */
+  protected readonly selected = signal<ReadonlySet<string>>(new Set());
+  protected readonly selectedItems = computed(() =>
+    this.itemsService.items().filter((i) => this.selected().has(i.id)),
+  );
   protected readonly result = signal<{ ok: boolean; text: string } | null>(null);
 
   protected readonly model = signal({ name: '', phone: '' });
@@ -34,10 +35,16 @@ export class HomePageComponent {
       submission: {
         action: async () => {
           this.result.set(null);
+          const items = this.selectedItems().map((i) => ({ id: i.id, name: i.name_en }));
+          if (!items.length) {
+            this.result.set({ ok: false, text: 'Please pick at least one item.' });
+            return;
+          }
           const m = this.model();
           try {
-            const id = await this.orders.submit({ name: m.name.trim(), phone: m.phone.trim() }, this.items);
+            const id = await this.orders.submit({ name: m.name.trim(), phone: m.phone.trim() }, items);
             this.result.set({ ok: true, text: `Order sent (id ${id})` });
+            this.selected.set(new Set());
           } catch (e) {
             this.result.set({ ok: false, text: `Failed: ${(e as Error).message}` });
           }
@@ -45,4 +52,21 @@ export class HomePageComponent {
       },
     },
   );
+
+  constructor() {
+    this.itemsService.load();
+  }
+
+  /** Bengali name when the app is in Bengali, English otherwise. */
+  protected nameOf(item: CatalogItem): string {
+    return (this.i18n.lang() === 'bn' && item.name_bn) || item.name_en;
+  }
+
+  protected toggle(id: string) {
+    this.selected.update((s) => {
+      const next = new Set(s);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
 }

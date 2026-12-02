@@ -1,11 +1,36 @@
-:host { display: block; padding: 1rem; }
+:host { display: block; padding: 1rem; max-width: 40rem; }
 
-.test-order {
-  margin: 1rem 0 1.5rem;
-  padding: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  max-width: 32rem;
+h3 { margin: 0 0 0.75rem; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #c4c4c4;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+
+  &:hover { border-color: #888; }
+
+  &.selected {
+    border-color: #1565c0;
+    background: #1565c0;
+    color: #fff;
+  }
+}
+
+.order {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #ddd;
 }
 
 .field {
@@ -17,5 +42,6 @@
   input { padding: 0.4rem 0.5rem; }
 }
 
+.muted { color: #777; font-size: 0.85rem; }
 .result { color: #1b7f3b; }
 .error { margin: 0; color: #b3261e; font-size: 0.85rem; }

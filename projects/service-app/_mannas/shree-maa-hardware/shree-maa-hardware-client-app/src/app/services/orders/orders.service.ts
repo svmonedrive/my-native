@@ -23,7 +23,6 @@ export class OrdersService {
       customerName: customer.name,
       customerPhone: customer.phone,
       items,
-      total: items.reduce((sum, i) => sum + i.qty * i.price, 0),
       status: 'new',
       createdAt: serverTimestamp(),
     };

@@ -3,10 +3,9 @@ import { FieldValue, Timestamp } from 'firebase/firestore';
 export type OrderStatus = 'new' | 'seen' | 'done';
 
 export interface OrderItem {
+  /** Item id from item-details.json in the data repo. */
+  id: string;
   name: string;
-  qty: number;
-  unit: string;
-  price: number;
 }
 
 /** Firestore document `orders/{orderId}`: written by the client app, read live by the manager app. */
@@ -17,7 +16,6 @@ export interface OrderDoc {
   /** 10-digit Indian mobile number. */
   customerPhone: string;
   items: OrderItem[];
-  total: number;
   status: OrderStatus;
   createdAt: Timestamp;
 }
