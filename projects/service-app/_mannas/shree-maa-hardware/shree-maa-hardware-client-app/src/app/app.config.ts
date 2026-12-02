@@ -1,5 +1,6 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { provideFirebase, provideI18n, provideTheme } from 'a-common-lib';
 
 import { APP_MESSAGES } from './app.i18n';
@@ -14,5 +15,10 @@ export const appConfig: ApplicationConfig = {
     provideI18n(APP_MESSAGES),
     // No palette given: reuses the palette of the club the user came from.
     provideTheme(),
+    // PWA: installable + opens offline from the home screen. Production builds only.
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };
