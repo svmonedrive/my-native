@@ -1,1 +1,21 @@
 :host { display: block; padding: 1rem; }
+
+.test-order {
+  margin: 1rem 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  max-width: 32rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+
+  input { padding: 0.4rem 0.5rem; }
+}
+
+.result { color: #1b7f3b; }
+.error { margin: 0; color: #b3261e; font-size: 0.85rem; }

@@ -1,3 +1,30 @@
 <h2>Home</h2>
 <p>Welcome, {{ auth.user()?.displayName ?? auth.user()?.email }}</p>
+
+<section class="orders">
+  <h3>Orders (live)</h3>
+
+  @if (ordersService.error(); as err) {
+    <p class="error">Could not load orders: {{ err }}</p>
+  }
+
+  @if (ordersService.orders(); as orders) {
+    @for (order of orders; track order.id) {
+      <article class="order">
+        <header>
+          <strong>{{ order.customerName }}</strong>
+          <a [href]="'tel:' + order.customerPhone">{{ order.customerPhone }}</a>
+          <span>{{ order.createdAt.toDate() | date: 'dd MMM yyyy, HH:mm:ss' }}</span>
+          <span class="status">{{ order.status }}</span>
+        </header>
+        <pre>{{ order | json }}</pre>
+      </article>
+    } @empty {
+      <p>No orders yet.</p>
+    }
+  } @else {
+    <p>Loading…</p>
+  }
+</section>
+
 <button type="button" (click)="logout()">Sign out</button>

@@ -1,3 +1,34 @@
-<h2>Home</h2>
-<p>Welcome, {{ auth.user()?.displayName ?? auth.user()?.email }}</p>
-<button type="button" (click)="logout()">Sign out</button>
+<section class="test-order">
+  <h3>Test order</h3>
+  <ul>
+    @for (item of items; track item.name) {
+      <li>{{ item.name }} × {{ item.qty }} {{ item.unit }} @ ₹{{ item.price }}</li>
+    }
+  </ul>
+
+  <form [formRoot]="f">
+    <div class="field">
+      <label for="customer-name">Your name</label>
+      <input id="customer-name" autocomplete="name" [formField]="f.name" />
+      @if (f.name().touched() && f.name().errors().length) {
+        <p class="error">{{ f.name().errors()[0].message }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="customer-phone">Mobile number</label>
+      <input id="customer-phone" type="tel" inputmode="numeric" autocomplete="tel-national" [formField]="f.phone" />
+      @if (f.phone().touched() && f.phone().errors().length) {
+        <p class="error">{{ f.phone().errors()[0].message }}</p>
+      }
+    </div>
+
+    <button type="submit" [disabled]="f().submitting()">
+      {{ f().submitting() ? 'Sending…' : 'Submit order' }}
+    </button>
+  </form>
+
+  @if (result(); as r) {
+    <p class="result" [class.error]="!r.ok">{{ r.text }}</p>
+  }
+</section>

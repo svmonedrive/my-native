@@ -15,6 +15,7 @@ import {
   getAuth,
   onAuthStateChanged,
   sendPasswordResetEmail,
+  signInAnonymously,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -51,6 +52,15 @@ export class AuthService {
   }
   signUpWithEmail(email: string, password: string) {
     return createUserWithEmailAndPassword(this.auth, email, password);
+  }
+  /**
+   * For apps without a login screen: reuses the browser's existing session, or signs in anonymously.
+   * Firestore rules still see a uid (`request.auth.uid`), so writes are not open to the whole internet.
+   * Needs "Anonymous" enabled in Firebase console → Authentication → Sign-in method.
+   */
+  async ensureSignedIn(): Promise<User> {
+    await this.auth.authStateReady();
+    return this.auth.currentUser ?? (await signInAnonymously(this.auth)).user;
   }
   resetPassword(email: string) {
     return sendPasswordResetEmail(this.auth, email);

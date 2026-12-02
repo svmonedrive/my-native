@@ -1,11 +1,9 @@
 import { Routes } from '@angular/router';
-import { authGuard } from 'a-common-lib';
 import { HomePageComponent } from './pages/home-page';
-import { LoginPageComponent } from './pages/login-page';
 
+// Open to everyone: no login page. Orders are sent with a silent anonymous sign-in (see OrdersService).
 export const routes: Routes = [
-  { path: 'login-page', component: LoginPageComponent },
-  { path: 'home-page', component: HomePageComponent, canActivate: [authGuard()] },
+  { path: 'home-page', component: HomePageComponent },
   { path: '', pathMatch: 'full', redirectTo: 'home-page' },
   { path: '**', redirectTo: 'home-page' },
 ];
