@@ -16,6 +16,13 @@ h3 { margin: 0.75rem 0 0.75rem; }
     background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
+
+    /* After "Submit" with a missing or wrong value: red border, red placeholder when empty. */
+    &.invalid {
+      border-color: #b3261e;
+
+      &::placeholder { color: #b3261e; opacity: 1; }
+    }
   }
 }
 

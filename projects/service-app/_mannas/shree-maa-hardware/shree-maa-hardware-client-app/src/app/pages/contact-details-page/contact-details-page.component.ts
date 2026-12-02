@@ -2,9 +2,10 @@ import { Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, pattern, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../services/cart';
+import { LocalStoreService } from '../../services/local-store';
 import { OrdersService } from '../../services/orders';
 
-/** Step 3 of 3 (placeholder until its design is decided): name + mobile, then the order is sent. */
+/** Step 3 of 3: name + mobile (remembered on the device), then the order is sent. */
 @Component({
   selector: 'app-contact-details-page',
   imports: [FormField, FormRoot, RouterLink],
@@ -14,17 +15,21 @@ import { OrdersService } from '../../services/orders';
 export class ContactDetailsPageComponent {
   private readonly orders = inject(OrdersService);
   private readonly cart = inject(CartService);
+  private readonly localStore = inject(LocalStoreService);
 
   /** Set once the order is saved; the page then shows the confirmation. */
   protected readonly sentId = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly model = signal({ name: '', phone: '' });
+  /** Pre-filled from the last successful order on this device, so a returning customer need not type again. */
+  private readonly saved = this.localStore.getContact();
+  protected readonly model = signal({ name: this.saved?.name ?? '', phone: this.saved?.mobile ?? '' });
   protected readonly f = form(
     this.model,
     (p) => {
-      required(p.name, { message: 'Please enter your name.' });
-      required(p.phone, { message: 'Please enter your mobile number.' });
+      // No message for these two: the empty field gets a red placeholder instead.
+      required(p.name);
+      required(p.phone);
       pattern(p.phone, /^[6-9]\d{9}$/, { message: 'Enter a 10-digit mobile number.' });
     },
     {
@@ -39,8 +44,12 @@ export class ContactDetailsPageComponent {
             qty: l.qty ?? 0,
             unit: l.unit,
           }));
+          const name = m.name.trim();
+          const phone = m.phone.trim();
           try {
-            this.sentId.set(await this.orders.submit({ name: m.name.trim(), phone: m.phone.trim() }, items));
+            this.sentId.set(await this.orders.submit({ name, phone }, items));
+            // Remembered only after a successful order, so invalid or half-typed details are never stored.
+            this.localStore.setContact({ name, mobile: phone });
             this.cart.clear();
           } catch (e) {
             this.error.set(`Failed: ${(e as Error).message}`);

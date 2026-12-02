@@ -7,19 +7,34 @@
   <form [formRoot]="f">
     <h3>Contact details</h3>
 
+    <!-- No visible labels (placeholders instead); aria-label keeps them readable for screen readers.
+         An empty field gets a red placeholder; only a wrong mobile number gets a message. -->
     <div class="field">
-      <label for="customer-name">Your name</label>
-      <input id="customer-name" autocomplete="name" [formField]="f.name" />
-      @if (f.name().touched() && f.name().errors().length) {
-        <p class="error">{{ f.name().errors()[0].message }}</p>
-      }
+      <input
+        id="customer-name"
+        autocomplete="name"
+        placeholder="Enter your name"
+        aria-label="Your name"
+        [class.invalid]="f.name().touched() && f.name().invalid()"
+        [formField]="f.name"
+      />
     </div>
 
     <div class="field">
-      <label for="customer-phone">Mobile number</label>
-      <input id="customer-phone" type="tel" inputmode="numeric" autocomplete="tel-national" [formField]="f.phone" />
-      @if (f.phone().touched() && f.phone().errors().length) {
-        <p class="error">{{ f.phone().errors()[0].message }}</p>
+      <input
+        id="customer-phone"
+        type="tel"
+        inputmode="numeric"
+        autocomplete="tel-national"
+        placeholder="Enter 10 digits mobile number"
+        aria-label="Mobile number"
+        [class.invalid]="f.phone().touched() && f.phone().invalid()"
+        [formField]="f.phone"
+      />
+      @if (f.phone().touched() && f.phone().errors()[0]; as err) {
+        @if (err.kind !== 'required') {
+          <p class="error">{{ err.message }}</p>
+        }
       }
     </div>
 
