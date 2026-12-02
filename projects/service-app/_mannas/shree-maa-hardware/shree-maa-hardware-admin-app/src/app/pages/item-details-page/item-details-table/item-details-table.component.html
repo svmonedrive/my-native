@@ -20,9 +20,13 @@
         <th cdk-header-cell *cdkHeaderCellDef>Name (Bengali)</th>
         <td cdk-cell *cdkCellDef="let item" lang="bn">{{ item.name_bn }}</td>
       </ng-container>
-      <ng-container cdkColumnDef="category">
-        <th cdk-header-cell *cdkHeaderCellDef>Category</th>
-        <td cdk-cell *cdkCellDef="let item">{{ item.category }}</td>
+      <ng-container cdkColumnDef="tags">
+        <th cdk-header-cell *cdkHeaderCellDef>Tags</th>
+        <td cdk-cell *cdkCellDef="let item">
+          @for (t of item.tags; track t) {
+            <span class="tag">#{{ t }}</span>
+          }
+        </td>
       </ng-container>
       <ng-container cdkColumnDef="color">
         <th cdk-header-cell *cdkHeaderCellDef>Color</th>
@@ -36,7 +40,7 @@
         <th cdk-header-cell *cdkHeaderCellDef>Image</th>
         <td cdk-cell *cdkCellDef="let item">
           @if (item.image) {
-            <img class="thumb" [src]="item.image" [alt]="item.name_en" />
+            <img class="thumb" [src]="imageSrc(item.image)" [alt]="item.name_en" />
           }
         </td>
       </ng-container>

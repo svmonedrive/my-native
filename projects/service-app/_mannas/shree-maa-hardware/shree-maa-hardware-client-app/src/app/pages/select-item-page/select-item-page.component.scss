@@ -20,6 +20,20 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  /* Other names people use for the item, smaller under the name. */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.4rem;
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
 
   &.selected {
     border-color: var(--color-primary);

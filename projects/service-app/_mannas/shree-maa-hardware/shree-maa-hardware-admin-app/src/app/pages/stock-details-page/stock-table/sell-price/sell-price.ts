@@ -12,7 +12,8 @@ export interface SellPriceOptions {
 
 /** How the cost of one item was built up. Grows by one field for each step added. */
 export interface ItemCostBreakdown {
-  id: string;
+  /** The stock row's itemId (unique within a lot). */
+  itemId: string;
   quantity: number;
   /** The item's share of the lot weight, in kg (see itemWeights). */
   weight: number;

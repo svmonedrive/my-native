@@ -1,9 +1,13 @@
 export type StockUnit = 'pc' | 'kg';
 
 export interface StockItem {
-  id: string;
+  /**
+   * Id of the item in item-details.json (fixed for life); its names, tags and picture are looked up from there.
+   * Also the row's key: an item is in a lot at most once (the add dialog does not offer items already in it).
+   */
+  itemId: string;
+  /** English name at the time of the last save, only shown when the item is no longer in item details. */
   name: string;
-  category?: string;
   quantity: number;
   unit: StockUnit;
   price: number;

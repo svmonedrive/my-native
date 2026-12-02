@@ -35,3 +35,13 @@ th, td, .cdk-header-cell, .cdk-cell, .cdk-footer-cell { padding: .5rem .75rem; t
 .actions { text-align: right; white-space: nowrap; }
 th.actions { text-align: center; }
 .actions button + button { margin-left: .5rem; }
+
+.unlinked {
+  margin-left: .35rem;
+  padding: .05rem .4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--m-danger) 15%, transparent);
+  color: var(--m-danger);
+  font-size: .7rem;
+  white-space: nowrap;
+}

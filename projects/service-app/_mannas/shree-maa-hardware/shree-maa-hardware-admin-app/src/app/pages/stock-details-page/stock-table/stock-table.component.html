@@ -1,5 +1,5 @@
 <div class="table-wrap">
-  <table cdk-table [dataSource]="stock.items()" [trackBy]="trackById">
+  <table cdk-table [dataSource]="stock.items()" [trackBy]="trackByItemId">
     <ng-container cdkColumnDef="index">
       <th cdk-header-cell *cdkHeaderCellDef>
         <button type="button" class="icon-btn" (click)="toggleFullscreen()"
@@ -22,7 +22,12 @@
     </ng-container>
     <ng-container cdkColumnDef="name">
       <th cdk-header-cell *cdkHeaderCellDef>Name</th>
-      <td cdk-cell *cdkCellDef="let item">{{ item.name }}</td>
+      <td cdk-cell *cdkCellDef="let item">
+        {{ nameOf(item) }}
+        @if (!details.loading() && !details.loadFailed() && unlinked(item)) {
+          <span class="unlinked" title="Not found in Item details: edit the row and pick the item.">not linked</span>
+        }
+      </td>
       <td cdk-footer-cell *cdkFooterCellDef>Total</td>
     </ng-container>
     <ng-container cdkColumnDef="quantity">
@@ -46,10 +51,10 @@
     </ng-container>
     <ng-container cdkColumnDef="sellPrice">
       <th cdk-header-cell *cdkHeaderCellDef class="num"><button type="button" (click)="calculate()" [disabled]="!stock.items().length">Sell Price</button></th>
-      <td cdk-cell *cdkCellDef="let item" class="num" [class.clickable]="sellPrices()[item.id]"
-        [attr.tabindex]="sellPrices()[item.id] ? 0 : null" [attr.title]="sellPrices()[item.id] ? 'Show the breakdown' : null"
+      <td cdk-cell *cdkCellDef="let item" class="num" [class.clickable]="sellPrices()[item.itemId]"
+        [attr.tabindex]="sellPrices()[item.itemId] ? 0 : null" [attr.title]="sellPrices()[item.itemId] ? 'Show the breakdown' : null"
         (click)="openBreakdown(item)" (keydown.enter)="openBreakdown(item)">
-        @if (sellPrices()[item.id]; as s) {
+        @if (sellPrices()[item.itemId]; as s) {
           <span class="sell">Rs. {{ s.sellPerUnit | number: '1.2-2' }}/{{ item.unit }}</span>
           <span class="per-unit">(Rs. {{ s.costPerUnit | number: '1.2-2' }}/{{ item.unit }})</span>
         }

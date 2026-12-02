@@ -3,31 +3,40 @@ import { EventBroadcastService, toast } from 'a-common-lib';
 
 import { GithubApiService, saveErrorMessage } from '../../../../github/github-api.service';
 import { SaveStatusService } from '../../../../github/save-status.service';
-import { STOCK_REPO } from '../../../../stock/stock.config';
+import { IMAGE_DIR, dataApiUrl, dataRawUrl } from '../../../../stock/stock.config';
 import { ItemDetails } from './add-item-details-dialog.component';
 
-/** Item details live in one file next to the lots folder: an object keyed by item id. */
-const ITEM_DETAILS_URL = `https://api.github.com/repos/${STOCK_REPO}/contents/shree-maa-hardware/item-details.json`;
+/** Item details live in one file next to the lots folder: an object keyed by item id (the id never changes). */
+const ITEM_DETAILS_URL = dataApiUrl('item-details.json');
 
 /** One entry of item-details.json. */
 export interface StoredItem {
   id: string;
   name_en: string;
   name_bn: string;
-  category: string;
+  /** Other names people use for the item, shown to the customer as #tags (stored without the #). */
+  tags: string[];
   color_code: string;
+  /** Path of the picture file relative to the shop folder (e.g. `images/<id>-<time>.jpg`), or empty. */
   image: string;
 }
 
 type StoredItems = Record<string, StoredItem>;
 
-const toStored = (d: ItemDetails): StoredItem => ({
+/** Picture `src` for a stored image path (also accepts a data URL, as picked in the dialog). */
+export const imageSrc = (image: string) => (!image || image.startsWith('data:') ? image : dataRawUrl(image));
+
+function readItems(raw: unknown): StoredItems {
+  return raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as StoredItems) : {};
+}
+
+const toStored = (d: ItemDetails, image: string): StoredItem => ({
   id: d.id,
   name_en: d.nameEn,
   name_bn: d.nameBn,
-  category: d.category,
+  tags: d.tags,
   color_code: d.colorCode,
-  image: d.image,
+  image,
 });
 
 @Injectable({ providedIn: 'root' })
@@ -35,6 +44,7 @@ export class ItemDetailsService {
   private readonly github = inject(GithubApiService);
   private readonly status = inject(SaveStatusService);
   private readonly broadcast = inject(EventBroadcastService);
+  private loadRun: Promise<void> | null = null;
 
   /** Items of item-details.json, in file order. */
   readonly items = signal<StoredItem[]>([]);
@@ -43,13 +53,52 @@ export class ItemDetailsService {
   readonly loadFailed = signal(false);
 
   /** Reads item-details.json into `items` (empty when the file does not exist yet). */
-  async load() {
+  load(): Promise<void> {
+    this.loadRun ??= this.read().finally(() => (this.loadRun = null));
+    return this.loadRun;
+  }
+
+  /** Loads once; later calls reuse the loaded list (or wait for the running load). */
+  async ensureLoaded() {
+    if (this.loadRun) return this.loadRun;
+    if (!this.items().length) await this.load();
+  }
+
+  /** The item with this id, if it is in the loaded list. */
+  find(id: string): StoredItem | undefined {
+    return this.items().find((i) => i.id === id);
+  }
+
+  /** Adds one item (the file is created when missing). */
+  add(details: ItemDetails): Promise<boolean> {
+    return this.write(details.id, `Add item details ${details.id}`, `Item details "${details.id}" saved to GitHub.`, (items) => {
+      if (Object.keys(items).some((key) => key.toLowerCase() === details.id.toLowerCase())) {
+        return `Item details with ID "${details.id}" already exist.`;
+      }
+      return details;
+    });
+  }
+
+  /** Replaces the item with the same id. */
+  update(details: ItemDetails): Promise<boolean> {
+    return this.write(details.id, `Update item details ${details.id}`, `Item details "${details.id}" updated on GitHub.`, (items) =>
+      items[details.id] ? details : `Item details "${details.id}" no longer exist.`,
+    );
+  }
+
+  /** Removes the item with this id (and its picture). */
+  remove(id: string): Promise<boolean> {
+    return this.write(id, `Remove item details ${id}`, `Item details "${id}" deleted from GitHub.`, (items) =>
+      items[id] ? null : `Item details "${id}" no longer exist.`,
+    );
+  }
+
+  private async read() {
     this.loading.set(true);
     this.loadFailed.set(false);
     try {
       const file = await this.github.getJson<unknown>(ITEM_DETAILS_URL);
-      const raw = file?.data;
-      this.items.set(raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.values(raw as StoredItems) : []);
+      this.items.set(Object.values(readItems(file?.data)));
     } catch {
       this.loadFailed.set(true);
       this.broadcast.next(toast('error', 'Could not load the item details.'));
@@ -58,57 +107,60 @@ export class ItemDetailsService {
     }
   }
 
-  /** Adds one item (the file is created when missing). */
-  add(details: ItemDetails): Promise<boolean> {
-    return this.write(`Add item details ${details.id}`, `Item details "${details.id}" saved to GitHub.`, (items) => {
-      if (Object.keys(items).some((key) => key.toLowerCase() === details.id.toLowerCase())) {
-        return `Item details with ID "${details.id}" already exist.`;
-      }
-      items[details.id] = toStored(details);
-      return '';
-    });
-  }
-
-  /** Replaces the item with the same id. */
-  update(details: ItemDetails): Promise<boolean> {
-    return this.write(`Update item details ${details.id}`, `Item details "${details.id}" updated on GitHub.`, (items) => {
-      if (!items[details.id]) return `Item details "${details.id}" no longer exist.`;
-      items[details.id] = toStored(details);
-      return '';
-    });
-  }
-
-  /** Removes the item with this id. */
-  remove(id: string): Promise<boolean> {
-    return this.write(`Remove item details ${id}`, `Item details "${id}" deleted from GitHub.`, (items) => {
-      if (!items[id]) return `Item details "${id}" no longer exist.`;
-      delete items[id];
-      return '';
-    });
-  }
-
-  /** Reads the file, applies `change` (returns an error text to abort), writes it back. */
-  private async write(commitMessage: string, notice: string, change: (items: StoredItems) => string): Promise<boolean> {
+  /**
+   * Reads the file and asks `change` for the new value of item `id`: the details to store, null to remove it,
+   * or an error text to abort. A newly picked picture (a data URL) is uploaded as its own file first, and the
+   * item's replaced or removed picture file is deleted once item-details.json is saved.
+   */
+  private async write(
+    id: string,
+    commitMessage: string,
+    notice: string,
+    change: (items: StoredItems) => ItemDetails | null | string,
+  ): Promise<boolean> {
     const { status, github } = this;
     status.saving.set(true);
     try {
       const file = await github.getJson<unknown>(ITEM_DETAILS_URL);
-      const raw = file?.data;
-      const items: StoredItems = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as StoredItems) : {};
-      const problem = change(items);
-      if (problem) {
-        this.broadcast.next(toast('error', problem));
+      const items = readItems(file?.data);
+      const next = change(items);
+      if (typeof next === 'string') {
+        this.broadcast.next(toast('error', next));
         return false;
+      }
+      const oldImage = items[id]?.image ?? '';
+      if (next) {
+        const image = next.image.startsWith('data:') ? await this.uploadImage(id, next.image) : next.image;
+        items[id] = toStored(next, image);
+      } else {
+        delete items[id];
       }
       await github.putJson(ITEM_DETAILS_URL, items, commitMessage, file?.sha ?? null);
       this.items.set(Object.values(items));
       this.broadcast.next(toast('success', notice));
+      if (oldImage && oldImage !== items[id]?.image) await this.deleteImage(id, oldImage);
       return true;
     } catch (e) {
       this.broadcast.next(toast('error', saveErrorMessage(e, 'Could not save the item details.')));
       return false;
     } finally {
       status.saving.set(false);
+    }
+  }
+
+  /** Stores the picture under a new name each time, so the apps never show a cached older picture. */
+  private async uploadImage(id: string, dataUrl: string): Promise<string> {
+    const path = `${IMAGE_DIR}/${encodeURIComponent(id)}-${Date.now()}.jpg`;
+    await this.github.putBase64(dataApiUrl(path), dataUrl.slice(dataUrl.indexOf(',') + 1), `Add picture of ${id}`, null);
+    return path;
+  }
+
+  /** A failed delete only leaves an unused file behind. */
+  private async deleteImage(id: string, image: string) {
+    try {
+      await this.github.deleteFile(dataApiUrl(image), `Remove old picture of ${id}`);
+    } catch {
+      this.broadcast.next(toast('error', `Could not delete the old picture file ${image}.`));
     }
   }
 }

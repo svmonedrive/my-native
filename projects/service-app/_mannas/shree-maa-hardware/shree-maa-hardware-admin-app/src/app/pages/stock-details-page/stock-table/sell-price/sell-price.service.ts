@@ -46,9 +46,9 @@ export class SellPriceService {
     // The neutral cost (everything we paid) of each item; the profit is worked out on top of it.
     const neutral: AmountById = {};
     for (const item of items) {
-      neutral[item.id] = round2(
-        (raw[item.id] ?? 0) + (transport[item.id] ?? 0) + (unload[item.id] ?? 0) +
-          (additional[item.id] ?? 0) + (gi[item.id] ?? 0) + (gst[item.id] ?? 0),
+      neutral[item.itemId] = round2(
+        (raw[item.itemId] ?? 0) + (transport[item.itemId] ?? 0) + (unload[item.itemId] ?? 0) +
+          (additional[item.itemId] ?? 0) + (gi[item.itemId] ?? 0) + (gst[item.itemId] ?? 0),
       );
     }
     const profit = this.profitAmounts(neutral);
@@ -62,19 +62,19 @@ export class SellPriceService {
     const additionalPerKg = lotWeight > 0 ? lotAdditionalCost / lotWeight : 0;
 
     return items.map((item) => {
-      const rawCost = raw[item.id] ?? 0;
-      const transportCost = transport[item.id] ?? 0;
-      const unloadCost = unload[item.id] ?? 0;
-      const additionalCost = additional[item.id] ?? 0;
-      const giCost = gi[item.id] ?? 0;
-      const gstCost = gst[item.id] ?? 0;
-      const totalCost = neutral[item.id];
-      const profitAmount = profit[item.id] ?? 0;
+      const rawCost = raw[item.itemId] ?? 0;
+      const transportCost = transport[item.itemId] ?? 0;
+      const unloadCost = unload[item.itemId] ?? 0;
+      const additionalCost = additional[item.itemId] ?? 0;
+      const giCost = gi[item.itemId] ?? 0;
+      const gstCost = gst[item.itemId] ?? 0;
+      const totalCost = neutral[item.itemId];
+      const profitAmount = profit[item.itemId] ?? 0;
       const sellTotal = round2(totalCost + profitAmount);
       return {
-        id: item.id,
+        itemId: item.itemId,
         quantity: item.quantity,
-        weight: round2(weights[item.id] ?? 0),
+        weight: round2(weights[item.itemId] ?? 0),
         rawCost,
         transportCost,
         transportPerKg: round2(transportPerKg),
@@ -107,7 +107,7 @@ export class SellPriceService {
   /** Step 1: raw cost of each item = quantity x buy price (the price is per kg or per piece). */
   private rawItemCosts(items: StockItem[]): AmountById {
     const costs: AmountById = {};
-    for (const item of items) costs[item.id] = round2(item.quantity * item.price);
+    for (const item of items) costs[item.itemId] = round2(item.quantity * item.price);
     return costs;
   }
 
@@ -134,7 +134,7 @@ export class SellPriceService {
     const weights = this.itemWeights(items, info);
     const giWeights: AmountById = {};
     for (const item of items) {
-      if (item.giAdded) giWeights[item.id] = weights[item.id];
+      if (item.giAdded) giWeights[item.itemId] = weights[item.itemId];
     }
     return this.distributeProportionally(infoNumber(info, 'giCost'), giWeights);
   }
@@ -162,7 +162,7 @@ export class SellPriceService {
     let pieces = 0;
     for (const item of items) {
       if (item.unit === 'kg') {
-        weights[item.id] = item.quantity;
+        weights[item.itemId] = item.quantity;
         kgWeight += item.quantity;
       } else {
         pieces += item.quantity;
@@ -170,7 +170,7 @@ export class SellPriceService {
     }
     const leftover = Math.max(0, infoNumber(info, 'totalItemWeight') - kgWeight);
     for (const item of items) {
-      if (item.unit !== 'kg') weights[item.id] = pieces > 0 ? (leftover * item.quantity) / pieces : 0;
+      if (item.unit !== 'kg') weights[item.itemId] = pieces > 0 ? (leftover * item.quantity) / pieces : 0;
     }
     return weights;
   }

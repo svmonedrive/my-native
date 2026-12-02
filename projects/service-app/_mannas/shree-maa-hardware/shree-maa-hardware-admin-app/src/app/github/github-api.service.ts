@@ -47,7 +47,7 @@ function fromBase64(b64: string): string {
 
 /**
  * Talks to the GitHub Contents API: the token (kept in this browser only), reading and writing
- * JSON files by url, and the rate limit read from the response headers.
+ * files by url, and the rate limit read from the response headers.
  */
 @Injectable({ providedIn: 'root' })
 export class GithubApiService {
@@ -88,17 +88,17 @@ export class GithubApiService {
   }
 
   /** Writes (creates or updates) a JSON file by its Contents API url; returns the new sha. */
-  async putJson(url: string, data: unknown, message: string, sha: string | null): Promise<string> {
+  putJson(url: string, data: unknown, message: string, sha: string | null): Promise<string> {
+    return this.putBase64(url, toBase64(JSON.stringify(data, null, 2) + '\n'), message, sha);
+  }
+
+  /** Writes (creates or updates) any file, given as base64, by its Contents API url; returns the new sha. */
+  async putBase64(url: string, content: string, message: string, sha: string | null): Promise<string> {
     try {
       const res = await firstValueFrom(
         this.http.put<{ content: { sha: string } }>(
           url,
-          {
-            message,
-            branch: STOCK_BRANCH,
-            content: toBase64(JSON.stringify(data, null, 2) + '\n'),
-            ...(sha ? { sha } : {}),
-          },
+          { message, branch: STOCK_BRANCH, content, ...(sha ? { sha } : {}) },
           { headers: this.headers(), observe: 'response' },
         ),
       );
@@ -106,6 +106,28 @@ export class GithubApiService {
       return res.body!.content.sha;
     } catch (e) {
       if (e instanceof HttpErrorResponse) this.trackRateLimit(e);
+      throw e;
+    }
+  }
+
+  /** Deletes a file by its Contents API url; a file that is already gone counts as deleted. */
+  async deleteFile(url: string, message: string) {
+    try {
+      const head = await firstValueFrom(
+        this.http.get<{ sha: string }>(`${url}?ref=${STOCK_BRANCH}&t=${Date.now()}`, { headers: this.headers(), observe: 'response' }),
+      );
+      this.trackRateLimit(head);
+      const res = await firstValueFrom(
+        this.http.delete(url, {
+          headers: this.headers(),
+          body: { message, branch: STOCK_BRANCH, sha: head.body!.sha },
+          observe: 'response',
+        }),
+      );
+      this.trackRateLimit(res);
+    } catch (e) {
+      if (e instanceof HttpErrorResponse) this.trackRateLimit(e);
+      if (statusOf(e) === 404) return;
       throw e;
     }
   }

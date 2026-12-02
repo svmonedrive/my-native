@@ -5,7 +5,7 @@ import { ConfirmDialogService, ProgressBarComponent } from 'a-common-lib';
 
 import { openDialog } from '../../../dialog-config';
 import { SaveStatusService } from '../../../github/save-status.service';
-import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredItem } from './add-item-details-dialog';
+import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredItem, imageSrc } from './add-item-details-dialog';
 
 @Component({
   selector: 'app-item-details-table',
@@ -23,7 +23,8 @@ export class ItemDetailsTableComponent {
   private readonly dialog = inject(Dialog);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
-  protected readonly columns = ['index', 'id', 'name_en', 'name_bn', 'category', 'color', 'image', 'actions'];
+  protected readonly columns = ['index', 'id', 'name_en', 'name_bn', 'tags', 'color', 'image', 'actions'];
+  protected readonly imageSrc = imageSrc;
   protected readonly trackById = (_: number, item: StoredItem) => item.id;
 
   constructor() {
@@ -42,7 +43,7 @@ export class ItemDetailsTableComponent {
       id: item.id,
       nameEn: item.name_en,
       nameBn: item.name_bn,
-      category: item.category,
+      tags: item.tags,
       colorCode: item.color_code,
       image: item.image,
     };

@@ -13,7 +13,14 @@
         [attr.aria-pressed]="cart.has(item.id)"
         (click)="cart.toggle(item.id)"
       >
-        {{ itemsService.nameOf(item) }}
+        <span>{{ itemsService.nameOf(item) }}</span>
+        @if (item.tags?.length) {
+          <span class="tags">
+            @for (t of item.tags; track t) {
+              <span>#{{ t }}</span>
+            }
+          </span>
+        }
       </button>
     } @empty {
       <p class="muted">No items available yet.</p>

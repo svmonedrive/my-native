@@ -6,16 +6,17 @@ import { FormField, FormRoot, form, min, required } from '@angular/forms/signals
 
 import { StockUnit } from '../../../../stock/stock-item';
 import { StockService } from '../../../../stock/stock.service';
-import { ItemDetailsService } from '../../../item-details-page/item-details-table/add-item-details-dialog';
+import { ItemDetailsService, StoredItem } from '../../../item-details-page/item-details-table/add-item-details-dialog';
 
-export type NewItem = { name: string; quantity: number; unit: StockUnit; price: number; giAdded: boolean };
+/** What the dialog returns: the picked item (id + its English name, kept as a fallback) and the row's figures. */
+export type NewItem = { itemId: string; name: string; quantity: number; unit: StockUnit; price: number; giAdded: boolean };
 
 const UNITS: { value: StockUnit; label: string }[] = [
   { value: 'kg', label: 'Kgs' },
   { value: 'pc', label: 'Pcs' },
 ];
 
-const emptyItem = (): NewItem => ({ name: '', quantity: 0, unit: 'kg', price: 0, giAdded: true });
+const emptyItem = (): NewItem => ({ itemId: '', name: '', quantity: 0, unit: 'kg', price: 0, giAdded: true });
 
 @Component({
   selector: 'app-add-stock-item-dialog',
@@ -30,7 +31,13 @@ export class AddStockItemDialogComponent {
 
   protected readonly details = inject(ItemDetailsService);
   private readonly stock = inject(StockService);
-  protected readonly taken = computed(() => new Set(this.stock.items().map((i) => i.name).filter((n) => n !== this.data?.name)));
+  /** Items already in this lot (the edited row's own item stays selectable). */
+  protected readonly taken = computed(() => new Set(this.stock.items().map((i) => i.itemId).filter((id) => id && id !== this.data?.itemId)));
+  /** Label of the picked item: its current English name, else the row's saved name (item not found). */
+  protected readonly pickedName = computed(() => {
+    const m = this.model();
+    return this.details.find(m.itemId)?.name_en ?? m.name;
+  });
   protected readonly units = UNITS;
   protected readonly yesNo = [
     { value: true, label: 'Yes' },
@@ -41,7 +48,7 @@ export class AddStockItemDialogComponent {
   protected readonly f = form(
     this.model,
     (p) => {
-      required(p.name, { message: 'Name is required.' });
+      required(p.itemId, { message: 'Pick an item.' });
       min(p.quantity, 0, { message: 'Quantity cannot be negative.' });
       min(p.price, 0, { message: 'Price cannot be negative.' });
     },
@@ -55,11 +62,11 @@ export class AddStockItemDialogComponent {
   );
 
   constructor() {
-    if (!this.details.items().length && !this.details.loading()) this.details.load();
+    this.details.ensureLoaded();
   }
 
-  protected selectName(name: string) {
-    this.model.update((m) => ({ ...m, name }));
+  protected selectItem(item: StoredItem) {
+    this.model.update((m) => ({ ...m, itemId: item.id, name: item.name_en }));
   }
 
   protected setUnit(unit: StockUnit) {

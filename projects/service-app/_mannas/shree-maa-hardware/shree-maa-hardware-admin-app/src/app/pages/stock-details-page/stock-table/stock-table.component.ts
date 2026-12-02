@@ -10,6 +10,7 @@ import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
 import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
 import { SellPriceService } from './sell-price';
+import { ItemDetailsService } from '../../item-details-page/item-details-table/add-item-details-dialog';
 import { SellPriceBreakdownData, SellPriceBreakdownDialogComponent } from './sell-price-breakdown-dialog';
 
 @Component({
@@ -28,6 +29,7 @@ export class StockTableComponent {
   private readonly dialog = inject(Dialog);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly sellPrice = inject(SellPriceService);
+  protected readonly details = inject(ItemDetailsService);
 
   protected readonly columns = ['index', 'giAdded', 'name', 'quantity', 'price', 'sellPrice', 'actions'];
   /** Quantities are summed per unit (kg and pc cannot be added together). */
@@ -45,7 +47,7 @@ export class StockTableComponent {
   protected readonly sellPrices = computed(() => {
     if (!this.calculated()) return {};
     return Object.fromEntries(
-      this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info(), this.sellPrice.options()).map((b) => [b.id, b]),
+      this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info(), this.sellPrice.options()).map((b) => [b.itemId, b]),
     );
   });
   /** Sums of the final sell amounts and of the neutral costs; derived on the fly, never stored. Null until Sell Price is calculated. */
@@ -63,7 +65,17 @@ export class StockTableComponent {
     const prices = this.sellPrices();
     untracked(() => this.stock.applyPrices(prices));
   });
-  protected readonly trackById = (_: number, item: StockItem) => item.id;
+  protected readonly trackByItemId = (_: number, item: StockItem) => item.itemId;
+
+  /** The item's current English name from item details; the row's saved name when the item is not there. */
+  protected nameOf(item: StockItem): string {
+    return this.details.find(item.itemId)?.name_en ?? item.name;
+  }
+
+  /** The row's item is no longer in item details (deleted there). */
+  protected unlinked(item: StockItem): boolean {
+    return !this.details.find(item.itemId);
+  }
 
   /** Full screen is a fixed overlay (not the Fullscreen API) so the add/edit/confirm dialogs still show on top. */
   protected readonly fullscreen = signal(false);
@@ -73,9 +85,9 @@ export class StockTableComponent {
   }
 
   protected openBreakdown(item: StockItem) {
-    const breakdown = this.sellPrices()[item.id];
+    const breakdown = this.sellPrices()[item.itemId];
     if (!breakdown) return;
-    const data: SellPriceBreakdownData = { name: item.name, unit: item.unit, price: item.price, breakdown };
+    const data: SellPriceBreakdownData = { name: this.nameOf(item), unit: item.unit, price: item.price, breakdown };
     openDialog(this.dialog, SellPriceBreakdownDialogComponent, '50rem', data);
   }
 
@@ -86,25 +98,24 @@ export class StockTableComponent {
   protected openAddDialog() {
     const ref = openDialog<NewItem>(this.dialog, AddStockItemDialogComponent, '34rem');
     ref.closed.subscribe((item) => {
-      if (item) this.stock.update((items) => [...items, { id: crypto.randomUUID(), ...item }]);
+      if (item) this.stock.update((items) => [...items, item]);
     });
   }
 
   protected openEditDialog(item: StockItem) {
-    const { id, ...data } = item;
-    const ref = openDialog<NewItem>(this.dialog, AddStockItemDialogComponent, '34rem', data);
+    const ref = openDialog<NewItem>(this.dialog, AddStockItemDialogComponent, '34rem', item);
     ref.closed.subscribe((changed) => {
-      if (changed) this.stock.update((items) => items.map((i) => (i.id === id ? { id, ...changed } : i)));
+      if (changed) this.stock.update((items) => items.map((i) => (i.itemId === item.itemId ? changed : i)));
     });
   }
 
   protected async remove(item: StockItem) {
     const confirmed = await this.confirmDialog.confirm({
       title: 'Delete stock item',
-      message: `Delete "${item.name}" from this lot?`,
+      message: `Delete "${this.nameOf(item)}" from this lot?`,
       confirmText: 'Delete',
       danger: true,
     });
-    if (confirmed) this.stock.update((items) => items.filter((i) => i.id !== item.id));
+    if (confirmed) this.stock.update((items) => items.filter((i) => i.itemId !== item.itemId));
   }
 }

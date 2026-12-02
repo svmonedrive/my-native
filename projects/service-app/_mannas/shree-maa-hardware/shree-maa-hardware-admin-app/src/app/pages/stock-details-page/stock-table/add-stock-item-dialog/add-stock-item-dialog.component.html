@@ -8,9 +8,12 @@
     <div class="field wide">
       <span class="label" id="item-name-label">Name</span>
       <button type="button" class="select-trigger" aria-labelledby="item-name-label" [cdkMenuTriggerFor]="nameMenu">
-        <span class="value" [class.placeholder-text]="!model().name">{{ model().name || 'Select item' }}</span>
+        <span class="value" [class.placeholder-text]="!model().itemId">{{ pickedName() || 'Select item' }}</span>
         <svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
       </button>
+      @if (!model().itemId && model().name) {
+        <p class="error">"{{ model().name }}" is not in Item details: pick the matching item.</p>
+      }
     </div>
     <div class="field">
       <label for="item-quantity">Quantity</label>
@@ -63,7 +66,7 @@
 <ng-template #nameMenu>
   <div class="name-menu" cdkMenu>
     @for (i of details.items(); track i.id) {
-      <button type="button" cdkMenuItem class="name-option" [class.selected]="i.name_en === model().name" [cdkMenuItemDisabled]="taken().has(i.name_en)" (cdkMenuItemTriggered)="selectName(i.name_en)">{{ i.name_en }}</button>
+      <button type="button" cdkMenuItem class="name-option" [class.selected]="i.id === model().itemId" [cdkMenuItemDisabled]="taken().has(i.id)" (cdkMenuItemTriggered)="selectItem(i)">{{ i.name_en }}</button>
     } @empty {
       <p class="menu-empty">{{ details.loading() ? 'Loading items...' : 'No items yet. Add them in Item details first.' }}</p>
     }
