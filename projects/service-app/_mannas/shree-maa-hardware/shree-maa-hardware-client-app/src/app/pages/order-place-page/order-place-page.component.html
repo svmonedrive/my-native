@@ -1,7 +1,10 @@
-<a class="back-link" routerLink="/select-item-page">‹ Back to items</a>
+<!-- Stays at the top while the item list scrolls under it. -->
+<div class="page-top">
+  <a class="back-link" routerLink="/select-item-page"><span class="arrow" aria-hidden="true">‹</span> Back to items</a>
+  <h3>How much do you need?</h3>
+</div>
 
 <form [formRoot]="f">
-  <h3>How much do you need?</h3>
 
   <ul class="lines">
     <!-- Loop over the lines signal (re-renders on remove); `f` itself is not reactive to the array changing. -->

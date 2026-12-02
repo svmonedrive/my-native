@@ -1,6 +1,32 @@
-:host { display: block; max-width: 40rem; margin: 0 auto; padding-bottom: 6rem; }
+/* margin-top cancels the shell's 1.5rem top padding (lib app-shell `.content`), so the sticky top
+   sits right under the app header from the start. Keep in sync if the shell padding changes. */
+:host {
+  display: block;
+  max-width: 40rem;
+  margin: -1.5rem auto 0;
+  padding-bottom: 6rem;
+}
 
-h3 { margin: 0.75rem 0 0.75rem; }
+/* Back link + heading: stays put while the list scrolls under it.
+   The shell's <main> is the scroll container, so top: 0 is just below the app header. */
+.page-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* No tint, fully transparent: the gradient shows as is. The blur only keeps items scrolling under it
+     from clashing with the heading text. */
+  background: transparent;
+  backdrop-filter: blur(12px);
+  /* Bleed over the shell's 1rem side padding so the frosted band spans the full width. */
+  margin: 0 -1rem;
+  padding: 0 1rem;
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+h3 {
+  margin: 0.25rem 0 0.75rem;
+}
 
 .lines {
   margin: 0;
@@ -16,7 +42,9 @@ h3 { margin: 0.75rem 0 0.75rem; }
   padding: 0.75rem 0;
   border-bottom: 1px solid var(--color-border);
 
-  &:last-child { border-bottom: 0; }
+  &:last-child {
+    border-bottom: 0;
+  }
 }
 
 .body {
@@ -73,7 +101,10 @@ h3 { margin: 0.75rem 0 0.75rem; }
   &.invalid {
     border-color: #b3261e;
 
-    &::placeholder { color: #b3261e; opacity: 1; }
+    &::placeholder {
+      color: #b3261e;
+      opacity: 1;
+    }
   }
 }
 
@@ -106,4 +137,8 @@ h3 { margin: 0.75rem 0 0.75rem; }
   }
 }
 
-.error { margin: 0.3rem 0 0; color: #b3261e; font-size: 0.85rem; }
+.error {
+  margin: 0.3rem 0 0;
+  color: #b3261e;
+  font-size: 0.85rem;
+}
