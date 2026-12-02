@@ -48,12 +48,11 @@
 // No header padding: the global button min-height (2.25rem) then makes the closed accordion exactly as tall as the pill.
 .lot-info { display: block; flex: 1; min-width: 0; --accordion-header-py: 0; --accordion-open-bg: color-mix(in srgb, var(--m-primary) 10%, var(--m-surface, Canvas)); }
 .total-cost { color: color-mix(in srgb, currentColor 60%, transparent); }
-// Six fields as 3 columns x 2 rows; the buttons take the last column, spanning both rows.
-.info-grid { display: grid; grid-template-columns: repeat(3, 1fr) auto; align-items: center; gap: .75rem 1.5rem; margin: 0; }
-.info-actions { display: flex; align-items: center; gap: .5rem; grid-column: 4; grid-row: 1 / span 2; justify-self: end; }
+// The cost fields as 4 columns (two rows); the buttons sit below them, on the right.
+.info-grid { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; gap: .75rem 1.5rem; margin: 0; }
+.info-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 @media (max-width: 52rem) {
   .info-grid { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
-  .info-actions { grid-column: auto; grid-row: auto; }
 }
 .info-item { display: flex; flex-direction: column; gap: .15rem; }
 dt { font-size: .75rem; color: color-mix(in srgb, currentColor 65%, transparent); }

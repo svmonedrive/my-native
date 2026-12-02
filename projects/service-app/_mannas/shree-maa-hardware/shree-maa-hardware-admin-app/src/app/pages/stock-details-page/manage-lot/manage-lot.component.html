@@ -24,13 +24,13 @@
           <dd>Rs. {{ r.value | number: '1.2-2' }}/-</dd>
         </div>
       }
-      <div class="info-actions">
-        <button type="button" [class.primary]="sellPrice.options().includeGst" [attr.aria-pressed]="sellPrice.options().includeGst" (click)="sellPrice.toggleGst()">
-          GST: {{ sellPrice.options().includeGst ? 'On' : 'Off' }}
-        </button>
-        <button type="button" (click)="openEditDialog()">Edit</button>
-      </div>
     </dl>
+    <div class="info-actions">
+      <button type="button" [class.primary]="sellPrice.options().includeGst" [attr.aria-pressed]="sellPrice.options().includeGst" (click)="sellPrice.toggleGst()">
+        GST: {{ sellPrice.options().includeGst ? 'On' : 'Off' }}
+      </button>
+      <button type="button" (click)="openEditDialog()">Edit</button>
+    </div>
   </lib-accordion>
 }
 </div>
