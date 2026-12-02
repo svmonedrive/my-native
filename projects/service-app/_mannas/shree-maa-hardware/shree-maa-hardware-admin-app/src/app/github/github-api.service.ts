@@ -110,19 +110,28 @@ export class GithubApiService {
     }
   }
 
-  /** Deletes a file by its Contents API url; a file that is already gone counts as deleted. */
-  async deleteFile(url: string, message: string) {
+  /** sha of any file by its Contents API url; null when it does not exist. */
+  async getSha(url: string): Promise<string | null> {
     try {
-      const head = await firstValueFrom(
+      const res = await firstValueFrom(
         this.http.get<{ sha: string }>(`${url}?ref=${STOCK_BRANCH}&t=${Date.now()}`, { headers: this.headers(), observe: 'response' }),
       );
-      this.trackRateLimit(head);
+      this.trackRateLimit(res);
+      return res.body!.sha;
+    } catch (e) {
+      if (e instanceof HttpErrorResponse) this.trackRateLimit(e);
+      if (statusOf(e) === 404) return null;
+      throw e;
+    }
+  }
+
+  /** Deletes a file by its Contents API url; a file that is already gone counts as deleted. */
+  async deleteFile(url: string, message: string) {
+    const sha = await this.getSha(url);
+    if (!sha) return;
+    try {
       const res = await firstValueFrom(
-        this.http.delete(url, {
-          headers: this.headers(),
-          body: { message, branch: STOCK_BRANCH, sha: head.body!.sha },
-          observe: 'response',
-        }),
+        this.http.delete(url, { headers: this.headers(), body: { message, branch: STOCK_BRANCH, sha }, observe: 'response' }),
       );
       this.trackRateLimit(res);
     } catch (e) {

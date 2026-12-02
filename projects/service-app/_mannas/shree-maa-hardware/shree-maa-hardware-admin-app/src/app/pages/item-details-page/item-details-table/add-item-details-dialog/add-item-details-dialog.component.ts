@@ -30,6 +30,8 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
   imports: [CdkDrag, CdkDragHandle, FormField, FormRoot],
   templateUrl: './add-item-details-dialog.component.html',
   styleUrl: './add-item-details-dialog.component.scss',
+  // On the document: right after opening, focus is on the dialog container, which is outside this component.
+  host: { '(document:paste)': 'pasteImage($event)' },
 })
 export class AddItemDetailsDialogComponent {
   private readonly ref = inject<DialogRef<ItemDetails>>(DialogRef);
@@ -107,11 +109,22 @@ export class AddItemDetailsDialogComponent {
   protected pickImage(event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
+    if (file) this.readImage(file);
+    input.value = '';
+  }
+
+  /** Ctrl+V of a screenshot (e.g. from Snipping Tool) anywhere while the dialog is open; text pastes are left alone. */
+  protected pasteImage(event: ClipboardEvent) {
+    const file = Array.from(event.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'));
     if (!file) return;
+    event.preventDefault();
+    this.readImage(file);
+  }
+
+  private readImage(file: File) {
     const reader = new FileReader();
     reader.onload = () => this.shrink(String(reader.result));
     reader.readAsDataURL(file);
-    input.value = '';
   }
 
   /** Scales the picture down (max 256 px, JPEG) so the picture file stays small. */

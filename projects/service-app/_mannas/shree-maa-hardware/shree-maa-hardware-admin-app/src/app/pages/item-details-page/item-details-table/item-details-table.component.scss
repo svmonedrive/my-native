@@ -75,11 +75,13 @@ td,
 }
 
 .thumb {
-    width: 3rem;
-    height: 3rem;
+    // Same height as the Edit/Delete buttons (global min-height 2.25rem), so a row with a picture is no taller.
+    // Block, not inline: an inline image adds a few px of text descender space under itself.
+    display: block;
+    width: 2.25rem;
+    height: 2.25rem;
     object-fit: cover;
-    border-radius: .5rem;
-    vertical-align: middle;
+    border-radius: .4rem;
 }
 
 .actions {

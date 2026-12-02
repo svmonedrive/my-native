@@ -17,7 +17,7 @@ export interface StoredItem {
   /** Other names people use for the item, shown to the customer as #tags (stored without the #). */
   tags: string[];
   color_code: string;
-  /** Path of the picture file relative to the shop folder (e.g. `images/<id>-<time>.jpg`), or empty. */
+  /** Path of the picture file relative to the shop folder (`images/<id>.jpg`), or empty. */
   image: string;
 }
 
@@ -109,8 +109,8 @@ export class ItemDetailsService {
 
   /**
    * Reads the file and asks `change` for the new value of item `id`: the details to store, null to remove it,
-   * or an error text to abort. A newly picked picture (a data URL) is uploaded as its own file first, and the
-   * item's replaced or removed picture file is deleted once item-details.json is saved.
+   * or an error text to abort. A newly picked picture (a data URL) is uploaded as its own file first (overwriting
+   * the item's earlier one), and a removed picture file is deleted once item-details.json is saved.
    */
   private async write(
     id: string,
@@ -148,10 +148,15 @@ export class ItemDetailsService {
     }
   }
 
-  /** Stores the picture under a new name each time, so the apps never show a cached older picture. */
+  /**
+   * Stores the picture as `images/<id>.jpg`, replacing the item's earlier picture. GitHub's public file server
+   * caches files for about 5 minutes, so a replaced picture can take that long to show in the apps.
+   */
   private async uploadImage(id: string, dataUrl: string): Promise<string> {
-    const path = `${IMAGE_DIR}/${encodeURIComponent(id)}-${Date.now()}.jpg`;
-    await this.github.putBase64(dataApiUrl(path), dataUrl.slice(dataUrl.indexOf(',') + 1), `Add picture of ${id}`, null);
+    const path = `${IMAGE_DIR}/${encodeURIComponent(id)}.jpg`;
+    const url = dataApiUrl(path);
+    const sha = await this.github.getSha(url);
+    await this.github.putBase64(url, dataUrl.slice(dataUrl.indexOf(',') + 1), `${sha ? 'Replace' : 'Add'} picture of ${id}`, sha);
     return path;
   }
 

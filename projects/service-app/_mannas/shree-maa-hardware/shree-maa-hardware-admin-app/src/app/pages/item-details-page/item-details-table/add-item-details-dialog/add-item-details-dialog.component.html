@@ -46,16 +46,26 @@
     <div class="field wide">
       <span class="label" id="detail-image-label">Image</span>
       <div class="image-row">
-        @if (model().image) {
-          <img class="preview" [src]="preview()" alt="Item preview" />
-        } @else {
-          <div class="placeholder">No image</div>
-        }
-        <div class="image-actions">
-          <input type="file" accept="image/*" aria-labelledby="detail-image-label" (change)="pickImage($event)" />
+        <!-- The picture box opens the file picker; the native file input itself stays hidden. -->
+        <button type="button" class="image-box" [class.empty]="!model().image" aria-labelledby="detail-image-label" (click)="fileInput.click()">
           @if (model().image) {
-            <button type="button" class="danger" (click)="removeImage()">Remove image</button>
+            <img [src]="preview()" alt="Item preview" />
+          } @else {
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="M21 16l-5-5-9 9" />
+            </svg>
+            <span>Add picture</span>
           }
+        </button>
+        <input #fileInput type="file" accept="image/*" hidden (change)="pickImage($event)" />
+        <div class="image-actions">
+          <div class="image-buttons">
+            <button type="button" (click)="fileInput.click()">{{ model().image ? 'Change' : 'Choose file' }}</button>
+            @if (model().image) {
+              <button type="button" class="danger" (click)="removeImage()">Remove</button>
+            }
+          </div>
+          <p class="hint">Or paste a screenshot with Ctrl+V.</p>
         </div>
       </div>
     </div>

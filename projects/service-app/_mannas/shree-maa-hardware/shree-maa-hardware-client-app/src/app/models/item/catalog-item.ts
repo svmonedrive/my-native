@@ -12,6 +12,6 @@ export interface CatalogItem {
    */
   tags?: string[];
   color_code: string;
-  /** Picture path relative to the shop folder of the data repo (e.g. `images/<id>-<time>.jpg`), or empty. */
+  /** Picture path relative to the shop folder of the data repo (`images/<id>.jpg`), or empty. */
   image: string;
 }
