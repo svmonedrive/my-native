@@ -6,7 +6,7 @@ import { SaveStatusService } from '../../../../github/save-status.service';
 import { IMAGE_DIR, dataApiUrl, dataRawUrl } from '../../../../stock/stock.config';
 import { ItemDetails } from './add-item-details-dialog.component';
 
-/** Item details live in one file next to the lots folder: an object keyed by item id (the id never changes). */
+/** Item details live in one file next to the lots folder: a list of items in display order (an item's id never changes). */
 const ITEM_DETAILS_URL = dataApiUrl('item-details.json');
 
 /** One entry of item-details.json. */
@@ -21,13 +21,17 @@ export interface StoredItem {
   image: string;
 }
 
-type StoredItems = Record<string, StoredItem>;
-
 /** Picture `src` for a stored image path (also accepts a data URL, as picked in the dialog). */
 export const imageSrc = (image: string) => (!image || image.startsWith('data:') ? image : dataRawUrl(image));
 
-function readItems(raw: unknown): StoredItems {
-  return raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as StoredItems) : {};
+/**
+ * The items of the file (empty when it does not exist yet). Any other content throws instead of reading as
+ * empty, so a save can never overwrite a file this code does not understand.
+ */
+function readItems(raw: unknown): StoredItem[] {
+  if (raw == null) return [];
+  if (!Array.isArray(raw)) throw new Error('item-details.json is not a list of items.');
+  return raw as StoredItem[];
 }
 
 const toStored = (d: ItemDetails, image: string): StoredItem => ({
@@ -69,34 +73,34 @@ export class ItemDetailsService {
     return this.items().find((i) => i.id === id);
   }
 
-  /** Adds one item (the file is created when missing). */
+  /** Adds one item at the end of the list (the file is created when missing). */
   add(details: ItemDetails): Promise<boolean> {
     return this.write(details.id, `Add item details ${details.id}`, `Item details "${details.id}" saved to GitHub.`, (items) => {
-      if (Object.keys(items).some((key) => key.toLowerCase() === details.id.toLowerCase())) {
+      if (items.some((i) => i.id.toLowerCase() === details.id.toLowerCase())) {
         return `Item details with ID "${details.id}" already exist.`;
       }
       return details;
     });
   }
 
-  /** Replaces the item with the same id. */
+  /** Replaces the item with the same id, keeping its place in the list. */
   update(details: ItemDetails): Promise<boolean> {
     return this.write(details.id, `Update item details ${details.id}`, `Item details "${details.id}" updated on GitHub.`, (items) =>
-      items[details.id] ? details : `Item details "${details.id}" no longer exist.`,
+      items.some((i) => i.id === details.id) ? details : `Item details "${details.id}" no longer exist.`,
     );
   }
 
   /** Removes the item with this id (and its picture). */
   remove(id: string): Promise<boolean> {
     return this.write(id, `Remove item details ${id}`, `Item details "${id}" deleted from GitHub.`, (items) =>
-      items[id] ? null : `Item details "${id}" no longer exist.`,
+      items.some((i) => i.id === id) ? null : `Item details "${id}" no longer exist.`,
     );
   }
 
   /**
-   * Stores the items in the order of `ids` (the file's key order is the list order). The list shows the new
-   * order at once; when saving fails it is loaded again from GitHub. Items missing from `ids` keep their place
-   * at the end, and ids no longer in the file are skipped.
+   * Stores the items in the order of `ids`. The list shows the new order at once; when saving fails it is
+   * loaded again from GitHub. Items missing from `ids` (added elsewhere meanwhile) keep their file order at the
+   * end, and ids no longer in the file are skipped.
    */
   async reorder(ids: string[]): Promise<boolean> {
     const byId = new Map(this.items().map((i) => [i.id, i]));
@@ -106,11 +110,12 @@ export class ItemDetailsService {
     try {
       const file = await github.getJson<unknown>(ITEM_DETAILS_URL);
       const items = readItems(file?.data);
-      const ordered: StoredItems = {};
-      for (const id of ids) if (items[id]) ordered[id] = items[id];
-      for (const [id, item] of Object.entries(items)) ordered[id] ??= item;
+      const rank = new Map(ids.map((id, i) => [id, i]));
+      const rankOf = (item: StoredItem) => rank.get(item.id) ?? ids.length;
+      // Stable sort, so items not in `ids` keep their file order.
+      const ordered = [...items].sort((a, b) => rankOf(a) - rankOf(b));
       await github.putJson(ITEM_DETAILS_URL, ordered, 'Reorder item details', file?.sha ?? null);
-      this.items.set(Object.values(ordered));
+      this.items.set(ordered);
       return true;
     } catch (e) {
       this.broadcast.next(toast('error', saveErrorMessage(e, 'Could not save the new order of the item details.')));
@@ -126,7 +131,7 @@ export class ItemDetailsService {
     this.loadFailed.set(false);
     try {
       const file = await this.github.getJson<unknown>(ITEM_DETAILS_URL);
-      this.items.set(Object.values(readItems(file?.data)));
+      this.items.set(readItems(file?.data));
     } catch {
       this.loadFailed.set(true);
       this.broadcast.next(toast('error', 'Could not load the item details.'));
@@ -137,14 +142,15 @@ export class ItemDetailsService {
 
   /**
    * Reads the file and asks `change` for the new value of item `id`: the details to store, null to remove it,
-   * or an error text to abort. A newly picked picture (a data URL) is uploaded as its own file first (overwriting
-   * the item's earlier one), and a removed picture file is deleted once item-details.json is saved.
+   * or an error text to abort. A new item goes at the end; a changed one keeps its place. A newly picked picture
+   * (a data URL) is uploaded as its own file first (overwriting the item's earlier one), and a removed picture
+   * file is deleted once item-details.json is saved.
    */
   private async write(
     id: string,
     commitMessage: string,
     notice: string,
-    change: (items: StoredItems) => ItemDetails | null | string,
+    change: (items: StoredItem[]) => ItemDetails | null | string,
   ): Promise<boolean> {
     const { status, github } = this;
     status.saving.set(true);
@@ -156,17 +162,21 @@ export class ItemDetailsService {
         this.broadcast.next(toast('error', next));
         return false;
       }
-      const oldImage = items[id]?.image ?? '';
+      const index = items.findIndex((i) => i.id === id);
+      const oldImage = items[index]?.image ?? '';
+      let newImage = '';
       if (next) {
-        const image = next.image.startsWith('data:') ? await this.uploadImage(id, next.image) : next.image;
-        items[id] = toStored(next, image);
+        newImage = next.image.startsWith('data:') ? await this.uploadImage(id, next.image) : next.image;
+        const stored = toStored(next, newImage);
+        if (index < 0) items.push(stored);
+        else items[index] = stored;
       } else {
-        delete items[id];
+        items.splice(index, 1);
       }
       await github.putJson(ITEM_DETAILS_URL, items, commitMessage, file?.sha ?? null);
-      this.items.set(Object.values(items));
+      this.items.set(items);
       this.broadcast.next(toast('success', notice));
-      if (oldImage && oldImage !== items[id]?.image) await this.deleteImage(id, oldImage);
+      if (oldImage && oldImage !== newImage) await this.deleteImage(id, oldImage);
       return true;
     } catch (e) {
       this.broadcast.next(toast('error', saveErrorMessage(e, 'Could not save the item details.')));

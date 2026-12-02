@@ -1,6 +1,6 @@
 /**
  * One entry of `shree-maa-hardware/item-details.json` in the public data repo (maintained by the admin app).
- * The file is an object keyed by item id.
+ * The file is a list of items in display order.
  */
 export interface CatalogItem {
   id: string;

@@ -28,9 +28,7 @@ export class ItemsService {
       const res = await fetch(ITEM_DETAILS_URL);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const raw: unknown = await res.json();
-      this.items.set(
-        raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.values(raw as Record<string, CatalogItem>) : [],
-      );
+      this.items.set(Array.isArray(raw) ? (raw as CatalogItem[]) : []);
       this.loaded = true;
     } catch (e) {
       this.error.set((e as Error).message);
