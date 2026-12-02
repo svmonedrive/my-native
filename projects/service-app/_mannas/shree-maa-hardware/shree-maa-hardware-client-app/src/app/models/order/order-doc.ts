@@ -2,10 +2,15 @@ import { FieldValue, Timestamp } from 'firebase/firestore';
 
 export type OrderStatus = 'new' | 'seen' | 'done';
 
+/** kg = kilograms, pcs = pieces. */
+export type OrderUnit = 'kg' | 'pcs';
+
 export interface OrderItem {
   /** Item id from item-details.json in the data repo. */
   id: string;
   name: string;
+  qty: number;
+  unit: OrderUnit;
 }
 
 /** Firestore document `orders/{orderId}`: written by the client app, read live by the manager app. */

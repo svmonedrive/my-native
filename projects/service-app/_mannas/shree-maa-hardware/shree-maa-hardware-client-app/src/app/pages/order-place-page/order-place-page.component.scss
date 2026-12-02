@@ -1,9 +1,109 @@
 :host { display: block; max-width: 40rem; margin: 0 auto; padding-bottom: 6rem; }
 
-h3 { margin: 0.75rem 0 0.5rem; }
+h3 { margin: 0.75rem 0 0.75rem; }
 
-.picked {
+.lines {
   margin: 0;
-  padding-left: 1.25rem;
-  line-height: 1.8;
+  padding: 0;
+  list-style: none;
 }
+
+/* Remove button on the left, the item's name + inputs fill the rest. */
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-border);
+
+  &:last-child { border-bottom: 0; }
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 40px round tap target, lined up with the amount input row. */
+.remove {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-top: 1.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover,
+  &:active {
+    border-color: #b3261e;
+    color: #b3261e;
+  }
+}
+
+.name {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.inputs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Grows to fill the row; the unit switch keeps its natural width beside it. */
+.qty {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+
+  /* After "Next" with a missing or wrong amount: red border, and red "Enter the amount" placeholder when empty. */
+  &.invalid {
+    border-color: #b3261e;
+
+    &::placeholder { color: #b3261e; opacity: 1; }
+  }
+}
+
+/* Segmented Kg / Pcs switch. */
+.unit-switch {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg);
+
+  button {
+    min-width: 3.25rem;
+    min-height: 36px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s, color 0.15s;
+
+    &.active {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+  }
+}
+
+.error { margin: 0.3rem 0 0; color: #b3261e; font-size: 0.85rem; }

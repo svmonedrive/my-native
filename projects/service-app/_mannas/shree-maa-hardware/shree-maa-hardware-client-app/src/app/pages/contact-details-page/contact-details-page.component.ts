@@ -32,7 +32,13 @@ export class ContactDetailsPageComponent {
         action: async () => {
           this.error.set(null);
           const m = this.model();
-          const items = this.cart.selectedItems().map((i) => ({ id: i.id, name: i.name_en }));
+          // The order-place page only lets the customer through once every amount is valid.
+          const items = this.cart.lines().map((l) => ({
+            id: l.id,
+            name: this.cart.itemOf(l.id)?.name_en ?? l.id,
+            qty: l.qty ?? 0,
+            unit: l.unit,
+          }));
           try {
             this.sentId.set(await this.orders.submit({ name: m.name.trim(), phone: m.phone.trim() }, items));
             this.cart.clear();

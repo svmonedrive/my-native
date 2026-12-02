@@ -1,15 +1,66 @@
 <a class="back-link" routerLink="/select-item-page">‹ Back to items</a>
 
-<h3>Your items</h3>
-<ul class="picked">
-  @for (item of cart.selectedItems(); track item.id) {
-    <li>{{ itemsService.nameOf(item) }}</li>
-  }
-</ul>
+<form [formRoot]="f">
+  <h3>How much do you need?</h3>
 
-<div class="bottom-bar">
-  <a class="bottom-action" routerLink="/contact-details-page">
-    <span>Next: contact details</span>
-    <span class="arrow" aria-hidden="true">›</span>
-  </a>
-</div>
+  <ul class="lines">
+    <!-- Loop over the lines signal (re-renders on remove); `f` itself is not reactive to the array changing. -->
+    @for (item of cart.lines(); track item.id; let i = $index) {
+      @let line = f[i];
+      <li class="line">
+        <button
+          type="button"
+          class="remove"
+          [attr.aria-label]="'Remove ' + nameOf(item.id)"
+          (click)="remove(item.id)"
+        >
+          &times;
+        </button>
+
+        <div class="body">
+          <label class="name" [for]="'qty-' + item.id">{{ nameOf(item.id) }}</label>
+
+          <div class="inputs">
+            <input
+              class="qty"
+              type="number"
+              inputmode="decimal"
+              placeholder="Enter the amount"
+              [class.invalid]="line.qty().touched() && line.qty().invalid()"
+              [id]="'qty-' + item.id"
+              [formField]="line.qty"
+            />
+
+            <div class="unit-switch" role="radiogroup" [attr.aria-label]="'Unit for ' + nameOf(item.id)">
+              @for (u of units; track u.value) {
+                <button
+                  type="button"
+                  role="radio"
+                  [class.active]="line.unit().value() === u.value"
+                  [attr.aria-checked]="line.unit().value() === u.value"
+                  (click)="line.unit().value.set(u.value)"
+                >
+                  {{ u.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- A missing amount is shown by the red placeholder; only wrong values (0, 5.5 pcs) get a message. -->
+          @if (line.qty().touched() && line.qty().errors()[0]; as err) {
+            @if (err.kind !== 'required') {
+              <p class="error">{{ err.message }}</p>
+            }
+          }
+        </div>
+      </li>
+    }
+  </ul>
+
+  <div class="bottom-bar">
+    <button type="submit" class="bottom-action">
+      <span>Next: contact details</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </button>
+  </div>
+</form>
