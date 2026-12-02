@@ -54,14 +54,11 @@ td,
     text-align: center;
 }
 
-.swatch {
-    display: inline-block;
-    width: 1rem;
-    height: 1rem;
-    margin-right: .5rem;
-    vertical-align: middle;
-    border-radius: 50%;
-    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+// Bengali name on its own line under the English one.
+.name-bn {
+    display: block;
+    font-size: .8rem;
+    color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
 .tag {
@@ -82,6 +79,77 @@ td,
     height: 2.25rem;
     object-fit: cover;
     border-radius: .4rem;
+}
+
+// Serial numbers centred under the reorder button.
+// The extra left padding (on both, so they stay centred together) is room for the drag grip.
+// width 1%: the column takes only what it needs; the table's spare width goes to the other columns.
+th.index,
+td.index {
+    width: 1%;
+    padding-left: 1.4rem;
+    padding-right: .4rem;
+    text-align: center;
+    white-space: nowrap;
+}
+
+td.index {
+    position: relative;
+
+    // Color bar along the row's left edge (none when the item has no color).
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: .3rem;
+        background: var(--item-color, transparent);
+    }
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    padding: .25rem .4rem;
+
+    &.active {
+        background: color-mix(in srgb, currentColor 15%, transparent);
+    }
+}
+
+// Out of the text flow, in the cell's left padding: showing it does not move the number.
+.drag-handle {
+    position: absolute;
+    left: .35rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    cursor: grab;
+    opacity: .7;
+    touch-action: none;
+
+    &:hover {
+        opacity: 1;
+    }
+}
+
+// The row being dragged, carried under the pointer.
+tr.cdk-drag-preview {
+    background: var(--color-surface);
+    box-shadow: 0 .25rem 1rem color-mix(in srgb, var(--color-text) 25%, transparent);
+    cursor: grabbing;
+}
+
+// The empty slot where the row will land.
+tr.cdk-drag-placeholder {
+    opacity: .35;
+}
+
+// Other rows slide aside while dragging.
+.cdk-drop-list-dragging tr.cdk-drag:not(.cdk-drag-placeholder) {
+    transition: transform 200ms cubic-bezier(0, 0, .2, 1);
 }
 
 .actions {

@@ -93,6 +93,34 @@ export class ItemDetailsService {
     );
   }
 
+  /**
+   * Stores the items in the order of `ids` (the file's key order is the list order). The list shows the new
+   * order at once; when saving fails it is loaded again from GitHub. Items missing from `ids` keep their place
+   * at the end, and ids no longer in the file are skipped.
+   */
+  async reorder(ids: string[]): Promise<boolean> {
+    const byId = new Map(this.items().map((i) => [i.id, i]));
+    this.items.set(ids.flatMap((id) => byId.get(id) ?? []));
+    const { status, github } = this;
+    status.saving.set(true);
+    try {
+      const file = await github.getJson<unknown>(ITEM_DETAILS_URL);
+      const items = readItems(file?.data);
+      const ordered: StoredItems = {};
+      for (const id of ids) if (items[id]) ordered[id] = items[id];
+      for (const [id, item] of Object.entries(items)) ordered[id] ??= item;
+      await github.putJson(ITEM_DETAILS_URL, ordered, 'Reorder item details', file?.sha ?? null);
+      this.items.set(Object.values(ordered));
+      return true;
+    } catch (e) {
+      this.broadcast.next(toast('error', saveErrorMessage(e, 'Could not save the new order of the item details.')));
+      await this.read();
+      return false;
+    } finally {
+      status.saving.set(false);
+    }
+  }
+
   private async read() {
     this.loading.set(true);
     this.loadFailed.set(false);

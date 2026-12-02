@@ -1,38 +1,58 @@
 <div class="table-wrap">
-    <table cdk-table [dataSource]="details.items()" [trackBy]="trackById">
+    <table cdk-table [dataSource]="rows()" [trackBy]="trackById"
+      cdkDropList cdkDropListLockAxis="y" [cdkDropListData]="rows()"
+      [cdkDropListDisabled]="!reordering()" (cdkDropListDropped)="drop($event)">
       <ng-container cdkColumnDef="index">
-        <th cdk-header-cell *cdkHeaderCellDef>
-          #
+        <th cdk-header-cell *cdkHeaderCellDef class="index">
+          <button type="button" class="icon-btn" [class.active]="reordering()" (click)="toggleReorder()"
+            [disabled]="busy()"
+            [attr.aria-label]="reordering() ? 'Save row order' : 'Reorder rows'"
+            [attr.title]="reordering() ? 'Save row order' : 'Reorder rows'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              @if (reordering()) {
+                <path d="M4 12l5 5L20 6" />
+              } @else {
+                <path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" />
+              }
+            </svg>
+          </button>
           <!-- Anchored to the sticky <thead>: runs along the header's bottom border while loading or saving. -->
           <lib-progress-bar [active]="busy()" [label]="details.loading() ? 'Loading item details' : 'Saving item details'" />
         </th>
-        <td cdk-cell *cdkCellDef="let item; let i = index">{{ i + 1 }}</td>
+        <!-- The item's color as a bar along the row's left edge. -->
+        <td cdk-cell *cdkCellDef="let item; let i = index" class="index"
+          [style.--item-color]="item.color_code || null" [attr.title]="item.color_code || null">
+          @if (reordering()) {
+            <span class="drag-handle" cdkDragHandle title="Drag to move this row" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" />
+                <circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" />
+                <circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" />
+              </svg>
+            </span>
+          }
+          {{ i + 1 }}
+        </td>
       </ng-container>
       <ng-container cdkColumnDef="id">
         <th cdk-header-cell *cdkHeaderCellDef>ID</th>
         <td cdk-cell *cdkCellDef="let item">{{ item.id }}</td>
       </ng-container>
       <ng-container cdkColumnDef="name_en">
-        <th cdk-header-cell *cdkHeaderCellDef>Name (English)</th>
-        <td cdk-cell *cdkCellDef="let item">{{ item.name_en }}</td>
-      </ng-container>
-      <ng-container cdkColumnDef="name_bn">
-        <th cdk-header-cell *cdkHeaderCellDef>Name (Bengali)</th>
-        <td cdk-cell *cdkCellDef="let item" lang="bn">{{ item.name_bn }}</td>
+        <th cdk-header-cell *cdkHeaderCellDef>Name</th>
+        <td cdk-cell *cdkCellDef="let item">
+          {{ item.name_en }}
+          @if (item.name_bn) {
+            <span class="name-bn" lang="bn">({{ item.name_bn }})</span>
+          }
+        </td>
       </ng-container>
       <ng-container cdkColumnDef="tags">
         <th cdk-header-cell *cdkHeaderCellDef>Tags</th>
         <td cdk-cell *cdkCellDef="let item">
           @for (t of item.tags; track t) {
             <span class="tag">#{{ t }}</span>
-          }
-        </td>
-      </ng-container>
-      <ng-container cdkColumnDef="color">
-        <th cdk-header-cell *cdkHeaderCellDef>Color</th>
-        <td cdk-cell *cdkCellDef="let item">
-          @if (item.color_code) {
-            <span class="swatch" [style.background]="item.color_code"></span>{{ item.color_code }}
           }
         </td>
       </ng-container>
@@ -46,16 +66,18 @@
       </ng-container>
       <ng-container cdkColumnDef="actions">
         <th cdk-header-cell *cdkHeaderCellDef class="actions">
-          <button type="button" class="primary" (click)="openAddDialog()">Add item</button>
+          <button type="button" class="primary" [disabled]="reordering()" (click)="openAddDialog()">Add item</button>
         </th>
         <td cdk-cell *cdkCellDef="let item" class="actions">
-          <button type="button" (click)="openEditDialog(item)">Edit</button>
-          <button type="button" class="danger" (click)="remove(item)">Delete</button>
+          <button type="button" [disabled]="reordering()" (click)="openEditDialog(item)">Edit</button>
+          <button type="button" class="danger" [disabled]="reordering()" (click)="remove(item)">Delete</button>
         </td>
       </ng-container>
 
       <tr cdk-header-row *cdkHeaderRowDef="columns"></tr>
-      <tr cdk-row *cdkRowDef="let row; columns: columns"></tr>
+      <tr cdk-row *cdkRowDef="let row; columns: columns" cdkDrag [cdkDragData]="row"
+        cdkDragPreviewContainer="parent" (pointerdown)="freezeCellWidths($event)"
+        (cdkDragEnded)="unfreezeCellWidths($event.source.element.nativeElement)"></tr>
     </table>
     @if (!details.loading() && !details.loadFailed() && !details.items().length) {
       <p class="empty">No item details yet: use Create New → Item details.</p>

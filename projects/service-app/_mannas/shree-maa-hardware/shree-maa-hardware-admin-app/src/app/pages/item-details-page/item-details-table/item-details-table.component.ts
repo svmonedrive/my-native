@@ -1,6 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { CdkTableModule } from '@angular/cdk/table';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ConfirmDialogService, ProgressBarComponent } from 'a-common-lib';
 
 import { openDialog } from '../../../dialog-config';
@@ -9,7 +10,7 @@ import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredI
 
 @Component({
   selector: 'app-item-details-table',
-  imports: [CdkTableModule, ProgressBarComponent],
+  imports: [CdkTableModule, CdkDropList, CdkDrag, CdkDragHandle, ProgressBarComponent],
   templateUrl: './item-details-table.component.html',
   styleUrl: './item-details-table.component.scss',
 })
@@ -23,12 +24,58 @@ export class ItemDetailsTableComponent {
   private readonly dialog = inject(Dialog);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
-  protected readonly columns = ['index', 'id', 'name_en', 'name_bn', 'tags', 'color', 'image', 'actions'];
+  protected readonly columns = ['index', 'id', 'name_en','tags', 'image', 'actions'];
   protected readonly imageSrc = imageSrc;
   protected readonly trackById = (_: number, item: StoredItem) => item.id;
 
+  /**
+   * Reorder mode: the rows as dragged so far (not saved yet), or null when not reordering. Each row shows a
+   * drag handle on its left; the header button turns into a tick that saves the order.
+   */
+  private readonly draft = signal<StoredItem[] | null>(null);
+  protected readonly reordering = computed(() => this.draft() !== null);
+  /** The table shows the unsaved order while reordering. */
+  protected readonly rows = computed(() => this.draft() ?? this.details.items());
+
   constructor() {
     this.details.load();
+  }
+
+  /** Starts reorder mode, or saves the new order (one commit, only when it changed) and leaves it. */
+  protected toggleReorder() {
+    const draft = this.draft();
+    if (!draft) {
+      this.draft.set([...this.details.items()]);
+      return;
+    }
+    this.draft.set(null);
+    const ids = draft.map((i) => i.id);
+    const changed = ids.some((id, i) => id !== this.details.items()[i]?.id);
+    if (changed) this.details.reorder(ids);
+  }
+
+  /**
+   * On pressing a drag handle: fixes each cell's width inline. The drag preview is a copy of the row taken out
+   * of the table layout, so without this its cells shrink to their content.
+   */
+  protected freezeCellWidths(event: PointerEvent) {
+    if (!this.reordering() || !(event.target as HTMLElement).closest('.drag-handle')) return;
+    for (const cell of Array.from((event.currentTarget as HTMLElement).children) as HTMLElement[]) {
+      cell.style.width = `${cell.getBoundingClientRect().width}px`;
+    }
+  }
+
+  protected unfreezeCellWidths(row: HTMLElement) {
+    for (const cell of Array.from(row.children) as HTMLElement[]) cell.style.width = '';
+  }
+
+  /** Moves the row in the unsaved order; it is saved with the tick button. */
+  protected drop(event: CdkDragDrop<StoredItem[]>) {
+    const draft = this.draft();
+    if (!draft || event.previousIndex === event.currentIndex) return;
+    const items = [...draft];
+    moveItemInArray(items, event.previousIndex, event.currentIndex);
+    this.draft.set(items);
   }
 
   protected openAddDialog() {
