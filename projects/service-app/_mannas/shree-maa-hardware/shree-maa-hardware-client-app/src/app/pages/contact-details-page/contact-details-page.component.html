@@ -1,0 +1,37 @@
+@if (sentId(); as id) {
+  <p class="success">Order sent (id {{ id }})</p>
+  <a class="back-link" routerLink="/select-item-page">Place another order</a>
+} @else {
+  <a class="back-link" routerLink="/order-place-page">‹ Back to your items</a>
+
+  <form [formRoot]="f">
+    <h3>Contact details</h3>
+
+    <div class="field">
+      <label for="customer-name">Your name</label>
+      <input id="customer-name" autocomplete="name" [formField]="f.name" />
+      @if (f.name().touched() && f.name().errors().length) {
+        <p class="error">{{ f.name().errors()[0].message }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="customer-phone">Mobile number</label>
+      <input id="customer-phone" type="tel" inputmode="numeric" autocomplete="tel-national" [formField]="f.phone" />
+      @if (f.phone().touched() && f.phone().errors().length) {
+        <p class="error">{{ f.phone().errors()[0].message }}</p>
+      }
+    </div>
+
+    @if (error(); as err) {
+      <p class="error">{{ err }}</p>
+    }
+
+    <div class="bottom-bar">
+      <button type="submit" class="bottom-action" [disabled]="f().submitting()">
+        <span>{{ f().submitting() ? 'Sending…' : 'Submit order' }}</span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </form>
+}

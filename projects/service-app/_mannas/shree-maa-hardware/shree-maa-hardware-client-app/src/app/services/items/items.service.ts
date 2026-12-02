@@ -1,8 +1,9 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { I18nService } from 'a-common-lib';
 import { CatalogItem } from '../../models/item';
 
 /**
- * Public raw file, so no GitHub token is needed. GitHub caches it for about 5 minutes,
+ * Public raw file, so no GitHub token and no API rate limit. GitHub caches it for about 5 minutes,
  * so a change saved in the admin app can take that long to show here.
  */
 const ITEM_DETAILS_URL =
@@ -10,12 +11,17 @@ const ITEM_DETAILS_URL =
 
 @Injectable({ providedIn: 'root' })
 export class ItemsService {
+  private readonly i18n = inject(I18nService);
+
   /** Items in file order. */
   readonly items = signal<CatalogItem[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  private loaded = false;
 
-  async load() {
+  /** Loads once per app start; `force` reloads (e.g. "Try again"). */
+  async load(force = false) {
+    if ((this.loaded && !force) || this.loading()) return;
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -25,10 +31,16 @@ export class ItemsService {
       this.items.set(
         raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.values(raw as Record<string, CatalogItem>) : [],
       );
+      this.loaded = true;
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Bengali name when the app is in Bengali, English otherwise. */
+  nameOf(item: CatalogItem): string {
+    return (this.i18n.lang() === 'bn' && item.name_bn) || item.name_en;
   }
 }

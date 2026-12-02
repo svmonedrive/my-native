@@ -1,1 +1,52 @@
-/* You can add global styles to this file, and also import other style files */
+/* Shared by the client pages (mobile first). */
+
+/* Fixed full-width action at the bottom of a step page. Pages add padding-bottom so content is not hidden. */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  animation: bottom-bar-slide-up 0.2s ease-out;
+}
+
+/* The big primary button (link or button) inside the bottom bar. */
+.bottom-action {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.6; }
+
+  .arrow { font-size: 1.5rem; line-height: 1; }
+}
+
+@keyframes bottom-bar-slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* "‹ Back" link at the top of a step page. */
+.back-link {
+  display: inline-block;
+  padding: 0.5rem 0;
+  color: var(--color-primary);
+  text-decoration: none;
+}

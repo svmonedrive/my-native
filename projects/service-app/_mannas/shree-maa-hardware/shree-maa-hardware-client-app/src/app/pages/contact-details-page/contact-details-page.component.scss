@@ -1,0 +1,23 @@
+:host { display: block; max-width: 40rem; margin: 0 auto; padding-bottom: 6rem; }
+
+h3 { margin: 0.75rem 0 0.75rem; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.9rem;
+
+  input {
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+  }
+}
+
+.success { color: #1b7f3b; font-weight: 600; }
+.error { margin: 0.25rem 0 0; color: #b3261e; font-size: 0.85rem; }
