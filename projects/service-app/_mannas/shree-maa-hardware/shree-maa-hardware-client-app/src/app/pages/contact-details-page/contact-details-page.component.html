@@ -1,6 +1,19 @@
 @if (sentId(); as id) {
-  <p class="success">Order sent (id {{ id }})</p>
-  <a class="back-link" routerLink="/select-item-page">Place another order</a>
+  <section class="success-card" role="status">
+    <div class="check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="36" height="36">
+        <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <h2>Order sent successfully</h2>
+    <p class="order-id">Order ID: <strong>{{ id }}</strong></p>
+    <!-- Both go to the item list; two labels so the customer does not feel forced to order again. -->
+    <div class="actions">
+      <a class="btn primary" routerLink="/select-item-page">Place another order</a>
+      <a class="btn secondary" routerLink="/select-item-page">Back to Home page</a>
+    </div>
+  </section>
 } @else {
   <a class="back-link" routerLink="/order-place-page">‹ Back to your items</a>
 

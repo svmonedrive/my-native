@@ -26,5 +26,78 @@ h3 { margin: 0.75rem 0 0.75rem; }
   }
 }
 
-.success { color: #1b7f3b; font-weight: 600; }
+/* Shown after the order is saved. */
+.success-card {
+  margin-top: 1.5rem;
+  padding: 2rem 1.25rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  text-align: center;
+  animation: success-pop 0.25s ease-out;
+
+  h2 { margin: 0.75rem 0 0.25rem; font-size: 1.3rem; }
+}
+
+.check {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #1b7f3b;
+  color: #fff;
+}
+
+/* The id sits in a pill so the customer can read it out if they call the shop. */
+.order-id {
+  display: inline-block;
+  margin: 0.5rem 0 1.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  word-break: break-all;
+
+  strong {
+    color: var(--color-text);
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    letter-spacing: 0.02em;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--color-primary);
+  border-radius: 12px;
+  font-weight: 600;
+  text-decoration: none;
+
+  /* Same look as the bottom action buttons. */
+  &.primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  &.secondary {
+    background: transparent;
+    color: var(--color-primary);
+  }
+}
+
+@keyframes success-pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
 .error { margin: 0.25rem 0 0; color: #b3261e; font-size: 0.85rem; }
