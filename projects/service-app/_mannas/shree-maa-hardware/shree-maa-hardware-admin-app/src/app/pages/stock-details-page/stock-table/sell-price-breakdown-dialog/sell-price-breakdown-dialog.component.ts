@@ -29,6 +29,7 @@ export class SellPriceBreakdownDialogComponent {
   protected readonly costLines = [
     { label: 'Buy cost', value: this.data.breakdown.rawCost, calc: 'buy' },
     { label: 'Transport cost', value: this.data.breakdown.transportCost, calc: 'transport' },
+    { label: 'Loading cost', value: this.data.breakdown.loadingCost, calc: 'loading' },
     { label: 'Unload cost', value: this.data.breakdown.unloadCost, calc: 'unload' },
     { label: 'Additional cost', value: this.data.breakdown.additionalCost, calc: 'additional' },
     { label: 'GI + GST of GI cost', value: this.data.breakdown.giCost, calc: null },

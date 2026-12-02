@@ -38,6 +38,7 @@ export class SellPriceService {
     const weights = this.itemWeights(items, info);
     const raw = this.rawItemCosts(items);
     const transport = this.transportCosts(items, info);
+    const loading = this.loadingCosts(items, info);
     const unload = this.unloadCosts(items, info);
     const additional = this.additionalCosts(items, info);
     const gi = this.giCosts(items, info);
@@ -47,7 +48,7 @@ export class SellPriceService {
     const neutral: AmountById = {};
     for (const item of items) {
       neutral[item.itemId] = round2(
-        (raw[item.itemId] ?? 0) + (transport[item.itemId] ?? 0) + (unload[item.itemId] ?? 0) +
+        (raw[item.itemId] ?? 0) + (transport[item.itemId] ?? 0) + (loading[item.itemId] ?? 0) + (unload[item.itemId] ?? 0) +
           (additional[item.itemId] ?? 0) + (gi[item.itemId] ?? 0) + (gst[item.itemId] ?? 0),
       );
     }
@@ -56,6 +57,8 @@ export class SellPriceService {
     const lotWeight = Object.values(weights).reduce((sum, w) => sum + w, 0);
     const lotTransportCost = infoNumber(info, 'transportCost');
     const transportPerKg = lotWeight > 0 ? lotTransportCost / lotWeight : 0;
+    const lotLoadingCost = infoNumber(info, 'loadingCost');
+    const loadingPerKg = lotWeight > 0 ? lotLoadingCost / lotWeight : 0;
     const lotUnloadCost = infoNumber(info, 'unloadCost');
     const unloadPerKg = lotWeight > 0 ? lotUnloadCost / lotWeight : 0;
     const lotAdditionalCost = infoNumber(info, 'additionalCost');
@@ -64,6 +67,7 @@ export class SellPriceService {
     return items.map((item) => {
       const rawCost = raw[item.itemId] ?? 0;
       const transportCost = transport[item.itemId] ?? 0;
+      const loadingCost = loading[item.itemId] ?? 0;
       const unloadCost = unload[item.itemId] ?? 0;
       const additionalCost = additional[item.itemId] ?? 0;
       const giCost = gi[item.itemId] ?? 0;
@@ -80,6 +84,9 @@ export class SellPriceService {
         transportPerKg: round2(transportPerKg),
         lotTransportCost,
         lotWeight: round2(lotWeight),
+        loadingCost,
+        loadingPerKg: round2(loadingPerKg),
+        lotLoadingCost,
         unloadCost,
         unloadPerKg: round2(unloadPerKg),
         lotUnloadCost,
@@ -97,7 +104,7 @@ export class SellPriceService {
     });
   }
 
-  /** Step 7: the profit, 2% of the neutral cost of each item. */
+  /** Step 8: the profit, 2% of the neutral cost of each item. */
   private profitAmounts(neutralCosts: AmountById): AmountById {
     const profit: AmountById = {};
     for (const id of Object.keys(neutralCosts)) profit[id] = round2(neutralCosts[id] * PROFIT_RATE);
@@ -116,18 +123,23 @@ export class SellPriceService {
     return this.distributeProportionally(infoNumber(info, 'transportCost'), this.itemWeights(items, info));
   }
 
-  /** Step 3: the unload cost of the lot, split by weight. */
+  /** Step 3: the loading cost of the lot, split by weight. */
+  private loadingCosts(items: StockItem[], info: LotInfo): AmountById {
+    return this.distributeProportionally(infoNumber(info, 'loadingCost'), this.itemWeights(items, info));
+  }
+
+  /** Step 4: the unload cost of the lot, split by weight. */
   private unloadCosts(items: StockItem[], info: LotInfo): AmountById {
     return this.distributeProportionally(infoNumber(info, 'unloadCost'), this.itemWeights(items, info));
   }
 
-  /** Step 4: the additional cost of the lot, split by weight. */
+  /** Step 5: the additional cost of the lot, split by weight. */
   private additionalCosts(items: StockItem[], info: LotInfo): AmountById {
     return this.distributeProportionally(infoNumber(info, 'additionalCost'), this.itemWeights(items, info));
   }
 
   /**
-   * Step 5: the GI cost of the lot ("GI + GST of GI cost"). The raw items went for GI, so only the items
+   * Step 6: the GI cost of the lot ("GI + GST of GI cost"). The raw items went for GI, so only the items
    * marked "GI added" carry it, split between them by weight. Other items get 0.
    */
   private giCosts(items: StockItem[], info: LotInfo): AmountById {
@@ -140,7 +152,7 @@ export class SellPriceService {
   }
 
   /**
-   * Step 6: the GST cost of the lot, added to the item cost. We never charge GST separately to the
+   * Step 7: the GST cost of the lot, added to the item cost. We never charge GST separately to the
    * customer, so the GST we pay on the purchase has to be recovered through the price. GST is charged on
    * the value of the goods, so it is split between all the items in proportion to their raw cost.
    */

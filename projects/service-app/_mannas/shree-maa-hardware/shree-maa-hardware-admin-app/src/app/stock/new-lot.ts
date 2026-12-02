@@ -6,6 +6,7 @@ export interface NewLot {
   totalItemWeight: number;
   giCost: number;
   transportCost: number;
+  loadingCost: number;
   unloadCost: number;
   gstCost: number;
   additionalCost: number;

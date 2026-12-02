@@ -20,6 +20,9 @@
         } @else if (l.calc === 'transport') {
           <span class="per-unit">({{ data.breakdown.weight | number: '1.0-2' }} kg x Rs. {{ data.breakdown.transportPerKg | number: '1.2-2' }}/kg)</span>
           <span class="per-unit">(Rs. {{ data.breakdown.transportPerKg | number: '1.2-2' }}/kg = Rs. {{ data.breakdown.lotTransportCost | number: '1.2-2' }} lot transport &divide; {{ data.breakdown.lotWeight | number: '1.0-2' }} kg lot weight)</span>
+        } @else if (l.calc === 'loading') {
+          <span class="per-unit">({{ data.breakdown.weight | number: '1.0-2' }} kg x Rs. {{ data.breakdown.loadingPerKg | number: '1.2-2' }}/kg)</span>
+          <span class="per-unit">(Rs. {{ data.breakdown.loadingPerKg | number: '1.2-2' }}/kg = Rs. {{ data.breakdown.lotLoadingCost | number: '1.2-2' }} lot loading &divide; {{ data.breakdown.lotWeight | number: '1.0-2' }} kg lot weight)</span>
         } @else if (l.calc === 'unload') {
           <span class="per-unit">({{ data.breakdown.weight | number: '1.0-2' }} kg x Rs. {{ data.breakdown.unloadPerKg | number: '1.2-2' }}/kg)</span>
           <span class="per-unit">(Rs. {{ data.breakdown.unloadPerKg | number: '1.2-2' }}/kg = Rs. {{ data.breakdown.lotUnloadCost | number: '1.2-2' }} lot unload &divide; {{ data.breakdown.lotWeight | number: '1.0-2' }} kg lot weight)</span>

@@ -12,11 +12,13 @@ export function todayLotName(): string {
   return `${String(d.getDate()).padStart(2, '0')}-${MONTHS[d.getMonth()]}-${d.getFullYear()}`;
 }
 
+/** In dialog order; the grid has two columns, so each pair below is one row. */
 const COST_FIELDS = [
   { key: 'gstCost', label: 'GST cost', unit: 'INR' },
   { key: 'giCost', label: 'GI + GST of GI cost', unit: 'INR' },
-  { key: 'transportCost', label: 'Transport cost', unit: 'INR' },
+  { key: 'loadingCost', label: 'Loading cost', unit: 'INR' },
   { key: 'unloadCost', label: 'Unload cost', unit: 'INR' },
+  { key: 'transportCost', label: 'Transport cost', unit: 'INR' },
   { key: 'additionalCost', label: 'Additional cost', unit: 'INR' },
 ] as const;
 
@@ -45,6 +47,7 @@ export class AddLotFileDialogComponent {
     totalItemWeight: this.data?.totalItemWeight ?? 0,
     giCost: this.data?.giCost ?? 0,
     transportCost: this.data?.transportCost ?? 0,
+    loadingCost: this.data?.loadingCost ?? 0,
     unloadCost: this.data?.unloadCost ?? 0,
     gstCost: this.data?.gstCost ?? 0,
     additionalCost: this.data?.additionalCost ?? 0,
@@ -70,6 +73,7 @@ export class AddLotFileDialogComponent {
             totalItemWeight: Number(m.totalItemWeight) || 0,
             giCost: Number(m.giCost) || 0,
             transportCost: Number(m.transportCost) || 0,
+            loadingCost: Number(m.loadingCost) || 0,
             unloadCost: Number(m.unloadCost) || 0,
             gstCost: Number(m.gstCost) || 0,
             additionalCost: Number(m.additionalCost) || 0,
