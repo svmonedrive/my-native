@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796213190851,
+  "timestamp": 1796217317466,
   "index": "/my-native/mannas-one/shree-maa-hardware-client/index.html",
   "assetGroups": [
     {
@@ -13,9 +13,9 @@
       "urls": [
         "/my-native/mannas-one/shree-maa-hardware-client/favicon.ico",
         "/my-native/mannas-one/shree-maa-hardware-client/index.html",
-        "/my-native/mannas-one/shree-maa-hardware-client/main-LOLQWPHQ.js",
+        "/my-native/mannas-one/shree-maa-hardware-client/main-7ACUQOHB.js",
         "/my-native/mannas-one/shree-maa-hardware-client/manifest.webmanifest",
-        "/my-native/mannas-one/shree-maa-hardware-client/styles-KPQKKHSA.css"
+        "/my-native/mannas-one/shree-maa-hardware-client/styles-UAPLXISF.css"
       ],
       "patterns": []
     },
@@ -59,10 +59,10 @@
     "/my-native/mannas-one/shree-maa-hardware-client/icons/icon-512x512.png": "eb9f39d09c50d8e3bceac8f576041dd184801d8a",
     "/my-native/mannas-one/shree-maa-hardware-client/icons/logo.png": "29f5ee41e7c4d9eecf4b333fecd6b432d4d3fcba",
     "/my-native/mannas-one/shree-maa-hardware-client/icons/maskable-512x512.png": "5b64a744d077bc2f569cca70b35c3bd50fc65ee2",
-    "/my-native/mannas-one/shree-maa-hardware-client/index.html": "86aa9de5d82314ef3cd7d29394ae9c204fbf0dd6",
-    "/my-native/mannas-one/shree-maa-hardware-client/main-LOLQWPHQ.js": "a27118eb7271b0282e8078d5d3b217260cfb782b",
+    "/my-native/mannas-one/shree-maa-hardware-client/index.html": "c024d5c50bcd29f56e542605e4ba10c3b688756a",
+    "/my-native/mannas-one/shree-maa-hardware-client/main-7ACUQOHB.js": "a9326925e7ddce81fbca5308bf9eb6ada699a153",
     "/my-native/mannas-one/shree-maa-hardware-client/manifest.webmanifest": "9816d4068cd9dbea90be2b1aa7305094a8cffb7c",
-    "/my-native/mannas-one/shree-maa-hardware-client/styles-KPQKKHSA.css": "a7640ead35e6863f61848bf59464b197331aff12"
+    "/my-native/mannas-one/shree-maa-hardware-client/styles-UAPLXISF.css": "cca8e5f0296c803f98852dd27bbc484353fe0b89"
   },
   "navigationUrls": [
     {
