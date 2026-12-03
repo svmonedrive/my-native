@@ -23,10 +23,12 @@
   </thead>
   <tbody>
     @for (item of order.items; track item.id; let i = $index) {
-    <tr>
+    @let act = draft().actWeights[i];
+    <tr class="item" tabindex="0" aria-haspopup="dialog" (click)="openCallout(i, $event)"
+      (keydown.enter)="openCallout(i, $event)" (keydown.space)="$event.preventDefault(); openCallout(i, $event)">
       <td>{{ item.name }}</td>
       <td class="num">{{ item.qty }} {{ item.unit }}</td>
-      <td class="num muted">—</td>
+      <td class="num" [class.muted]="act == null">{{ act == null ? '—' : act + ' ' + item.unit }}</td>
       @let unitPrice = unitPrices()[i];
       <td class="num" [class.muted]="unitPrice === null">{{ unitPrice === null ? '—' : (unitPrice | number: '1.2-2') }}</td>
       @let calc = calcPrices()[i];
@@ -38,8 +40,8 @@
   <tfoot>
     <tr>
       <th scope="row">Total</th>
-      <td class="num">{{ t.weight || '—' }}</td>
-      <td class="num muted">—</td>
+      <td class="num">{{ t.estWeight || '—' }}</td>
+      <td class="num" [class.muted]="!t.actWeight">{{ t.actWeight || '—' }}</td>
       <td></td>
       <td class="num">{{ t.price === null ? '—' : (t.price | number: '1.2-2') }}</td>
     </tr>
@@ -69,6 +71,30 @@
 }
 @if (showActions() && saveError(); as err) {
 <p class="error">Could not save: {{ err }}</p>
+}
+@if (callout(); as c) {
+@let item = order.items[c.index];
+@let w = draftForm.actWeights[c.index];
+@let actId = 'act-' + order.id + '-' + c.index;
+<div class="haze" aria-hidden="true" (mousedown)="keepActFocus($event)"></div>
+<div class="callout-card" role="dialog" [attr.aria-label]="item.name" [style.top.px]="c.centerY"
+  [style.left.px]="c.left" [style.width.px]="c.width" [style.font-size.px]="tableFont.sizePx()"
+  (mousedown)="keepActFocus($event)">
+  <button type="button" class="callout-close" aria-label="Close" (click)="doneCallout()">✕</button>
+  <span class="callout-name">{{ item.name }}</span>
+  <span class="callout-est" [class.ok]="weightChecks()[c.index] === 'ok'">{{ item.qty }} {{ item.unit }}</span>
+  <span class="callout-field">
+    <input #actInput class="money" [id]="actId" type="number" inputmode="decimal" step="0.001"
+      [placeholder]="item.unit" [attr.aria-label]="'Actual weight of ' + item.name + ' in ' + item.unit"
+      [formField]="w" (keydown.enter)="doneCallout()" (blur)="refocusAct()" />
+    @if (w().invalid()) {
+    @for (err of w().errors(); track err.kind) {
+    <span class="field-error">{{ err.message }}</span>
+    }
+    }
+  </span>
+  <button type="button" class="callout-done" (click)="doneCallout()">✓ Done</button>
+</div>
 }
 } @else {
 <p class="muted">Pick a pending order to see it here.</p>

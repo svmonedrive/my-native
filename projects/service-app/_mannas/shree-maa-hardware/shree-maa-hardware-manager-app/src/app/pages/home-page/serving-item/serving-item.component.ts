@@ -1,21 +1,47 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
-import { FormField, form, min } from '@angular/forms/signals';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { applyEach, FormField, form, min } from '@angular/forms/signals';
 import { Order, OrdersService } from '../../../services/orders';
 import { isPaidEntered, OrderDraft, PriceDraftsService } from '../../../services/price-drafts';
 import { DATE_FORMATS } from '../../../date-formats';
 import { TableFontService } from '../../../services/table-font';
 
+/** The called-out item row: which one, and where it is on screen (the card is placed over it). */
+interface Callout {
+  index: number;
+  /** Vertical middle of the row, px from the top of the viewport. */
+  centerY: number;
+  left: number;
+  width: number;
+  /** Row that was tapped: focus goes back to it when the card closes. */
+  row: HTMLElement;
+}
+
 /**
  * The order the manager is working on: customer, item table (Item, Est. Weight, Act. Weight, Price, Cal. Price)
- * and "Mark as done". Est. Weight = what the customer ordered. Act. Weight: empty for now.
+ * and "Mark as done". Est. Weight = what the customer ordered. Act. Weight = what the manager weighed.
  * Price (per kg / per piece): where it comes from is not decided yet, so "—" for now (`unitPrices`).
- * Cal. Price = Price x Est. Weight (Act. Weight once it is filled in).
- * Footer rows: Total (est. weight per unit, sum of Cal. Price); Paid (money received, typed in, kept in
- * memory per order by PriceDraftsService, not saved). "Mark as done" stays disabled until Paid is typed.
+ * Cal. Price = Price x Act. Weight, or Est. Weight until it is weighed.
+ * Tapping an item row calls it out: the screen goes hazy and a card over the row (a little bigger, rounded)
+ * shows the item, its Est. Weight and a box for the Act. Weight, in one line; the ✕ on its top-left corner,
+ * the green Done button or Escape closes it (tapping the haze does not).
+ * Footer rows: Total (weights per unit, sum of Cal. Price); Paid (money received). Act. weights and Paid are
+ * kept in memory per order by PriceDraftsService, not saved. "Mark as done" stays disabled until Paid is typed.
  */
 @Component({
   selector: 'app-serving-item',
+  host: { '(keydown.escape)': 'closeCallout($event)' },
   imports: [DatePipe, DecimalPipe, FormField],
   templateUrl: './serving-item.component.html',
   styleUrl: './serving-item.component.scss',
@@ -44,12 +70,21 @@ export class ServingItemComponent {
     computation: () => null,
   });
 
-  /** Paid; loaded from the drafts whenever another order is shown. */
+  /** The called-out item row (`null` = none). Cleared whenever another order is shown. */
+  protected readonly callout = linkedSignal<string | null, Callout | null>({
+    source: this.orderId,
+    computation: () => null,
+  });
+
+  /** The Act. Weight box in the callout card: focused when the card opens, so the number pad comes up. */
+  private readonly actInput = viewChild<ElementRef<HTMLInputElement>>('actInput');
+
+  /** Actual weights and Paid; loaded from the drafts whenever another order is shown. */
   protected readonly draft = linkedSignal<string | null, OrderDraft>({
     source: this.orderId,
     computation: () => {
       const order = untracked(this.order);
-      return order ? this.drafts.get(order) : { paid: null };
+      return order ? this.drafts.get(order) : { actWeights: [], paid: null };
     },
   });
 
@@ -59,38 +94,68 @@ export class ServingItemComponent {
    */
   protected readonly unitPrices = computed<(number | null)[]>(() => (this.order()?.items ?? []).map(() => null));
 
-  /** Cal. Price per row: price x est. weight; null while the row has no price. */
+  /** Weight used for the price: Act. Weight once weighed, else Est. Weight. */
+  private readonly weights = computed(() => {
+    const act = this.draft().actWeights;
+    return (this.order()?.items ?? []).map((item, i) => {
+      const a = act[i];
+      return isAmount(a) ? a : item.qty;
+    });
+  });
+
+  /**
+   * Act. Weight against Est. Weight, per item, for the callout card's est. weight colour:
+   * 'ok' (steady green) = equal, or up to OVER_TOLERANCE (10%) more;
+   * 'off' (red, zooming in and out) = not weighed yet, less, or more than that.
+   */
+  protected readonly weightChecks = computed(() => {
+    const act = this.draft().actWeights;
+    return (this.order()?.items ?? []).map((item, i): 'ok' | 'off' => {
+      const a = act[i];
+      if (!isAmount(a)) return 'off';
+      // Small epsilon: 40 x 1.1 is 44.000000000000004 in floating point, 44 must still pass.
+      return a >= item.qty && a <= item.qty * (1 + OVER_TOLERANCE) + 1e-9 ? 'ok' : 'off';
+    });
+  });
+
+  /** Cal. Price per row: price x weight; null while the row has no price. */
   protected readonly calcPrices = computed(() => {
-    const items = this.order()?.items ?? [];
     const prices = this.unitPrices();
-    return items.map((item, i) => {
+    return this.weights().map((w, i) => {
       const p = prices[i];
-      return p !== null && Number.isFinite(p) ? p * item.qty : null;
+      return isAmount(p) ? p * w : null;
     });
   });
 
   /**
    * Table footer. price: sum of the Cal. Prices that are there (null = no prices yet).
-   * weight: kg and pieces added up apart, e.g. "43 kg · 15 pcs" (empty string = no items).
+   * estWeight / actWeight: kg and pieces added up apart, e.g. "43 kg · 15 pcs" (empty string = none).
    */
   protected readonly totals = computed(() => {
     const items = this.order()?.items ?? [];
-    const calc = this.calcPrices();
+    const act = this.draft().actWeights;
     let price: number | null = null;
-    const byUnit = new Map<string, number>();
+    for (const c of this.calcPrices()) if (c !== null) price = (price ?? 0) + c;
+
+    const actEntries: [string, number][] = [];
     items.forEach((item, i) => {
-      const c = calc[i];
-      if (c !== null) price = (price ?? 0) + c;
-      byUnit.set(item.unit, (byUnit.get(item.unit) ?? 0) + item.qty);
+      const a = act[i];
+      if (isAmount(a)) actEntries.push([item.unit, a]);
     });
-    const weight = [...byUnit].map(([unit, qty]) => `${+qty.toFixed(3)} ${unit}`).join(' · ');
-    return { price: price as number | null, weight };
+    return {
+      price,
+      estWeight: sumByUnit(items.map((item) => [item.unit, item.qty])),
+      actWeight: sumByUnit(actEntries),
+    };
   });
 
   /** "Mark as done" is enabled only once a Paid amount (0 or more) is typed. */
   protected readonly paidEntered = computed(() => isPaidEntered(this.draft()));
 
   protected readonly draftForm = form(this.draft, (d) => {
+    applyEach(d.actWeights, (w) => {
+      min(w, 0, { message: 'Weight cannot be negative.' });
+    });
     min(d.paid, 0, { message: 'Paid cannot be negative.' });
   });
 
@@ -101,6 +166,46 @@ export class ServingItemComponent {
       const draft = this.draft();
       if (id) untracked(() => this.drafts.set(id, draft));
     });
+
+    // Card opened: straight into the Act. Weight box.
+    effect(() => this.actInput()?.nativeElement.focus());
+  }
+
+  protected openCallout(index: number, event: Event) {
+    const row = event.currentTarget as HTMLElement;
+    const rect = row.getBoundingClientRect();
+    // Keep the card's middle on screen even for a row half scrolled out of view.
+    const centerY = Math.min(Math.max(rect.top + rect.height / 2, 80), window.innerHeight - 80);
+    this.callout.set({ index, centerY, left: rect.left, width: rect.width, row });
+  }
+
+  /**
+   * While the card is open, a tap anywhere (haze, card, ✕, Done) must not take focus out of the Act. Weight
+   * box: stop the mousedown from moving focus (the tap's click still runs, so ✕ / Done still work).
+   */
+  protected keepActFocus(event: MouseEvent) {
+    if (event.target !== this.actInput()?.nativeElement) event.preventDefault();
+  }
+
+  /** Focus left the box anyway (Tab, the phone's own UI): put it back while the card is open. */
+  protected refocusAct() {
+    setTimeout(() => {
+      if (this.callout()) this.actInput()?.nativeElement.focus();
+    });
+  }
+
+  /** Done or ✕: close the card, back to the row. */
+  protected doneCallout() {
+    const row = this.callout()?.row;
+    this.callout.set(null);
+    row?.focus({ preventScroll: true });
+  }
+
+  /** Escape closes the card; stopped here so it does not also close the order dialog. */
+  protected closeCallout(event: Event) {
+    if (this.callout() === null) return;
+    event.stopPropagation();
+    this.doneCallout();
   }
 
   protected async markDone(order: Order) {
@@ -114,4 +219,18 @@ export class ServingItemComponent {
       this.saving.set(false);
     }
   }
+}
+
+/** How much more than ordered still counts as a right weighing: 0.1 = up to 10% more. */
+const OVER_TOLERANCE = 0.1;
+
+function isAmount(n: number | null | undefined): n is number {
+  return typeof n === 'number' && Number.isFinite(n);
+}
+
+/** "43 kg · 15 pcs": quantities added up per unit, in the order the units first appear. */
+function sumByUnit(entries: [string, number][]): string {
+  const byUnit = new Map<string, number>();
+  for (const [unit, qty] of entries) byUnit.set(unit, (byUnit.get(unit) ?? 0) + qty);
+  return [...byUnit].map(([unit, qty]) => `${+qty.toFixed(3)} ${unit}`).join(' · ');
 }
