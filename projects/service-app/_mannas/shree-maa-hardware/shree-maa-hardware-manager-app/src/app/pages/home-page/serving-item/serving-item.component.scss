@@ -69,8 +69,11 @@ table {
       color: inherit;
     }
 
-    /* Also the weight totals (kg and pcs): grey, so the money total reads first. */
+    /* Also the Est. Weight total (kg and pcs): grey, so the money total reads first. */
     .muted { color: var(--color-muted, #777); }
+
+    /* Act. Weight total (kg and pcs done so far): green, like the filled rows. */
+    .act-total { color: #15803d; }
 
     /* Paid: an input row under Total, normal weight, no second heavy line. */
     .paid {

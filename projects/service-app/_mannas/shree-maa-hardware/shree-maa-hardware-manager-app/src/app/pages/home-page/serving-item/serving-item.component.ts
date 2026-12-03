@@ -12,7 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { applyEach, FormField, form, min } from '@angular/forms/signals';
+import { FormField, form, min } from '@angular/forms/signals';
 import { OrderItem } from '../../../models/order';
 import { Order, OrdersService } from '../../../services/orders';
 import { isPaidEntered, OrderDraft, PriceDraftsService } from '../../../services/price-drafts';
@@ -31,10 +31,10 @@ interface Callout {
  * and "Mark as done". Est. Weight = what the customer ordered. Act. Weight = what the manager weighed.
  * Price (per kg / per piece): where it comes from is not decided yet, so "—" for now (`unitPrices`).
  * Cal. Price = Price x Act. Weight, or Est. Weight until it is weighed.
- * Items sold by the piece are not weighed: tapping their row fills Act. Weight with the ordered count (no callout).
- * Tapping a kg item row calls it out: the screen goes dark and hazy and a card near the top of the screen (clear
- * of a phone's keyboard) shows the item and its Est. Weight, then a box for the Act. Weight; the ✕ on its corner,
- * the green Done button or Escape closes it (tapping the haze does not).
+ * Tapping an item row calls it out: the screen goes dark and hazy and a card near the top of the screen (clear
+ * of a phone's keyboard) shows the item and its Est. Weight, then a box for the Act. Weight (already holding the
+ * ordered count for pieces). The green Done (or Enter) puts the box's value in the table; the ✕ on the card's
+ * corner or Escape closes it without changing the table (tapping the haze does nothing).
  * Footer rows: Total (weights per unit, sum of Cal. Price); Paid (money received). Act. weights and Paid are
  * kept in memory per order by PriceDraftsService, not saved. "Mark as done" stays disabled until Paid is typed.
  */
@@ -79,6 +79,26 @@ export class ServingItemComponent {
   /** The Act. Weight box in the callout card: focused when the card opens, so the number pad comes up. */
   private readonly actInput = viewChild<ElementRef<HTMLInputElement>>('actInput');
 
+  /** What is in the callout's box. Goes into the table only on Done; ✕ / Escape drop it. */
+  protected readonly calloutValue = signal<{ act: number | null }>({ act: null });
+  protected readonly calloutForm = form(this.calloutValue, (v) => {
+    min(v.act, 0, { message: 'Weight cannot be negative.' });
+  });
+
+  /**
+   * The box's value against the called-out item's Est. Weight, for the est. weight colour:
+   * 'ok' (steady green) = equal, or up to OVER_TOLERANCE (10%) more;
+   * 'off' (red, zooming in and out) = empty, less, or more than that.
+   */
+  protected readonly calloutCheck = computed((): 'ok' | 'off' => {
+    const c = this.callout();
+    const item = c ? this.order()?.items[c.index] : undefined;
+    const a = this.calloutValue().act;
+    if (!item || !isAmount(a)) return 'off';
+    // Small epsilon: 40 x 1.1 is 44.000000000000004 in floating point, 44 must still pass.
+    return a >= item.qty && a <= item.qty * (1 + OVER_TOLERANCE) + 1e-9 ? 'ok' : 'off';
+  });
+
   /** Actual weights and Paid; loaded from the drafts whenever another order is shown. */
   protected readonly draft = linkedSignal<string | null, OrderDraft>({
     source: this.orderId,
@@ -94,10 +114,7 @@ export class ServingItemComponent {
    */
   protected readonly unitPrices = computed<(number | null)[]>(() => (this.order()?.items ?? []).map(() => null));
 
-  /**
-   * Act. Weight per item as the table shows it, null = not done yet. kg items: typed in the callout;
-   * pieces: set to the ordered count when the manager taps the row (no callout).
-   */
+  /** Act. Weight per item as the table shows it (set by the callout's Done), null = not done yet. */
   protected readonly actWeights = computed(() => {
     const typed = this.draft().actWeights;
     return (this.order()?.items ?? []).map((_, i) => {
@@ -110,21 +127,6 @@ export class ServingItemComponent {
   private readonly weights = computed(() => {
     const act = this.actWeights();
     return (this.order()?.items ?? []).map((item, i) => act[i] ?? item.qty);
-  });
-
-  /**
-   * Act. Weight against Est. Weight, per item, for the callout card's est. weight colour:
-   * 'ok' (steady green) = equal, or up to OVER_TOLERANCE (10%) more;
-   * 'off' (red, zooming in and out) = not weighed yet, less, or more than that.
-   */
-  protected readonly weightChecks = computed(() => {
-    const act = this.draft().actWeights;
-    return (this.order()?.items ?? []).map((item, i): 'ok' | 'off' => {
-      const a = act[i];
-      if (!isAmount(a)) return 'off';
-      // Small epsilon: 40 x 1.1 is 44.000000000000004 in floating point, 44 must still pass.
-      return a >= item.qty && a <= item.qty * (1 + OVER_TOLERANCE) + 1e-9 ? 'ok' : 'off';
-    });
   });
 
   /** Cal. Price per row: price x weight; null while the row has no price. */
@@ -162,9 +164,6 @@ export class ServingItemComponent {
   protected readonly paidEntered = computed(() => isPaidEntered(this.draft()));
 
   protected readonly draftForm = form(this.draft, (d) => {
-    applyEach(d.actWeights, (w) => {
-      min(w, 0, { message: 'Weight cannot be negative.' });
-    });
     min(d.paid, 0, { message: 'Paid cannot be negative.' });
   });
 
@@ -181,21 +180,18 @@ export class ServingItemComponent {
   protected openCallout(index: number, event: Event) {
     const item = this.order()?.items[index];
     if (!item) return;
-    if (isPieces(item)) {
-      // Counted, not weighed: the tap itself fills Act. Weight with the ordered count.
-      this.draft.update((d) => {
-        const actWeights = [...d.actWeights];
-        actWeights[index] = item.qty;
-        return { ...d, actWeights };
-      });
-      return;
-    }
+    // The box starts with what the table has; for pieces not done yet, with the ordered count.
+    const current = this.actWeights()[index];
+    this.calloutValue.set({ act: current ?? (isPieces(item) ? item.qty : null) });
     this.callout.set({ index, row: event.currentTarget as HTMLElement });
 
     // Straight into the Act. Weight box. Phones (iOS Safari, Android Chrome) only open the keyboard for a
     // focus() made during the tap itself, so draw the card now and focus it here, not later in an effect.
     this.cdr.detectChanges();
-    this.actInput()?.nativeElement.focus();
+    const box = this.actInput()?.nativeElement;
+    box?.focus();
+    // A value already in the box is selected, so typing replaces it.
+    box?.select();
   }
 
   /**
@@ -213,8 +209,21 @@ export class ServingItemComponent {
     });
   }
 
-  /** Done or ✕: close the card, back to the row. */
+  /** Done / Enter: the box's value goes into the table (an empty box clears it), then the card closes. */
   protected doneCallout() {
+    const c = this.callout();
+    if (!c || this.calloutForm.act().invalid()) return;
+    const a = this.calloutValue().act;
+    this.draft.update((d) => {
+      const actWeights = [...d.actWeights];
+      actWeights[c.index] = isAmount(a) ? a : null;
+      return { ...d, actWeights };
+    });
+    this.cancelCallout();
+  }
+
+  /** ✕ / Escape: close the card, the table stays as it was. Back to the row. */
+  protected cancelCallout() {
     const row = this.callout()?.row;
     this.callout.set(null);
     row?.focus({ preventScroll: true });
@@ -224,7 +233,7 @@ export class ServingItemComponent {
   protected closeCallout(event: Event) {
     if (this.callout() === null) return;
     event.stopPropagation();
-    this.doneCallout();
+    this.cancelCallout();
   }
 
   protected async markDone(order: Order) {
@@ -243,7 +252,7 @@ export class ServingItemComponent {
 /** How much more than ordered still counts as a right weighing: 0.1 = up to 10% more. */
 const OVER_TOLERANCE = 0.1;
 
-/** Sold by the piece: counted, not weighed, so a tap on its row fills Act. Weight instead of opening the callout. */
+/** Sold by the piece: counted, not weighed, so the callout's box starts with the ordered count. */
 function isPieces(item: OrderItem): boolean {
   return item.unit === 'pcs';
 }

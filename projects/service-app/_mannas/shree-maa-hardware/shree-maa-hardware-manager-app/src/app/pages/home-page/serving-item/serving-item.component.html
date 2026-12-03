@@ -48,7 +48,7 @@
         @if (!first) { · }{{ part.text }}
         } @empty { — }
       </td>
-      <td class="num muted">
+      <td class="num" [class.act-total]="t.actWeight.length" [class.muted]="!t.actWeight.length">
         @for (part of t.actWeight; track part.unit; let first = $first) {
         @if (!first) { · }{{ part.text }}
         } @empty { — }
@@ -85,14 +85,14 @@
 }
 @if (callout(); as c) {
 @let item = order.items[c.index];
-@let w = draftForm.actWeights[c.index];
+@let w = calloutForm.act;
 @let actId = 'act-' + order.id + '-' + c.index;
 <div class="haze" aria-hidden="true" (mousedown)="keepActFocus($event)"></div>
 <div class="callout-card" role="dialog" [attr.aria-label]="item.name" (mousedown)="keepActFocus($event)">
-  <button type="button" class="callout-close" aria-label="Close" (click)="doneCallout()">✕</button>
+  <button type="button" class="callout-close" aria-label="Close" (click)="cancelCallout()">✕</button>
   <div class="callout-row">
     <span class="callout-name">{{ item.name }}</span>
-    <span class="callout-est" [class.ok]="weightChecks()[c.index] === 'ok'">{{ item.qty }} {{ item.unit }}</span>
+    <span class="callout-est" [class.ok]="calloutCheck() === 'ok'">{{ item.qty }} {{ item.unit }}</span>
   </div>
   <div class="callout-row">
   <span class="callout-field">
