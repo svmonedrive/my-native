@@ -37,28 +37,49 @@ table {
   max-width: 40rem;
   border-collapse: collapse;
   margin-bottom: 1rem;
+  /* Rows' text size: set from TableFontService (A− / A+, default 18px); headings keep their own. */
 
+  /* Taller rows; side padding stays small so 5 columns still fit a phone. */
   th, td {
-    padding: 0.5rem 0.375rem;
+    padding: 0.75rem 0.375rem;
     border-bottom: 1px solid var(--color-border, #d0d0d0);
     text-align: left;
     vertical-align: middle;
   }
 
-  /* 4 columns on a phone: small headings that may wrap ("Est. / Weight"). */
+  /* 5 columns on a phone: small headings that may wrap ("Est. / Weight"). */
   th {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     color: var(--color-muted, #777);
     line-height: 1.2;
   }
 
   td.num { text-align: right; white-space: nowrap; }
+
+  /* Total row: bold, a heavier line above it, no line below. */
+  tfoot {
+    th, td {
+      border-top: 2px solid var(--color-border, #d0d0d0);
+      border-bottom: 0;
+      font-weight: 700;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .muted { color: var(--color-muted, #777); }
+
+    /* Paid: an input row under Total, normal weight, no second heavy line. */
+    .paid {
+      th, td { border-top: 0; font-weight: 400; }
+      th { font-weight: 600; }
+    }
+  }
   th.num { text-align: right; }
 }
 
-/* Price box: big enough for a finger, 16px text so phones do not zoom in on focus. */
-.price {
+/* Paid box: big enough for a finger, 16px text so phones do not zoom in on focus. */
+.money {
   width: 5.5rem;
   min-height: 44px;
   box-sizing: border-box;
@@ -81,16 +102,6 @@ table {
   color: #b3261e;
   font-size: 0.75rem;
   white-space: normal;
-}
-
-/* Read by screen readers (labels for the price boxes), not shown. */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .status {

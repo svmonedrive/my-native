@@ -1,4 +1,4 @@
-/* Full screen: fixed header, scrolling body. Size comes from the dialog config (100vw x 100dvh). */
+/* Full screen: fixed header and footer, scrolling body. Size comes from the dialog config (100vw x 100dvh). */
 :host {
   display: flex;
   flex-direction: column;
@@ -45,8 +45,8 @@
   &.seen { background: color-mix(in srgb, #2563eb 14%, transparent); }
 }
 
-/* Top-right close, 48px tap target. */
-.close {
+/* Top-right buttons (A−, A+, close): round, 48px tap targets. */
+.icon-btn {
   flex: none;
   width: 48px;
   height: 48px;
@@ -58,11 +58,18 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:active { background: color-mix(in srgb, currentColor 12%, transparent); }
+  &:active:not(:disabled) { background: color-mix(in srgb, currentColor 12%, transparent); }
+  &:disabled { opacity: 0.35; cursor: default; }
 
   @media (hover: hover) {
-    &:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+    &:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent); }
   }
+
+  /* A− / A+: letters, so a bit smaller and bold. */
+  &.font { font-size: 1rem; font-weight: 700; }
+
+  /* Extra space before the close button, so a text-size tap does not hit ✕ by mistake. */
+  &.font + &:not(.font) { margin-left: 3rem; }
 }
 
 .body {
@@ -73,6 +80,43 @@
   padding: 1rem;
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
+
+/* The footer takes over the bottom safe area when it is shown. */
+.body:has(+ .foot) { padding-bottom: 1rem; }
+
+/* Fixed footer: "Mark as done" stays in thumb reach however long the item list is. */
+.foot {
+  flex: none;
+  padding: 0.75rem 1rem;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border, #d0d0d0);
+}
+
+/* Same width as the item table above (max 40rem, centred). */
+.foot-inner {
+  max-width: 40rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* As wide as the table on every screen: full width on a phone, 40rem on a laptop. */
+.mark-done {
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-primary, #2563eb);
+  color: var(--color-on-primary, #fff);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled { opacity: 0.6; cursor: default; }
+}
+
+.error { margin: 0; color: #b3261e; }
 
 /* Same width as the item table's cap (serving-item: max-width 40rem), centred: on a wide screen
    (laptop) the order sits in the middle; on a phone it is simply full width. */

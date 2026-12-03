@@ -7,13 +7,30 @@
       <span class="status" [class]="current.status">{{ statusLabel[current.status] }}</span>
     }
   </div>
-  <button type="button" class="close" aria-label="Close" (click)="dialogRef.close()">✕</button>
+  <button type="button" class="icon-btn font" aria-label="Smaller table text" [disabled]="!tableFont.canDecrease()"
+    (click)="tableFont.decrease()">A−</button>
+  <button type="button" class="icon-btn font" aria-label="Larger table text" [disabled]="!tableFont.canIncrease()"
+    (click)="tableFont.increase()">A+</button>
+  <button type="button" class="icon-btn" aria-label="Close" (click)="dialogRef.close()">✕</button>
 </header>
 
 <div class="body">
   @if (current) {
-    <app-serving-item class="content" [order]="current" [showHeader]="false" />
+    <app-serving-item class="content" [order]="current" [showHeader]="false" [showActions]="false" />
   } @else {
     <p class="muted">This order is no longer available.</p>
   }
 </div>
+
+@if (current && current.status !== 'done') {
+  <footer class="foot">
+    <div class="foot-inner">
+      @if (saveError(); as err) {
+        <p class="error" role="alert">Could not save: {{ err }}</p>
+      }
+      <button type="button" class="mark-done" [disabled]="saving() || !paidEntered()" (click)="markDone(current)">
+        {{ saving() ? 'Saving…' : 'Mark as done' }}
+      </button>
+    </div>
+  </footer>
+}

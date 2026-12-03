@@ -1,6 +1,8 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { Component, inject, Signal } from '@angular/core';
-import { Order, ORDER_STATUS_LABEL } from '../../../services/orders';
+import { Component, computed, inject, linkedSignal, signal, Signal } from '@angular/core';
+import { Order, ORDER_STATUS_LABEL, OrdersService } from '../../../services/orders';
+import { PriceDraftsService } from '../../../services/price-drafts';
+import { TableFontService } from '../../../services/table-font';
 import { ServingItemComponent } from '../serving-item';
 
 export interface ServingItemDialogData {
@@ -12,8 +14,8 @@ export interface ServingItemDialogData {
 const HISTORY_FLAG = 'servingItemDialog';
 
 /**
- * Full-screen dialog with one order (stack layout, phone/tablet): header with name, status and the
- * top-right X, then serving-item (call, items, Mark as done).
+ * Full-screen dialog with one order (stack layout, phone/tablet): header with name, status, the A− / A+
+ * buttons (table text size, kept on the device) and the top-right X, then serving-item (call, items), then a footer with Mark as done (always in reach).
  * Open it with `openServingItemDialog()`: the phone's Back button closes it too.
  */
 @Component({
@@ -26,6 +28,34 @@ export class ServingItemDialogComponent {
   protected readonly order = inject<ServingItemDialogData>(DIALOG_DATA).order;
   protected readonly dialogRef = inject(DialogRef);
   protected readonly statusLabel = ORDER_STATUS_LABEL;
+  protected readonly tableFont = inject(TableFontService);
+  private readonly ordersService = inject(OrdersService);
+  private readonly drafts = inject(PriceDraftsService);
+
+  /** "Mark as done" waits for the Paid amount typed in the table (serving-item keeps it in the drafts). */
+  protected readonly paidEntered = computed(() => {
+    const id = this.order()?.id;
+    return id ? this.drafts.hasPaid(id) : false;
+  });
+
+  protected readonly saving = signal(false);
+  /** Cleared whenever another order is shown. */
+  protected readonly saveError = linkedSignal<string | null, string | null>({
+    source: () => this.order()?.id ?? null,
+    computation: () => null,
+  });
+
+  protected async markDone(order: Order) {
+    this.saving.set(true);
+    this.saveError.set(null);
+    try {
+      await this.ordersService.setStatus(order.id, 'done');
+    } catch (e) {
+      this.saveError.set(e instanceof Error ? e.message : String(e));
+    } finally {
+      this.saving.set(false);
+    }
+  }
 }
 
 /**

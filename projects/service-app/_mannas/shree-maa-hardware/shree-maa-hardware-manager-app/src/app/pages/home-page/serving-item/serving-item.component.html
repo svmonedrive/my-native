@@ -1,63 +1,75 @@
 @if (order(); as order) {
-  @if (showHeader()) {
-    <header>
-      <h3>{{ order.customerName }}</h3>
-      <span class="status" [class.done]="order.status === 'done'">{{ order.status }}</span>
-    </header>
-  }
-  <p class="meta">
-    <a class="call" [href]="'tel:' + order.customerPhone" [attr.aria-label]="'Call ' + order.customerName">📞 {{ order.customerPhone }}</a>
-    <span class="time">{{ order.createdAt.toDate() | date: formats.fullDateTime }}</span>
-  </p>
+@if (showHeader()) {
+<header>
+  <h3>{{ order.customerName }}</h3>
+  <span class="status" [class.done]="order.status === 'done'">{{ order.status }}</span>
+</header>
+}
+<p class="meta">
+  <a class="call" [href]="'tel:' + order.customerPhone" [attr.aria-label]="'Call ' + order.customerName">📞 {{
+    order.customerPhone }}</a>
+  <span class="time">{{ order.createdAt.toDate() | date: formats.fullDateTime }}</span>
+</p>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Item</th>
-        <th class="num">Price (₹)</th>
-        <th class="num">Est. Weight</th>
-        <th class="num">Act. Weight</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (item of order.items; track item.id; let i = $index) {
-        @let row = priceForm[i];
-        @let perUnit = item.unit === 'pcs' ? 'piece' : 'kg';
-        @let priceId = 'price-' + order.id + '-' + i;
-        <tr>
-          <td>{{ item.name }}</td>
-          <td class="num">
-            <label class="visually-hidden" [for]="priceId">Price of {{ item.name }} per {{ perUnit }}</label>
-            <input
-              class="price"
-              [id]="priceId"
-              type="number"
-              inputmode="decimal"
-              step="0.01"
-              [placeholder]="'/' + (item.unit === 'pcs' ? 'pc' : 'kg')"
-              [formField]="row.price"
-            />
-            @if (row.price().invalid()) {
-              @for (err of row.price().errors(); track err.kind) {
-                <span class="field-error">{{ err.message }}</span>
-              }
-            }
-          </td>
-          <td class="num">{{ item.qty }} {{ item.unit }}</td>
-          <td class="num muted">—</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+<table [style.font-size.px]="tableFont.sizePx()">
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th class="num">Est. Weight</th>
+      <th class="num">Act. Weight</th>
+      <th class="num">Price (₹/Kg)</th>
+      <th class="num">Cal. Price (₹)</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (item of order.items; track item.id; let i = $index) {
+    <tr>
+      <td>{{ item.name }}</td>
+      <td class="num">{{ item.qty }} {{ item.unit }}</td>
+      <td class="num muted">—</td>
+      @let unitPrice = unitPrices()[i];
+      <td class="num" [class.muted]="unitPrice === null">{{ unitPrice === null ? '—' : (unitPrice | number: '1.2-2') }}</td>
+      @let calc = calcPrices()[i];
+      <td class="num" [class.muted]="calc === null">{{ calc === null ? '—' : (calc | number: '1.2-2') }}</td>
+    </tr>
+    }
+  </tbody>
+  @let t = totals();
+  <tfoot>
+    <tr>
+      <th scope="row">Total</th>
+      <td class="num">{{ t.weight || '—' }}</td>
+      <td class="num muted">—</td>
+      <td></td>
+      <td class="num">{{ t.price === null ? '—' : (t.price | number: '1.2-2') }}</td>
+    </tr>
+    @let paidId = 'paid-' + order.id;
+    <tr class="paid">
+      <th scope="row"><label [for]="paidId">Paid</label></th>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td class="num">
+        <input class="money" [id]="paidId" type="number" inputmode="decimal" step="0.01" placeholder="₹"
+          [formField]="draftForm.paid" />
+        @if (draftForm.paid().invalid()) {
+        @for (err of draftForm.paid().errors(); track err.kind) {
+        <span class="field-error">{{ err.message }}</span>
+        }
+        }
+      </td>
+    </tr>
+  </tfoot>
+</table>
 
-  @if (order.status !== 'done') {
-    <button type="button" class="mark-done" [disabled]="saving()" (click)="markDone(order)">
-      {{ saving() ? 'Saving…' : 'Mark as done' }}
-    </button>
-  }
-  @if (saveError(); as err) {
-    <p class="error">Could not save: {{ err }}</p>
-  }
+@if (showActions() && order.status !== 'done') {
+<button type="button" class="mark-done" [disabled]="saving() || !paidEntered()" (click)="markDone(order)">
+  {{ saving() ? 'Saving…' : 'Mark as done' }}
+</button>
+}
+@if (showActions() && saveError(); as err) {
+<p class="error">Could not save: {{ err }}</p>
+}
 } @else {
-  <p class="muted">Pick a pending order to see it here.</p>
+<p class="muted">Pick a pending order to see it here.</p>
 }

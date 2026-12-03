@@ -1,25 +1,37 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal, untracked } from '@angular/core';
 import type { Order } from '../orders';
 
-/** One per order item, same order as `Order.items`. Price per kg or per piece (the item's unit). */
-export interface PriceRow {
-  price: number | null;
+/** What the manager has typed for one order: the money the customer paid. */
+export interface OrderDraft {
+  /** Rupees received. */
+  paid: number | null;
 }
 
 /**
- * Prices the manager types in the serving table, kept per order IN MEMORY ONLY: they survive switching
+ * The paid amount the manager types in the serving table, kept per order IN MEMORY ONLY: they survive switching
  * between orders, not a reload. Not saved to Firestore yet (that needs the update rule widened).
  */
 @Injectable({ providedIn: 'root' })
 export class PriceDraftsService {
-  private readonly drafts = new Map<string, PriceRow[]>();
+  /** A signal, so the order dialog's footer button follows what is typed in the table. */
+  private readonly drafts = signal<ReadonlyMap<string, OrderDraft>>(new Map());
 
-  /** The typed prices of this order, or one empty row per item. */
-  get(order: Order): PriceRow[] {
-    return this.drafts.get(order.id) ?? order.items.map(() => ({ price: null }));
+  /** What was typed for this order, or nothing paid. Not tracked: a starting value for the form. */
+  get(order: Order): OrderDraft {
+    return untracked(this.drafts).get(order.id) ?? { paid: null };
   }
 
-  set(orderId: string, rows: PriceRow[]) {
-    this.drafts.set(orderId, rows);
+  set(orderId: string, draft: OrderDraft) {
+    this.drafts.update((all) => new Map(all).set(orderId, draft));
   }
+
+  /** Tracked: true once a Paid amount (0 or more) is typed for this order. "Mark as done" waits for it. */
+  hasPaid(orderId: string): boolean {
+    return isPaidEntered(this.drafts().get(orderId));
+  }
+}
+
+export function isPaidEntered(draft: OrderDraft | undefined): boolean {
+  const paid = draft?.paid;
+  return typeof paid === 'number' && Number.isFinite(paid) && paid >= 0;
 }
