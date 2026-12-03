@@ -148,26 +148,32 @@ tr.item {
   position: fixed;
   inset: 0;
   z-index: 10;
-  background: rgb(0 0 0 / 0.3);
+  background: rgb(0 0 0 / 0.65);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   animation: haze-in 150ms ease;
 }
 
-/* Over the tapped row, a little bigger, rounded: item | Act. Weight box | green Done. */
+/* Fixed a little below the top of the screen, centred, rounded: always clear of a phone's keyboard.
+   Two rows: name | est. weight, then act. weight box | Done. */
 .callout-card {
   position: fixed;
   z-index: 11;
+  top: calc(env(safe-area-inset-top) + 5rem);
+  left: 50%;
+  width: min(40rem, calc(100vw - 2rem));
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 0.5rem;
+  /* Fixed size: A− / A+ change the table only, not this card. */
+  font-size: 1.125rem;
   padding: 0.375rem 0.5rem;
   border-radius: 14px;
   background: var(--color-surface, Canvas);
   color: var(--color-text, CanvasText);
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
-  transform: translateY(-50%) scale(1.06);
+  transform: translateX(-50%);
   animation: callout-in 150ms ease;
 }
 
@@ -176,10 +182,12 @@ tr.item {
   position: absolute;
   top: 0;
   left: 0;
+  box-sizing: border-box;
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 0;
+  /* White ring: stands out against both the dark backdrop and the card. */
+  border: 2px solid #fff;
   border-radius: 50%;
   background: #444;
   color: #fff;
@@ -200,9 +208,17 @@ tr.item {
   &:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; }
 }
 
-/* One line: name | est. weight | act. weight box | Done. The name takes what is left (cut with "…"). */
+.callout-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The est. weight follows the name with the row's small gap; a long name shrinks (cut with "…"). */
 .callout-name {
-  flex: 1;
+  flex: 0 1 auto;
+  /* Clear of the ✕ on the card's top-left corner. */
+  margin-left: 0.75rem;
   min-width: 0;
   font-weight: 700;
   overflow: hidden;
@@ -231,20 +247,13 @@ tr.item {
   50% { transform: scale(1.15); }
 }
 
-/* The error (negative weight) hangs below the box, so the card stays one line. */
+/* Second row: the box takes the width Done leaves; the error (negative weight) shows under it. */
 .callout-field {
-  flex: none;
-  position: relative;
+  flex: 1;
+  min-width: 0;
 
   /* Bigger digits than the Paid box: easy to check the weight just typed. */
-  .money { width: 9.5rem; font-size: 1.25rem; font-weight: 600; }
-
-  .field-error {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    white-space: nowrap;
-  }
+  .money { width: 100%; font-size: 1.25rem; font-weight: 600; }
 }
 
 /* Green, big enough for a thumb. */
@@ -271,7 +280,7 @@ tr.item {
 }
 
 @keyframes callout-in {
-  from { opacity: 0; transform: translateY(-50%) scale(1); }
+  from { opacity: 0; transform: translateX(-50%) translateY(-0.75rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
+  ChangeDetectorRef,
   Component,
   computed,
   effect,
@@ -17,13 +18,9 @@ import { isPaidEntered, OrderDraft, PriceDraftsService } from '../../../services
 import { DATE_FORMATS } from '../../../date-formats';
 import { TableFontService } from '../../../services/table-font';
 
-/** The called-out item row: which one, and where it is on screen (the card is placed over it). */
+/** The called-out item row. */
 interface Callout {
   index: number;
-  /** Vertical middle of the row, px from the top of the viewport. */
-  centerY: number;
-  left: number;
-  width: number;
   /** Row that was tapped: focus goes back to it when the card closes. */
   row: HTMLElement;
 }
@@ -33,8 +30,8 @@ interface Callout {
  * and "Mark as done". Est. Weight = what the customer ordered. Act. Weight = what the manager weighed.
  * Price (per kg / per piece): where it comes from is not decided yet, so "—" for now (`unitPrices`).
  * Cal. Price = Price x Act. Weight, or Est. Weight until it is weighed.
- * Tapping an item row calls it out: the screen goes hazy and a card over the row (a little bigger, rounded)
- * shows the item, its Est. Weight and a box for the Act. Weight, in one line; the ✕ on its top-left corner,
+ * Tapping an item row calls it out: the screen goes dark and hazy and a card near the top of the screen (clear
+ * of a phone's keyboard) shows the item and its Est. Weight, then a box for the Act. Weight; the ✕ on its corner,
  * the green Done button or Escape closes it (tapping the haze does not).
  * Footer rows: Total (weights per unit, sum of Cal. Price); Paid (money received). Act. weights and Paid are
  * kept in memory per order by PriceDraftsService, not saved. "Mark as done" stays disabled until Paid is typed.
@@ -50,6 +47,7 @@ export class ServingItemComponent {
   protected readonly formats = DATE_FORMATS;
   private readonly ordersService = inject(OrdersService);
   private readonly drafts = inject(PriceDraftsService);
+  private readonly cdr = inject(ChangeDetectorRef);
   /** Text size of the table rows (A− / A+ in the order dialog), kept on the device. */
   protected readonly tableFont = inject(TableFontService);
 
@@ -167,16 +165,15 @@ export class ServingItemComponent {
       if (id) untracked(() => this.drafts.set(id, draft));
     });
 
-    // Card opened: straight into the Act. Weight box.
-    effect(() => this.actInput()?.nativeElement.focus());
   }
 
   protected openCallout(index: number, event: Event) {
-    const row = event.currentTarget as HTMLElement;
-    const rect = row.getBoundingClientRect();
-    // Keep the card's middle on screen even for a row half scrolled out of view.
-    const centerY = Math.min(Math.max(rect.top + rect.height / 2, 80), window.innerHeight - 80);
-    this.callout.set({ index, centerY, left: rect.left, width: rect.width, row });
+    this.callout.set({ index, row: event.currentTarget as HTMLElement });
+
+    // Straight into the Act. Weight box. Phones (iOS Safari, Android Chrome) only open the keyboard for a
+    // focus() made during the tap itself, so draw the card now and focus it here, not later in an effect.
+    this.cdr.detectChanges();
+    this.actInput()?.nativeElement.focus();
   }
 
   /**

@@ -14,8 +14,9 @@ export interface ServingItemDialogData {
 const HISTORY_FLAG = 'servingItemDialog';
 
 /**
- * Full-screen dialog with one order (stack layout, phone/tablet): header with name, status, the A− / A+
- * buttons (table text size, kept on the device) and the top-right X, then serving-item (call, items), then a footer with Mark as done (always in reach).
+ * Full-screen dialog with one order (stack layout, phone/tablet): header with ← (back, closes it) on the left,
+ * name, status, and the A− / A+ buttons (table text size, kept on the device) on the right; then serving-item
+ * (call, items), then a footer with Mark as done (always in reach).
  * Open it with `openServingItemDialog()`: the phone's Back button closes it too.
  */
 @Component({

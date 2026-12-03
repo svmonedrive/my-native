@@ -77,12 +77,13 @@
 @let w = draftForm.actWeights[c.index];
 @let actId = 'act-' + order.id + '-' + c.index;
 <div class="haze" aria-hidden="true" (mousedown)="keepActFocus($event)"></div>
-<div class="callout-card" role="dialog" [attr.aria-label]="item.name" [style.top.px]="c.centerY"
-  [style.left.px]="c.left" [style.width.px]="c.width" [style.font-size.px]="tableFont.sizePx()"
-  (mousedown)="keepActFocus($event)">
+<div class="callout-card" role="dialog" [attr.aria-label]="item.name" (mousedown)="keepActFocus($event)">
   <button type="button" class="callout-close" aria-label="Close" (click)="doneCallout()">✕</button>
-  <span class="callout-name">{{ item.name }}</span>
-  <span class="callout-est" [class.ok]="weightChecks()[c.index] === 'ok'">{{ item.qty }} {{ item.unit }}</span>
+  <div class="callout-row">
+    <span class="callout-name">{{ item.name }}</span>
+    <span class="callout-est" [class.ok]="weightChecks()[c.index] === 'ok'">{{ item.qty }} {{ item.unit }}</span>
+  </div>
+  <div class="callout-row">
   <span class="callout-field">
     <input #actInput class="money" [id]="actId" type="number" inputmode="decimal" step="0.001"
       [placeholder]="item.unit" [attr.aria-label]="'Actual weight of ' + item.name + ' in ' + item.unit"
@@ -94,6 +95,7 @@
     }
   </span>
   <button type="button" class="callout-done" (click)="doneCallout()">✓ Done</button>
+  </div>
 </div>
 }
 } @else {
