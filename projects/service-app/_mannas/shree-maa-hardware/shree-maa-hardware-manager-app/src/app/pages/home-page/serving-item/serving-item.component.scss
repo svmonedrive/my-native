@@ -8,16 +8,38 @@ header {
   h3 { margin: 0; }
 }
 
-.meta { margin: 0.25rem 0 1rem; }
+.meta {
+  margin: 0.5rem 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+/* Calling the customer is the main action on a phone: a real tap target. */
+.call {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--color-primary, #2563eb);
+  border-radius: 999px;
+  color: var(--color-primary, #2563eb);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.time { color: var(--color-muted, #777); font-size: 0.875rem; }
 
 table {
   width: 100%;
-  max-width: 32rem;
+  max-width: 40rem;
   border-collapse: collapse;
   margin-bottom: 1rem;
 
   th, td {
-    padding: 0.4rem 0.5rem;
+    padding: 0.625rem 0.5rem;
     border-bottom: 1px solid var(--color-border, #d0d0d0);
     text-align: left;
   }
@@ -34,8 +56,10 @@ table {
   &.done { background: #e6f4ea; }
 }
 
+/* Full width on phones (easy thumb reach); its own width from 600px up. */
 .mark-done {
-  min-height: 40px;
+  width: 100%;
+  min-height: 48px;
   padding: 0 1.25rem;
   border: 0;
   border-radius: 6px;
@@ -44,7 +68,11 @@ table {
   font: inherit;
   cursor: pointer;
 
+  -webkit-tap-highlight-color: transparent;
+
   &:disabled { opacity: 0.6; cursor: default; }
+
+  @media (min-width: 600px) { width: auto; }
 }
 
 .muted { color: var(--color-muted, #777); }

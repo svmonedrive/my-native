@@ -24,7 +24,8 @@ const LIMITS: Record<Orientation, Limits> = {
   horizontal: { side: 160, main: 280 },
   vertical: { side: 80, main: 200 },
 };
-const GUTTER = 8;
+/** Must match the gutter tracks in the .scss; 16px so a finger can grab it. */
+const GUTTER = 16;
 const KEY_STEP = 16;
 
 /**

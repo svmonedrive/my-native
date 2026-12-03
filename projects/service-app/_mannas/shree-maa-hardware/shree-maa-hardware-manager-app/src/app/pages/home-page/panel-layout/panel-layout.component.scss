@@ -1,8 +1,8 @@
-/* Fills its parent; each panel scrolls on its own. Gutter size = GUTTER in the .ts file.
+/* Fills its parent; each panel scrolls on its own. Gutter size (16px, big enough for a finger) = GUTTER in the .ts file.
    Default = side by side (left | main | right); .vertical = stacked (top / main / bottom). */
 :host {
   display: grid;
-  grid-template-columns: var(--start-size) 8px minmax(0, 1fr) 8px var(--end-size);
+  grid-template-columns: var(--start-size) 16px minmax(0, 1fr) 16px var(--end-size);
   grid-template-rows: minmax(0, 1fr);
   height: 100%;
   min-height: 0;
@@ -10,7 +10,7 @@
 
 :host(.vertical) {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: var(--start-size) 8px minmax(0, 1fr) 8px var(--end-size);
+  grid-template-rows: var(--start-size) 16px minmax(0, 1fr) 16px var(--end-size);
 }
 
 :host(.dragging) {
@@ -35,31 +35,44 @@
   cursor: col-resize;
   touch-action: none;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
 
-  /* Thin line in the middle of the gutter; highlighted on hover, focus and drag. */
+  /* Grip in the middle of the gutter (visible on touch screens, where there is no hover);
+     becomes a full-length line while focused or dragged. */
   &::after {
     content: '';
     position: absolute;
-    inset: 25% 3px;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 40px;
+    max-height: 100%;
     border-radius: 2px;
     background: var(--color-border, #d0d0d0);
-    transition: background-color 0.15s, inset 0.15s;
+    transform: translate(-50%, -50%);
+    transition: background-color 0.15s, height 0.15s;
   }
 
-  &:hover::after,
   &:focus-visible::after,
   &:active::after {
-    inset: 0 3px;
+    height: 100%;
     background: var(--color-primary, #2563eb);
+  }
+
+  @media (hover: hover) {
+    &:hover::after { height: 100%; background: var(--color-primary, #2563eb); }
   }
 }
 
 :host(.vertical) .gutter {
   cursor: row-resize;
 
-  &::after { inset: 3px 25%; }
+  &::after { width: 40px; height: 4px; max-width: 100%; max-height: none; }
 
-  &:hover::after,
   &:focus-visible::after,
-  &:active::after { inset: 3px 0; }
+  &:active::after { width: 100%; height: 4px; }
+
+  @media (hover: hover) {
+    &:hover::after { width: 100%; height: 4px; }
+  }
 }

@@ -15,16 +15,22 @@ import { Order, OrdersService } from '../../services/orders';
 export class HomePageComponent {
   protected readonly ordersService = inject(OrdersService);
 
-  protected readonly selectedId = signal<string | null>(null);
-  /** Looked up in the live lists, so it follows status changes (pending -> completed). */
+  /** The order as it was when clicked. */
+  private readonly picked = signal<Order | null>(null);
+  protected readonly selectedId = computed(() => this.picked()?.id ?? null);
+  /**
+   * The live copy from the lists, so it follows status changes (pending -> completed);
+   * falls back to the clicked copy when the lists no longer hold it (or it is a dummy test order).
+   */
   protected readonly selected = computed<Order | null>(() => {
-    const id = this.selectedId();
+    const picked = this.picked();
+    if (!picked) return null;
     const all = [...(this.ordersService.pending() ?? []), ...(this.ordersService.completed() ?? [])];
-    return all.find((o) => o.id === id) ?? null;
+    return all.find((o) => o.id === picked.id) ?? picked;
   });
 
   protected open(order: Order) {
-    this.selectedId.set(order.id);
+    this.picked.set(order);
     // Opening a new order marks it seen; a failure (e.g. missing rule) is only logged.
     if (order.status === 'new') {
       this.ordersService.setStatus(order.id, 'seen').catch((e) => console.warn('Could not mark seen', e));
