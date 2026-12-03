@@ -12,7 +12,7 @@
 
 <div class="body">
   @if (current) {
-    <app-serving-item [order]="current" [showHeader]="false" />
+    <app-serving-item class="content" [order]="current" [showHeader]="false" />
   } @else {
     <p class="muted">This order is no longer available.</p>
   }

@@ -74,4 +74,11 @@
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
+/* Same width as the item table's cap (serving-item: max-width 40rem), centred: on a wide screen
+   (laptop) the order sits in the middle; on a phone it is simply full width. */
+.content {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
 .muted { color: var(--color-muted, #777); }
