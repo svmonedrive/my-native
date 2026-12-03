@@ -1,0 +1,29 @@
+@if (groups(); as groups) {
+  @for (group of groups; track group.key) {
+    <h3 class="day">{{ group.label }}</h3>
+    <ol class="timeline">
+      @for (order of group.orders; track order.id) {
+        @let open = order.id === selectedId();
+        <li class="entry" [class]="order.status" [class.open]="open">
+          <div class="card">
+            <button type="button" class="summary" [attr.aria-expanded]="open" (click)="picked.emit(order)">
+              <span class="time">{{ order.createdAt.toDate() | date: 'HH:mm' }}</span>
+              <span class="text">
+                <span class="name">{{ order.customerName }}</span>
+                <span class="sub">{{ order.items.length }} items · {{ statusLabel[order.status] }}</span>
+              </span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            @if (open) {
+              <app-serving-item class="details" [order]="order" [showHeader]="false" />
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  } @empty {
+    <p class="muted">No orders yet.</p>
+  }
+} @else {
+  <p class="muted">Loading…</p>
+}

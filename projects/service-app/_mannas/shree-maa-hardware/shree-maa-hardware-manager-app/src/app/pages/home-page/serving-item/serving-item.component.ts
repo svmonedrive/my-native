@@ -14,6 +14,8 @@ export class ServingItemComponent {
 
   /** `null` = nothing picked yet. */
   readonly order = input<Order | null>(null);
+  /** false when the caller already shows the name and status (timeline card). */
+  readonly showHeader = input(true);
 
   protected readonly saving = signal(false);
   /** Cleared whenever another order is shown. */

@@ -1,5 +1,5 @@
-/* Sits in the shell's coloured header. */
-.sign-out {
+/* Buttons in the shell's coloured header (layout toggle, Sign out). */
+.header-button {
   min-height: 44px;
   padding: 0 0.9rem;
   border: 1px solid currentColor;
@@ -8,4 +8,9 @@
   color: var(--color-on-primary, #fff);
   font: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active { background: color-mix(in srgb, currentColor 18%, transparent); }
 }
+
+.header-button + .header-button { margin-left: 0.5rem; }

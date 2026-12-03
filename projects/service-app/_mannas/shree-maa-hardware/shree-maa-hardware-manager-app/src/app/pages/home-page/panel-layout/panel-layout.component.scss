@@ -1,5 +1,5 @@
-/* Fills its parent; each panel scrolls on its own. Gutter size (16px, big enough for a finger) = GUTTER in the .ts file.
-   Default = side by side (left | main | right); .vertical = stacked (top / main / bottom). */
+/* Fills its parent. split: left | main | right, each panel scrolls on its own;
+   gutter size (16px, big enough for a finger) = GUTTER in the .ts file. stack: one scrolling column. */
 :host {
   display: grid;
   grid-template-columns: var(--start-size) 16px minmax(0, 1fr) 16px var(--end-size);
@@ -8,17 +8,14 @@
   min-height: 0;
 }
 
-:host(.vertical) {
+:host(.stack) {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: var(--start-size) 16px minmax(0, 1fr) 16px var(--end-size);
 }
 
 :host(.dragging) {
   cursor: col-resize;
   user-select: none;
 }
-
-:host(.vertical.dragging) { cursor: row-resize; }
 
 .panel {
   min-width: 0;
@@ -30,6 +27,14 @@
   background: var(--color-surface, Canvas);
 }
 
+/* Scrolls as one; momentum scrolling on touch, no bounce into the header. */
+.stack-column {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .gutter {
   position: relative;
   cursor: col-resize;
@@ -37,7 +42,7 @@
   outline: none;
   -webkit-tap-highlight-color: transparent;
 
-  /* Grip in the middle of the gutter (visible on touch screens, where there is no hover);
+  /* Grip in the middle of the gutter (visible without hover, e.g. on a touch laptop);
      becomes a full-length line while focused or dragged. */
   &::after {
     content: '';
@@ -61,18 +66,5 @@
 
   @media (hover: hover) {
     &:hover::after { height: 100%; background: var(--color-primary, #2563eb); }
-  }
-}
-
-:host(.vertical) .gutter {
-  cursor: row-resize;
-
-  &::after { width: 40px; height: 4px; max-width: 100%; max-height: none; }
-
-  &:focus-visible::after,
-  &:active::after { width: 100%; height: 4px; }
-
-  @media (hover: hover) {
-    &:hover::after { width: 100%; height: 4px; }
   }
 }

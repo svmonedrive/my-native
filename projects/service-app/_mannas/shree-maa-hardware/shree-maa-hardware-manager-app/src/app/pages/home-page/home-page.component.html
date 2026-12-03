@@ -1,12 +1,21 @@
-<app-panel-layout>
-  <app-pending-items panelStart [selectedId]="selectedId()" (picked)="open($event)" />
+@if (layout() === 'split') {
+  <app-panel-layout layout="split">
+    <app-pending-items panelStart [selectedId]="selectedId()" (picked)="open($event)" />
 
-  <div panelMain>
+    <div panelMain>
+      @if (ordersService.error(); as err) {
+        <p class="error">Could not load orders: {{ err }}</p>
+      }
+      <app-serving-item [order]="selected()" />
+    </div>
+
+    <app-completed-items panelEnd [selectedId]="selectedId()" (picked)="open($event)" />
+  </app-panel-layout>
+} @else {
+  <app-panel-layout layout="stack">
     @if (ordersService.error(); as err) {
       <p class="error">Could not load orders: {{ err }}</p>
     }
-    <app-serving-item [order]="selected()" />
-  </div>
-
-  <app-completed-items panelEnd [selectedId]="selectedId()" (picked)="open($event)" />
-</app-panel-layout>
+    <app-order-timeline [selectedId]="selectedId()" (picked)="toggle($event)" />
+  </app-panel-layout>
+}

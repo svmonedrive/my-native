@@ -1,8 +1,10 @@
 @if (order(); as order) {
-  <header>
-    <h3>{{ order.customerName }}</h3>
-    <span class="status" [class.done]="order.status === 'done'">{{ order.status }}</span>
-  </header>
+  @if (showHeader()) {
+    <header>
+      <h3>{{ order.customerName }}</h3>
+      <span class="status" [class.done]="order.status === 'done'">{{ order.status }}</span>
+    </header>
+  }
   <p class="meta">
     <a class="call" [href]="'tel:' + order.customerPhone" [attr.aria-label]="'Call ' + order.customerName">📞 {{ order.customerPhone }}</a>
     <span class="time">{{ order.createdAt.toDate() | date: 'dd MMM yyyy, HH:mm' }}</span>

@@ -1,11 +1,13 @@
 import { Timestamp } from 'firebase/firestore';
-import { Order } from '../../../services/orders';
+import type { Order } from './orders.service';
 
 /**
- * TESTING ONLY: fake completed orders, shown after the real ones while SHOW_DUMMY_ORDERS is true
- * in completed-items.component.ts. They exist only in the browser (nothing in Firestore).
- * Delete this file and the flag when done.
+ * TESTING ONLY: fake completed orders, added to OrdersService.completed (so the completed panel and the
+ * timeline both show them) while SHOW_DUMMY_ORDERS is true. They exist only in the browser (nothing in
+ * Firestore). Set it to false before deploying; delete this file and its use in orders.service.ts when done.
  */
+export const SHOW_DUMMY_ORDERS = true;
+
 const at = (daysAgo: number, hour: number, minute: number) => {
   const d = new Date();
   d.setDate(d.getDate() - daysAgo);

@@ -13,6 +13,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { OrderDoc, OrderStatus } from '../../models/order';
+import { DUMMY_COMPLETED_ORDERS, SHOW_DUMMY_ORDERS } from './orders.dummy';
 
 export type Order = OrderDoc & { id: string };
 
@@ -61,7 +62,10 @@ export class OrdersService {
         this.pending.set(list.sort((a, b) => millis(a) - millis(b))),
       ),
       this.listen(query(this.orders, orderBy('createdAt', 'desc'), limit(COMPLETED_LIMIT)), (list) =>
-        this.completed.set(list.filter((o) => o.status === 'done')),
+        this.completed.set([
+          ...list.filter((o) => o.status === 'done'),
+          ...(SHOW_DUMMY_ORDERS ? DUMMY_COMPLETED_ORDERS : []),
+        ]),
       ),
     ];
   }
