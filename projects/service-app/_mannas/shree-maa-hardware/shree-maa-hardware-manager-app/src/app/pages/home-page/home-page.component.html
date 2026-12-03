@@ -16,6 +16,6 @@
     @if (ordersService.error(); as err) {
       <p class="error">Could not load orders: {{ err }}</p>
     }
-    <app-order-timeline [selectedId]="selectedId()" (picked)="toggle($event)" />
+    <app-order-timeline (picked)="openInDialog($event)" />
   </app-panel-layout>
 }

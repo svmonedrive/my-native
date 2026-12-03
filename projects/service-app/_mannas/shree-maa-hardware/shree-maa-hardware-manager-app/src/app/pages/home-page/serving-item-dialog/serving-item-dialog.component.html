@@ -1,0 +1,19 @@
+@let current = order();
+
+<header class="head">
+  <div class="title">
+    <h2 id="serving-item-dialog-title">{{ current?.customerName ?? 'Order' }}</h2>
+    @if (current) {
+      <span class="status" [class]="current.status">{{ statusLabel[current.status] }}</span>
+    }
+  </div>
+  <button type="button" class="close" aria-label="Close" (click)="dialogRef.close()">✕</button>
+</header>
+
+<div class="body">
+  @if (current) {
+    <app-serving-item [order]="current" [showHeader]="false" />
+  } @else {
+    <p class="muted">This order is no longer available.</p>
+  }
+</div>

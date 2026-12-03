@@ -14,7 +14,7 @@
   z-index: 1;
   margin: 0;
   padding: 0.5rem 0 0.375rem;
-  background: var(--color-surface, Canvas);
+  background: transparent;
   color: var(--color-muted, #777);
   font-size: 0.8rem;
   font-weight: 600;
@@ -108,14 +108,6 @@
   font-size: 1.5rem;
   line-height: 1;
   opacity: 0.5;
-  transition: transform 0.15s;
-}
-
-.open .chevron { transform: rotate(90deg); }
-
-.details {
-  padding: 0 0.75rem 0.75rem;
-  border-top: 1px solid var(--line);
 }
 
 /* new: blue card, filled blue dot, bold name. */
@@ -138,7 +130,5 @@
 
   .card { color: var(--color-muted, #666); }
 }
-
-.open .card { box-shadow: 0 2px 10px rgb(0 0 0 / 12%); }
 
 .muted { color: var(--color-muted, #777); }

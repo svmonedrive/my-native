@@ -7,16 +7,45 @@
   }
   <p class="meta">
     <a class="call" [href]="'tel:' + order.customerPhone" [attr.aria-label]="'Call ' + order.customerName">📞 {{ order.customerPhone }}</a>
-    <span class="time">{{ order.createdAt.toDate() | date: 'dd MMM yyyy, HH:mm' }}</span>
+    <span class="time">{{ order.createdAt.toDate() | date: formats.fullDateTime }}</span>
   </p>
 
   <table>
     <thead>
-      <tr><th>Item</th><th class="num">Amount</th></tr>
+      <tr>
+        <th>Item</th>
+        <th class="num">Price (₹)</th>
+        <th class="num">Est. Weight</th>
+        <th class="num">Act. Weight</th>
+      </tr>
     </thead>
     <tbody>
-      @for (item of order.items; track item.id) {
-        <tr><td>{{ item.name }}</td><td class="num">{{ item.qty }} {{ item.unit }}</td></tr>
+      @for (item of order.items; track item.id; let i = $index) {
+        @let row = priceForm[i];
+        @let perUnit = item.unit === 'pcs' ? 'piece' : 'kg';
+        @let priceId = 'price-' + order.id + '-' + i;
+        <tr>
+          <td>{{ item.name }}</td>
+          <td class="num">
+            <label class="visually-hidden" [for]="priceId">Price of {{ item.name }} per {{ perUnit }}</label>
+            <input
+              class="price"
+              [id]="priceId"
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              [placeholder]="'/' + (item.unit === 'pcs' ? 'pc' : 'kg')"
+              [formField]="row.price"
+            />
+            @if (row.price().invalid()) {
+              @for (err of row.price().errors(); track err.kind) {
+                <span class="field-error">{{ err.message }}</span>
+              }
+            }
+          </td>
+          <td class="num">{{ item.qty }} {{ item.unit }}</td>
+          <td class="num muted">—</td>
+        </tr>
       }
     </tbody>
   </table>

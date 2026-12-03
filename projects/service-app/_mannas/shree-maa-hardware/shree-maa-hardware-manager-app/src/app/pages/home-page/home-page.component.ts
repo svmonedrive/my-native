@@ -1,15 +1,18 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Dialog } from '@angular/cdk/dialog';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { CompletedItemsComponent } from './completed-items';
 import { PendingItemsComponent } from './pending-items';
 import { ServingItemComponent } from './serving-item';
 import { OrderTimelineComponent } from './order-timeline';
+import { openServingItemDialog } from './serving-item-dialog';
 import { PanelLayoutComponent } from './panel-layout';
 import { LayoutService } from '../../services/layout';
 import { Order, OrdersService } from '../../services/orders';
 
 /**
  * split (mouse screens by default): left = pending, main = the order being served, right = completed.
- * stack (touch screens by default: phone, tablet): one timeline of all orders; a tapped order opens in place.
+ * stack (touch screens by default: phone, tablet): one timeline of all orders; a tapped order opens
+ *   in a full-screen dialog.
  */
 @Component({
   selector: 'app-home-page',
@@ -25,6 +28,7 @@ import { Order, OrdersService } from '../../services/orders';
 })
 export class HomePageComponent {
   protected readonly ordersService = inject(OrdersService);
+  private readonly dialog = inject(Dialog);
 
   /** Device default (touch screen = stack, mouse = split) or the user's pick from the header button. */
   protected readonly layout = inject(LayoutService).layout;
@@ -43,10 +47,15 @@ export class HomePageComponent {
     return all.find((o) => o.id === picked.id) ?? picked;
   });
 
-  /** Timeline: tapping the open order closes it, any other order opens instead. */
-  protected toggle(order: Order) {
-    if (this.picked()?.id === order.id) this.picked.set(null);
-    else this.open(order);
+  constructor() {
+    // Leaving the page (e.g. Sign out) also closes an open order dialog.
+    inject(DestroyRef).onDestroy(() => this.dialog.closeAll());
+  }
+
+  /** Timeline: the tapped order opens full screen; closing the dialog clears the selection. */
+  protected openInDialog(order: Order) {
+    this.open(order);
+    openServingItemDialog(this.dialog, { order: this.selected }).closed.subscribe(() => this.picked.set(null));
   }
 
   protected open(order: Order) {

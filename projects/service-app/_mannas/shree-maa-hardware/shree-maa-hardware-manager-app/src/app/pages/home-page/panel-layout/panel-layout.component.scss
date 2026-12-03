@@ -35,6 +35,13 @@
   overscroll-behavior: contain;
 }
 
+/* Phone width at most: on a wide screen (laptop) the column sits in the middle with margins on both sides,
+   while the scrolling area (and its scrollbar) stays full width. */
+.stack-content {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
 .gutter {
   position: relative;
   cursor: col-resize;

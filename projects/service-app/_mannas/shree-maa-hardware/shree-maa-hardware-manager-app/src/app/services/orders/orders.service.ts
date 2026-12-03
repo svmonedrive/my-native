@@ -17,6 +17,13 @@ import { DUMMY_COMPLETED_ORDERS, SHOW_DUMMY_ORDERS } from './orders.dummy';
 
 export type Order = OrderDoc & { id: string };
 
+/** What the manager sees for each status. */
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  new: 'New',
+  seen: 'Opened',
+  done: 'Completed',
+};
+
 /** How many completed orders the right panel shows. */
 const COMPLETED_LIMIT = 50;
 

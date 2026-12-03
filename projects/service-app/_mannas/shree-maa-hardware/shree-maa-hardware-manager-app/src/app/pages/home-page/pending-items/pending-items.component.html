@@ -18,7 +18,7 @@
           (click)="picked.emit(order)"
         >
           <span class="name">{{ order.customerName }}</span>
-          <span class="sub">{{ order.items.length }} items · {{ order.createdAt.toDate() | date: 'dd MMM, HH:mm' }}</span>
+          <span class="sub">{{ order.items.length }} items · {{ order.createdAt.toDate() | date: formats.dayTime }}</span>
         </button>
       </li>
     } @empty {

@@ -1,8 +1,7 @@
 import { DatePipe, formatDate } from '@angular/common';
-import { Component, LOCALE_ID, computed, inject, input, output } from '@angular/core';
-import { OrderStatus } from '../../../models/order';
-import { Order, OrdersService } from '../../../services/orders';
-import { ServingItemComponent } from '../serving-item';
+import { Component, LOCALE_ID, computed, inject, output } from '@angular/core';
+import { Order, ORDER_STATUS_LABEL, OrdersService } from '../../../services/orders';
+import { DATE_FORMATS } from '../../../date-formats';
 
 interface DayGroup {
   key: string;
@@ -13,26 +12,22 @@ interface DayGroup {
 /**
  * Stack layout (phone/tablet): every order, pending and completed, as one timeline by the time it was
  * placed, newest on top, grouped by day. new = blue, seen = plain, done = grey.
- * Tapping an order emits `picked`; the order whose id is `selectedId` is opened in place (serving-item).
+ * Tapping an order emits `picked` (the home page opens it in the full-screen serving-item dialog).
  */
 @Component({
   selector: 'app-order-timeline',
-  imports: [DatePipe, ServingItemComponent],
+  imports: [DatePipe],
   templateUrl: './order-timeline.component.html',
   styleUrl: './order-timeline.component.scss',
 })
 export class OrderTimelineComponent {
+  protected readonly formats = DATE_FORMATS;
   private readonly ordersService = inject(OrdersService);
   private readonly locale = inject(LOCALE_ID);
 
-  readonly selectedId = input<string | null>(null);
   readonly picked = output<Order>();
 
-  protected readonly statusLabel: Record<OrderStatus, string> = {
-    new: 'New',
-    seen: 'Opened',
-    done: 'Completed',
-  };
+  protected readonly statusLabel = ORDER_STATUS_LABEL;
 
   /** `null` until both lists have loaded once. */
   protected readonly groups = computed<DayGroup[] | null>(() => {
@@ -61,6 +56,6 @@ export class OrderTimelineComponent {
     yesterday.setDate(today.getDate() - 1);
     if (date.toDateString() === today.toDateString()) return 'Today';
     if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-    return formatDate(date, 'EEE, d MMM yyyy', this.locale);
+    return formatDate(date, DATE_FORMATS.day, this.locale);
   }
 }
