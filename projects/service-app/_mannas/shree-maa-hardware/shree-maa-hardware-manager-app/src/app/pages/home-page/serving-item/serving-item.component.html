@@ -8,31 +8,34 @@
 <p class="meta">
   <a class="call" [href]="'tel:' + order.customerPhone" [attr.aria-label]="'Call ' + order.customerName">📞 {{
     order.customerPhone }}</a>
+  @if (showHeader()) {
   <span class="time">{{ order.createdAt.toDate() | date: formats.fullDateTime }}</span>
+  }
 </p>
 
 <table [style.font-size.px]="tableFont.sizePx()">
   <thead>
     <tr>
-      <th>Item</th>
-      <th class="num">Est. Weight</th>
-      <th class="num">Act. Weight</th>
-      <th class="num">Price (₹/Kg)</th>
-      <th class="num">Cal. Price (₹)</th>
+      <th>Item<br />Name</th>
+      <th class="num">Est.<br />Weight</th>
+      <th class="num">Act.<br />Weight</th>
+      <th class="num">Price<br />₹/Kg</th>
+      <th class="num">Cal.<br />Price</th>
     </tr>
   </thead>
   <tbody>
     @for (item of order.items; track item.id; let i = $index) {
-    @let act = draft().actWeights[i];
-    <tr class="item" tabindex="0" aria-haspopup="dialog" (click)="openCallout(i, $event)"
-      (keydown.enter)="openCallout(i, $event)" (keydown.space)="$event.preventDefault(); openCallout(i, $event)">
+    @let act = actWeights()[i];
+    <tr class="item" tabindex="0" [attr.aria-haspopup]="item.unit === 'pcs' ? null : 'dialog'"
+      (click)="openCallout(i, $event)" (keydown.enter)="openCallout(i, $event)"
+      (keydown.space)="$event.preventDefault(); openCallout(i, $event)" [class.filled]="act != null">
       <td>{{ item.name }}</td>
       <td class="num">{{ item.qty }} {{ item.unit }}</td>
-      <td class="num" [class.muted]="act == null">{{ act == null ? '—' : act + ' ' + item.unit }}</td>
+      <td class="num done-cell" [class.muted]="act == null">{{ act == null ? '—' : act + ' ' + item.unit }}</td>
       @let unitPrice = unitPrices()[i];
-      <td class="num" [class.muted]="unitPrice === null">{{ unitPrice === null ? '—' : (unitPrice | number: '1.2-2') }}</td>
+      <td class="num done-cell" [class.muted]="unitPrice === null">{{ unitPrice === null ? '—' : (unitPrice | number: '1.2-2') }}</td>
       @let calc = calcPrices()[i];
-      <td class="num" [class.muted]="calc === null">{{ calc === null ? '—' : (calc | number: '1.2-2') }}</td>
+      <td class="num done-cell" [class.muted]="calc === null">{{ calc === null ? '—' : (calc | number: '1.2-2') }}</td>
     </tr>
     }
   </tbody>
@@ -40,8 +43,16 @@
   <tfoot>
     <tr>
       <th scope="row">Total</th>
-      <td class="num">{{ t.estWeight || '—' }}</td>
-      <td class="num" [class.muted]="!t.actWeight">{{ t.actWeight || '—' }}</td>
+      <td class="num muted">
+        @for (part of t.estWeight; track part.unit; let first = $first) {
+        @if (!first) { · }{{ part.text }}
+        } @empty { — }
+      </td>
+      <td class="num muted">
+        @for (part of t.actWeight; track part.unit; let first = $first) {
+        @if (!first) { · }{{ part.text }}
+        } @empty { — }
+      </td>
       <td></td>
       <td class="num">{{ t.price === null ? '—' : (t.price | number: '1.2-2') }}</td>
     </tr>

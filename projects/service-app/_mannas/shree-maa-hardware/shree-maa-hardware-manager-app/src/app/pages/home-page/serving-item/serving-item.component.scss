@@ -47,13 +47,15 @@ table {
     vertical-align: middle;
   }
 
-  /* 5 columns on a phone: small headings that may wrap ("Est. / Weight"). */
+  /* 5 columns on a phone: small headings, always two lines ("Est." / "Weight", broken with <br>). */
   th {
     font-size: 0.8125rem;
     font-weight: 600;
     color: var(--color-muted, #777);
     line-height: 1.2;
   }
+
+  thead th { white-space: nowrap; }
 
   td.num { text-align: right; white-space: nowrap; }
 
@@ -67,6 +69,7 @@ table {
       color: inherit;
     }
 
+    /* Also the weight totals (kg and pcs): grey, so the money total reads first. */
     .muted { color: var(--color-muted, #777); }
 
     /* Paid: an input row under Total, normal weight, no second heavy line. */
@@ -141,6 +144,9 @@ tr.item {
   -webkit-tap-highlight-color: transparent;
 
   &:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: -2px; }
+
+  /* Act. Weight filled in: its last 3 cells (Act. Weight, Price, Cal. Price) go light green. */
+  &.filled .done-cell { background: #dcfce7; }
 }
 
 /* The whole screen behind the callout card: dimmed and blurred. Tapping it does nothing (close with ✕ / Done). */

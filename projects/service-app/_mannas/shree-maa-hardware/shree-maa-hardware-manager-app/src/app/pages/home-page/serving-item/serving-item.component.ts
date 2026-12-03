@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { applyEach, FormField, form, min } from '@angular/forms/signals';
+import { OrderItem } from '../../../models/order';
 import { Order, OrdersService } from '../../../services/orders';
 import { isPaidEntered, OrderDraft, PriceDraftsService } from '../../../services/price-drafts';
 import { DATE_FORMATS } from '../../../date-formats';
@@ -30,7 +31,8 @@ interface Callout {
  * and "Mark as done". Est. Weight = what the customer ordered. Act. Weight = what the manager weighed.
  * Price (per kg / per piece): where it comes from is not decided yet, so "—" for now (`unitPrices`).
  * Cal. Price = Price x Act. Weight, or Est. Weight until it is weighed.
- * Tapping an item row calls it out: the screen goes dark and hazy and a card near the top of the screen (clear
+ * Items sold by the piece are not weighed: tapping their row fills Act. Weight with the ordered count (no callout).
+ * Tapping a kg item row calls it out: the screen goes dark and hazy and a card near the top of the screen (clear
  * of a phone's keyboard) shows the item and its Est. Weight, then a box for the Act. Weight; the ✕ on its corner,
  * the green Done button or Escape closes it (tapping the haze does not).
  * Footer rows: Total (weights per unit, sum of Cal. Price); Paid (money received). Act. weights and Paid are
@@ -53,7 +55,7 @@ export class ServingItemComponent {
 
   /** `null` = nothing picked yet. */
   readonly order = input<Order | null>(null);
-  /** false when the caller already shows the name and status (timeline card, dialog). */
+  /** false when the caller already shows the name, status and date-time (timeline card, dialog). */
   readonly showHeader = input(true);
   /** false when the caller shows "Mark as done" itself (the dialog puts it in its footer). */
   readonly showActions = input(true);
@@ -92,13 +94,22 @@ export class ServingItemComponent {
    */
   protected readonly unitPrices = computed<(number | null)[]>(() => (this.order()?.items ?? []).map(() => null));
 
+  /**
+   * Act. Weight per item as the table shows it, null = not done yet. kg items: typed in the callout;
+   * pieces: set to the ordered count when the manager taps the row (no callout).
+   */
+  protected readonly actWeights = computed(() => {
+    const typed = this.draft().actWeights;
+    return (this.order()?.items ?? []).map((_, i) => {
+      const a = typed[i];
+      return isAmount(a) ? a : null;
+    });
+  });
+
   /** Weight used for the price: Act. Weight once weighed, else Est. Weight. */
   private readonly weights = computed(() => {
-    const act = this.draft().actWeights;
-    return (this.order()?.items ?? []).map((item, i) => {
-      const a = act[i];
-      return isAmount(a) ? a : item.qty;
-    });
+    const act = this.actWeights();
+    return (this.order()?.items ?? []).map((item, i) => act[i] ?? item.qty);
   });
 
   /**
@@ -127,18 +138,18 @@ export class ServingItemComponent {
 
   /**
    * Table footer. price: sum of the Cal. Prices that are there (null = no prices yet).
-   * estWeight / actWeight: kg and pieces added up apart, e.g. "43 kg · 15 pcs" (empty string = none).
+   * estWeight / actWeight: kg and pieces added up apart, e.g. "43 kg · 15 pcs" (shown grey; [] = none).
    */
   protected readonly totals = computed(() => {
     const items = this.order()?.items ?? [];
-    const act = this.draft().actWeights;
+    const act = this.actWeights();
     let price: number | null = null;
     for (const c of this.calcPrices()) if (c !== null) price = (price ?? 0) + c;
 
     const actEntries: [string, number][] = [];
     items.forEach((item, i) => {
       const a = act[i];
-      if (isAmount(a)) actEntries.push([item.unit, a]);
+      if (a !== null) actEntries.push([item.unit, a]);
     });
     return {
       price,
@@ -168,6 +179,17 @@ export class ServingItemComponent {
   }
 
   protected openCallout(index: number, event: Event) {
+    const item = this.order()?.items[index];
+    if (!item) return;
+    if (isPieces(item)) {
+      // Counted, not weighed: the tap itself fills Act. Weight with the ordered count.
+      this.draft.update((d) => {
+        const actWeights = [...d.actWeights];
+        actWeights[index] = item.qty;
+        return { ...d, actWeights };
+      });
+      return;
+    }
     this.callout.set({ index, row: event.currentTarget as HTMLElement });
 
     // Straight into the Act. Weight box. Phones (iOS Safari, Android Chrome) only open the keyboard for a
@@ -221,13 +243,26 @@ export class ServingItemComponent {
 /** How much more than ordered still counts as a right weighing: 0.1 = up to 10% more. */
 const OVER_TOLERANCE = 0.1;
 
+/** Sold by the piece: counted, not weighed, so a tap on its row fills Act. Weight instead of opening the callout. */
+function isPieces(item: OrderItem): boolean {
+  return item.unit === 'pcs';
+}
+
 function isAmount(n: number | null | undefined): n is number {
   return typeof n === 'number' && Number.isFinite(n);
 }
 
-/** "43 kg · 15 pcs": quantities added up per unit, in the order the units first appear. */
-function sumByUnit(entries: [string, number][]): string {
+/** One part of a footer weight total, e.g. { unit: 'kg', text: '43 kg' }. */
+export interface UnitTotal {
+  unit: string;
+  text: string;
+}
+
+/** Quantities added up per unit, kg first ("43 kg", then "15 pcs"); empty array = none. */
+function sumByUnit(entries: [string, number][]): UnitTotal[] {
   const byUnit = new Map<string, number>();
   for (const [unit, qty] of entries) byUnit.set(unit, (byUnit.get(unit) ?? 0) + qty);
-  return [...byUnit].map(([unit, qty]) => `${+qty.toFixed(3)} ${unit}`).join(' · ');
+  return [...byUnit]
+    .sort(([a], [b]) => (a === 'kg' ? -1 : b === 'kg' ? 1 : 0))
+    .map(([unit, qty]) => ({ unit, text: `${+qty.toFixed(3)} ${unit}` }));
 }

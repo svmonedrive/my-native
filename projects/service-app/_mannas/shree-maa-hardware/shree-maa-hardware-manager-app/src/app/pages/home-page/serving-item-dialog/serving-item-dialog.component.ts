@@ -1,5 +1,7 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal, Signal } from '@angular/core';
+import { DATE_FORMATS } from '../../../date-formats';
 import { Order, ORDER_STATUS_LABEL, OrdersService } from '../../../services/orders';
 import { PriceDraftsService } from '../../../services/price-drafts';
 import { TableFontService } from '../../../services/table-font';
@@ -15,13 +17,13 @@ const HISTORY_FLAG = 'servingItemDialog';
 
 /**
  * Full-screen dialog with one order (stack layout, phone/tablet): header with ← (back, closes it) on the left,
- * name, status, and the A− / A+ buttons (table text size, kept on the device) on the right; then serving-item
- * (call, items), then a footer with Mark as done (always in reach).
+ * name and status with the order's date-time under them, and the A− / A+ buttons (table text size, kept on
+ * the device) on the right; then serving-item (call, items), then a footer with Mark as done (always in reach).
  * Open it with `openServingItemDialog()`: the phone's Back button closes it too.
  */
 @Component({
   selector: 'app-serving-item-dialog',
-  imports: [ServingItemComponent],
+  imports: [DatePipe, ServingItemComponent],
   templateUrl: './serving-item-dialog.component.html',
   styleUrl: './serving-item-dialog.component.scss',
 })
@@ -29,6 +31,7 @@ export class ServingItemDialogComponent {
   protected readonly order = inject<ServingItemDialogData>(DIALOG_DATA).order;
   protected readonly dialogRef = inject(DialogRef);
   protected readonly statusLabel = ORDER_STATUS_LABEL;
+  protected readonly formats = DATE_FORMATS;
   protected readonly tableFont = inject(TableFontService);
   private readonly ordersService = inject(OrdersService);
   private readonly drafts = inject(PriceDraftsService);

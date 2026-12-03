@@ -8,9 +8,14 @@
     </svg>
   </button>
   <div class="title">
-    <h2 id="serving-item-dialog-title">{{ current?.customerName ?? 'Order' }}</h2>
+    <div class="title-line">
+      <h2 id="serving-item-dialog-title">{{ current?.customerName ?? 'Order' }}</h2>
+      @if (current) {
+        <span class="status" [class]="current.status">{{ statusLabel[current.status] }}</span>
+      }
+    </div>
     @if (current) {
-      <span class="status" [class]="current.status">{{ statusLabel[current.status] }}</span>
+      <span class="time">{{ current.createdAt.toDate() | date: formats.fullDateTime }}</span>
     }
   </div>
   <button type="button" class="icon-btn font" aria-label="Smaller table text" [disabled]="!tableFont.canDecrease()"
