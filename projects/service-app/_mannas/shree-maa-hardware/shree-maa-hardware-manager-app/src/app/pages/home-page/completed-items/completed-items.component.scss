@@ -1,0 +1,6 @@
+/* List rows: .order-list / .order-row in the app's global styles.scss. */
+:host { display: block; }
+
+h3 { margin: 0 0 0.75rem; }
+
+.muted { color: var(--color-muted, #777); }

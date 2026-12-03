@@ -1,0 +1,65 @@
+/* Fills its parent; each panel scrolls on its own. Gutter size = GUTTER in the .ts file.
+   Default = side by side (left | main | right); .vertical = stacked (top / main / bottom). */
+:host {
+  display: grid;
+  grid-template-columns: var(--start-size) 8px minmax(0, 1fr) 8px var(--end-size);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+:host(.vertical) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--start-size) 8px minmax(0, 1fr) 8px var(--end-size);
+}
+
+:host(.dragging) {
+  cursor: col-resize;
+  user-select: none;
+}
+
+:host(.vertical.dragging) { cursor: row-resize; }
+
+.panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border, #d0d0d0);
+  border-radius: 8px;
+  background: var(--color-surface, Canvas);
+}
+
+.gutter {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+
+  /* Thin line in the middle of the gutter; highlighted on hover, focus and drag. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 25% 3px;
+    border-radius: 2px;
+    background: var(--color-border, #d0d0d0);
+    transition: background-color 0.15s, inset 0.15s;
+  }
+
+  &:hover::after,
+  &:focus-visible::after,
+  &:active::after {
+    inset: 0 3px;
+    background: var(--color-primary, #2563eb);
+  }
+}
+
+:host(.vertical) .gutter {
+  cursor: row-resize;
+
+  &::after { inset: 3px 25%; }
+
+  &:hover::after,
+  &:focus-visible::after,
+  &:active::after { inset: 3px 0; }
+}

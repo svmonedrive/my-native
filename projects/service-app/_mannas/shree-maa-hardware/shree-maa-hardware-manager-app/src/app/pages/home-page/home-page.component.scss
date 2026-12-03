@@ -1,35 +1,11 @@
-:host { display: block; padding: 1rem; }
-
-.orders { margin: 1rem 0 1.5rem; }
-
-.order {
-  margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: baseline;
-  }
-
-  pre {
-    margin: 0.5rem 0 0;
-    padding: 0.5rem;
-    overflow-x: auto;
-    background: #f5f5f5;
-    border-radius: 4px;
-    font-size: 0.8rem;
-  }
+/* Fills the shell's content column; the layout inside scrolls per panel. */
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
-.status {
-  padding: 0 0.5rem;
-  border-radius: 999px;
-  background: #e3f2fd;
-  font-size: 0.8rem;
-}
+app-panel-layout { flex: 1; }
 
 .error { color: #b3261e; }

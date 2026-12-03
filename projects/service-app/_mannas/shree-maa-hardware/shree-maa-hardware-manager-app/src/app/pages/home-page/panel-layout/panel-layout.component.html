@@ -1,0 +1,47 @@
+<aside class="panel start">
+  <ng-content select="[panelStart]" />
+</aside>
+
+<div
+  class="gutter"
+  role="separator"
+  [attr.aria-orientation]="vertical ? 'horizontal' : 'vertical'"
+  [attr.aria-label]="vertical ? 'Resize top panel' : 'Resize left panel'"
+  tabindex="0"
+  [attr.aria-valuenow]="sizes().start"
+  [attr.aria-valuemin]="min()"
+  [attr.aria-valuemax]="max('start')"
+  title="Drag to resize, double-click to reset"
+  (pointerdown)="startDrag($event, 'start')"
+  (pointermove)="drag($event)"
+  (pointerup)="endDrag($event)"
+  (pointercancel)="endDrag($event)"
+  (keydown)="nudge($event, 'start')"
+  (dblclick)="reset('start')"
+></div>
+
+<section class="panel main">
+  <ng-content select="[panelMain]" />
+</section>
+
+<div
+  class="gutter"
+  role="separator"
+  [attr.aria-orientation]="vertical ? 'horizontal' : 'vertical'"
+  [attr.aria-label]="vertical ? 'Resize bottom panel' : 'Resize right panel'"
+  tabindex="0"
+  [attr.aria-valuenow]="sizes().end"
+  [attr.aria-valuemin]="min()"
+  [attr.aria-valuemax]="max('end')"
+  title="Drag to resize, double-click to reset"
+  (pointerdown)="startDrag($event, 'end')"
+  (pointermove)="drag($event)"
+  (pointerup)="endDrag($event)"
+  (pointercancel)="endDrag($event)"
+  (keydown)="nudge($event, 'end')"
+  (dblclick)="reset('end')"
+></div>
+
+<aside class="panel end">
+  <ng-content select="[panelEnd]" />
+</aside>

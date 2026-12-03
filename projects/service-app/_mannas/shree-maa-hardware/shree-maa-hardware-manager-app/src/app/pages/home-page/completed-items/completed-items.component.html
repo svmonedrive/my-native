@@ -1,0 +1,24 @@
+<h3>Completed</h3>
+
+@if (orders(); as list) {
+  <ul class="order-list">
+    @for (order of list; track order.id) {
+      <li>
+        <button
+          type="button"
+          class="order-row"
+          [class.active]="order.id === selectedId()"
+          [attr.aria-pressed]="order.id === selectedId()"
+          (click)="picked.emit(order)"
+        >
+          <span class="name">{{ order.customerName }}</span>
+          <span class="sub">{{ order.items.length }} items · {{ order.createdAt.toDate() | date: 'dd MMM, HH:mm' }}</span>
+        </button>
+      </li>
+    } @empty {
+      <li class="muted">No completed orders yet.</li>
+    }
+  </ul>
+} @else {
+  <p class="muted">Loading…</p>
+}

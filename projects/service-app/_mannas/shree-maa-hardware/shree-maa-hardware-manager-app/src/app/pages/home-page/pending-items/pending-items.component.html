@@ -1,0 +1,30 @@
+<h3>
+  Pending
+  @if (orders(); as list) {
+    <span class="count">{{ list.length }}</span>
+  }
+</h3>
+
+@if (orders(); as list) {
+  <ul class="order-list">
+    @for (order of list; track order.id) {
+      <li>
+        <button
+          type="button"
+          class="order-row"
+          [class.active]="order.id === selectedId()"
+          [class.new]="order.status === 'new'"
+          [attr.aria-pressed]="order.id === selectedId()"
+          (click)="picked.emit(order)"
+        >
+          <span class="name">{{ order.customerName }}</span>
+          <span class="sub">{{ order.items.length }} items · {{ order.createdAt.toDate() | date: 'dd MMM, HH:mm' }}</span>
+        </button>
+      </li>
+    } @empty {
+      <li class="muted">No pending orders.</li>
+    }
+  </ul>
+} @else {
+  <p class="muted">Loading…</p>
+}

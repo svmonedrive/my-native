@@ -1,28 +1,97 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import { FirestoreService } from 'a-common-lib';
-import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
-import { OrderDoc } from '../../models/order';
+import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { AuthService, FirestoreService } from 'a-common-lib';
+import {
+  collection,
+  doc,
+  limit,
+  onSnapshot,
+  orderBy,
+  Query,
+  query,
+  Unsubscribe,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import { OrderDoc, OrderStatus } from '../../models/order';
 
 export type Order = OrderDoc & { id: string };
 
+/** How many completed orders the right panel shows. */
+const COMPLETED_LIMIT = 50;
+
+/**
+ * Live order lists for the manager. Two listeners, both without a composite index:
+ * - pending: every order with status new/seen (no limit, so none can fall off), oldest first;
+ * - completed: the latest orders, filtered to status done in the browser.
+ * Orders sent while the app was closed show up in the first snapshot.
+ */
 @Injectable({ providedIn: 'root' })
 export class OrdersService {
   private readonly db = inject(FirestoreService).db;
+  private readonly orders = collection(this.db, 'orders');
 
-  /** Latest orders, newest first. Kept up to date live while the app is open. `null` until the first load. */
-  readonly orders = signal<Order[] | null>(null);
+  /** `null` until the first load. */
+  readonly pending = signal<Order[] | null>(null);
+  readonly completed = signal<Order[] | null>(null);
   readonly error = signal<string | null>(null);
 
+  /** Unsubscribe functions of the running listeners; empty while signed out. */
+  private stops: Unsubscribe[] = [];
+
   constructor() {
-    // The first snapshot also contains every order sent while the manager app was closed.
-    const stop = onSnapshot(
-      query(collection(this.db, 'orders'), orderBy('createdAt', 'desc'), limit(50)),
+    // Listen only while a manager (Google, not anonymous) is signed in. Firestore ends a listener for good
+    // when the rules stop allowing it (e.g. on sign out), so a new sign-in has to start fresh ones.
+    // computed: the effect reruns only when the manager's uid really changes, not on every auth event.
+    const auth = inject(AuthService);
+    const managerUid = computed(() => {
+      const user = auth.user();
+      return user && !user.isAnonymous ? user.uid : null;
+    });
+    effect(() => {
+      const uid = managerUid();
+      untracked(() => (uid ? this.start() : this.stop()));
+    });
+    inject(DestroyRef).onDestroy(() => this.stop());
+  }
+
+  private start() {
+    this.stop();
+    this.stops = [
+      this.listen(query(this.orders, where('status', 'in', ['new', 'seen'])), (list) =>
+        this.pending.set(list.sort((a, b) => millis(a) - millis(b))),
+      ),
+      this.listen(query(this.orders, orderBy('createdAt', 'desc'), limit(COMPLETED_LIMIT)), (list) =>
+        this.completed.set(list.filter((o) => o.status === 'done')),
+      ),
+    ];
+  }
+
+  /** Stops the listeners and forgets the lists, so the next user never sees the previous one's data or error. */
+  private stop() {
+    this.stops.forEach((stop) => stop());
+    this.stops = [];
+    this.pending.set(null);
+    this.completed.set(null);
+    this.error.set(null);
+  }
+
+  /** Needs the Firestore rule that lets a Google-signed-in manager change `status` only. */
+  setStatus(id: string, status: OrderStatus): Promise<void> {
+    return updateDoc(doc(this.orders, id), { status });
+  }
+
+  private listen(q: Query, apply: (list: Order[]) => void) {
+    return onSnapshot(
+      q,
       (snap) => {
-        this.orders.set(snap.docs.map((d) => ({ id: d.id, ...(d.data() as OrderDoc) })));
+        apply(snap.docs.map((d) => ({ id: d.id, ...(d.data() as OrderDoc) })));
         this.error.set(null);
       },
       (e) => this.error.set(e.message),
     );
-    inject(DestroyRef).onDestroy(stop);
   }
+}
+
+function millis(order: Order): number {
+  return order.createdAt.toMillis();
 }

@@ -1,0 +1,11 @@
+/* Sits in the shell's coloured header. */
+.sign-out {
+  min-height: 36px;
+  padding: 0 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-on-primary, #fff);
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,0 +1,32 @@
+@if (order(); as order) {
+  <header>
+    <h3>{{ order.customerName }}</h3>
+    <span class="status" [class.done]="order.status === 'done'">{{ order.status }}</span>
+  </header>
+  <p class="meta">
+    <a [href]="'tel:' + order.customerPhone">{{ order.customerPhone }}</a>
+    · {{ order.createdAt.toDate() | date: 'dd MMM yyyy, HH:mm' }}
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Item</th><th class="num">Amount</th></tr>
+    </thead>
+    <tbody>
+      @for (item of order.items; track item.id) {
+        <tr><td>{{ item.name }}</td><td class="num">{{ item.qty }} {{ item.unit }}</td></tr>
+      }
+    </tbody>
+  </table>
+
+  @if (order.status !== 'done') {
+    <button type="button" class="mark-done" [disabled]="saving()" (click)="markDone(order)">
+      {{ saving() ? 'Saving…' : 'Mark as done' }}
+    </button>
+  }
+  @if (saveError(); as err) {
+    <p class="error">Could not save: {{ err }}</p>
+  }
+} @else {
+  <p class="muted">Pick a pending order to see it here.</p>
+}
