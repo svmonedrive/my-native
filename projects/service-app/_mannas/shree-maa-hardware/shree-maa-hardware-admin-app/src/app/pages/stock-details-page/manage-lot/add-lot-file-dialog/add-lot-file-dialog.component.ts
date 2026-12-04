@@ -33,6 +33,7 @@ const FORM_FIELDS = [ITEM_WEIGHT_FIELD, ITEM_COST_FIELD, ...COST_FIELDS] as cons
   imports: [CdkDrag, CdkDragHandle, FormField, FormRoot],
   templateUrl: './add-lot-file-dialog.component.html',
   styleUrl: './add-lot-file-dialog.component.scss',
+  host: { class: 'dialog-card' },
 })
 export class AddLotFileDialogComponent {
   private readonly ref = inject<DialogRef<NewLot>>(DialogRef);

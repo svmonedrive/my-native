@@ -23,6 +23,7 @@ const emptyItem = (): NewItem => ({ itemId: '', name: '', quantity: 0, unit: 'kg
   imports: [CdkDrag, CdkDragHandle, CdkMenuModule, FormField, FormRoot],
   templateUrl: './add-stock-item-dialog.component.html',
   styleUrl: './add-stock-item-dialog.component.scss',
+  host: { class: 'dialog-card large' },
 })
 export class AddStockItemDialogComponent {
   private readonly ref = inject<DialogRef<NewItem>>(DialogRef);

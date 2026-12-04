@@ -1,37 +1,7 @@
-:host {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: min(36rem, 90vh);
-  max-width: 100%;
-  padding: 1.75rem 2rem 2rem;
-  border-radius: 1rem;
-  background: Canvas;
-  color: CanvasText;
-  box-shadow: 0 20px 50px rgb(0 0 0 / 40%);
-}
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: .75rem;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
-}
-h3 { margin: 0; font-size: 1.25rem; }
+// Roomier than the other large dialogs.
+:host(.dialog-card.large) { gap: 1rem; min-height: min(36rem, 90vh); padding: 1.75rem 2rem 2rem; }
 .title-label { color: color-mix(in srgb, currentColor 55%, transparent); }
 .title-name { margin-left: .5rem; color: #1e3a8a; }
-.close {
-  width: 2.5rem;
-  height: 2.5rem;
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
-  color: inherit;
-  font-size: 1.5rem;
-  line-height: 1;
-}
 .meta { margin: 0; color: color-mix(in srgb, currentColor 65%, transparent); }
 .lines { display: flex; flex-direction: column; margin: 0; }
 .line {

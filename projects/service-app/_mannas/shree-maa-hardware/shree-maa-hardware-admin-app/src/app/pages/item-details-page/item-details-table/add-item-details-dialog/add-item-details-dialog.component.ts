@@ -31,7 +31,7 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
   templateUrl: './add-item-details-dialog.component.html',
   styleUrl: './add-item-details-dialog.component.scss',
   // On the document: right after opening, focus is on the dialog container, which is outside this component.
-  host: { '(document:paste)': 'pasteImage($event)' },
+  host: { class: 'dialog-card large', '(document:paste)': 'pasteImage($event)' },
 })
 export class AddItemDetailsDialogComponent {
   private readonly ref = inject<DialogRef<ItemDetails>>(DialogRef);

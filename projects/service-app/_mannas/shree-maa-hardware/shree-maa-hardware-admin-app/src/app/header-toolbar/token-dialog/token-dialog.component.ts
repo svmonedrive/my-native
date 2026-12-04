@@ -9,6 +9,7 @@ import { GithubApiService } from '../../github/github-api.service';
   imports: [CdkDrag, CdkDragHandle],
   templateUrl: './token-dialog.component.html',
   styleUrl: './token-dialog.component.scss',
+  host: { class: 'dialog-card' },
 })
 export class TokenDialogComponent {
   private readonly ref = inject<DialogRef<boolean>>(DialogRef);

@@ -21,6 +21,49 @@
   .head { cursor: move; touch-action: none; user-select: none; }
 }
 
+// The card inside the panel: each dialog component's host gets `dialog-card` (short dialogs) or
+// `dialog-card large` (form-sized dialogs, with a ruled title bar), so the title row and its round × close
+// button look the same in every dialog.
+.dialog-card {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  max-width: 100%;
+  padding: 1.25rem;
+  border-radius: .75rem;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+
+  h3 { margin: 0; }
+  > .head { display: flex; align-items: center; justify-content: space-between; }
+  // Field captions: form labels, and the <dt> of read-only details.
+  label, .label, dt { font-size: .75rem; font-weight: 500; letter-spacing: .04em; color: color-mix(in srgb, currentColor 70%, transparent); }
+  .close {
+    width: 2.5rem;
+    height: 2.5rem;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    color: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  &.large {
+    gap: 1.25rem;
+    padding: 1.5rem 1.75rem 1.75rem;
+    border-radius: 1rem;
+    box-shadow: 0 20px 50px rgb(0 0 0 / 40%);
+
+    h3 { font-size: 1.25rem; }
+    > .head { padding-bottom: .75rem; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+  }
+}
+
 // Buttons: text by default, `.primary` filled, `.ghost` outlined, `.danger` text in red.
 button {
   min-height: 2.25rem;
@@ -73,4 +116,20 @@ input {
   &.ng-invalid.ng-touched, &[aria-invalid='true'] { border-color: var(--m-danger); }
 }
 
+// An item's Bengali name on its own line under the English one.
+.name-bn {
+  display: block;
+  font-size: .8rem;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
 
+// An item tag shown as a #chip.
+.tag {
+  display: inline-block;
+  margin: .1rem .25rem .1rem 0;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: .85rem;
+  white-space: nowrap;
+}

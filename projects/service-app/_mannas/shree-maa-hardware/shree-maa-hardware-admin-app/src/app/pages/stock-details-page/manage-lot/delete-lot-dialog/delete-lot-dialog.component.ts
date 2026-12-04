@@ -19,6 +19,7 @@ export interface DeleteLotData {
   imports: [CdkDrag, CdkDragHandle, FormField, FormRoot],
   templateUrl: './delete-lot-dialog.component.html',
   styleUrl: './delete-lot-dialog.component.scss',
+  host: { class: 'dialog-card' },
 })
 export class DeleteLotDialogComponent {
   private readonly ref = inject<DialogRef<string>>(DialogRef);

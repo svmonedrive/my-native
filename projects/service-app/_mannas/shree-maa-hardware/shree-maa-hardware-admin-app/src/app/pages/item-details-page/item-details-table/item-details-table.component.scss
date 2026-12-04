@@ -54,23 +54,6 @@ td,
     text-align: center;
 }
 
-// Bengali name on its own line under the English one.
-.name-bn {
-    display: block;
-    font-size: .8rem;
-    color: color-mix(in srgb, currentColor 55%, transparent);
-}
-
-.tag {
-    display: inline-block;
-    margin: .1rem .25rem .1rem 0;
-    padding: .1rem .5rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, currentColor 10%, transparent);
-    font-size: .85rem;
-    white-space: nowrap;
-}
-
 .thumb {
     // Same height as the Edit/Delete buttons (global min-height 2.25rem), so a row with a picture is no taller.
     // Block, not inline: an inline image adds a few px of text descender space under itself.

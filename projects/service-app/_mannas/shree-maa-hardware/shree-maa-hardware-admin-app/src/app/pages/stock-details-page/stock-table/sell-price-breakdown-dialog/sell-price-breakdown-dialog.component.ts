@@ -19,6 +19,7 @@ export interface SellPriceBreakdownData {
   imports: [CdkDrag, CdkDragHandle, DecimalPipe],
   templateUrl: './sell-price-breakdown-dialog.component.html',
   styleUrl: './sell-price-breakdown-dialog.component.scss',
+  host: { class: 'dialog-card large' },
 })
 export class SellPriceBreakdownDialogComponent {
   private readonly ref = inject<DialogRef<void>>(DialogRef);
