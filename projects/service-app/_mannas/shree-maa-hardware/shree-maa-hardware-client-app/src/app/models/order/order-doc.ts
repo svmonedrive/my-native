@@ -1,6 +1,10 @@
 import { FieldValue, Timestamp } from 'firebase/firestore';
 
-export type OrderStatus = 'new' | 'seen' | 'done';
+/**
+ * new: placed by the customer (or put back by the manager); done: confirmed and paid;
+ * cancelled: the customer did not confirm (the manager can mark it new again).
+ */
+export type OrderStatus = 'new' | 'done' | 'cancelled';
 
 /** kg = kilograms, pcs = pieces. */
 export type OrderUnit = 'kg' | 'pcs';

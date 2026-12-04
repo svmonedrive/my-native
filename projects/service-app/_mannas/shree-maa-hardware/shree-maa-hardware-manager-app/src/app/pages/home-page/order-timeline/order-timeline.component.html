@@ -9,7 +9,7 @@
               <span class="time">{{ order.createdAt.toDate() | date: formats.time }}</span>
               <span class="text">
                 <span class="name">{{ order.customerName }}</span>
-                <span class="sub">{{ order.items.length }} items · {{ statusLabel[order.status] }}</span>
+                <span class="sub">{{ order.items.length }} items · <span class="status-label">{{ statusLabel[order.status] }}</span></span>
               </span>
               <span class="chevron" aria-hidden="true">›</span>
             </button>

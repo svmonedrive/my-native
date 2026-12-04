@@ -26,13 +26,14 @@
 
 <div class="body">
   @if (current) {
-    <app-serving-item class="content" [order]="current" [showHeader]="false" [showActions]="false" />
+    <app-serving-item class="content" [order]="current" [showHeader]="false" [showActions]="false"
+      (cancelled)="dialogRef.close()" />
   } @else {
     <p class="muted">This order is no longer available.</p>
   }
 </div>
 
-@if (current && current.status !== 'done') {
+@if (current && isOpen(current)) {
   <footer class="foot">
     <div class="foot-inner">
       @if (saveError(); as err) {

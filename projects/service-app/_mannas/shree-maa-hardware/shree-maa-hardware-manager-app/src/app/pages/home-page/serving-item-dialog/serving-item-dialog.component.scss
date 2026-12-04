@@ -58,7 +58,7 @@
   background: color-mix(in srgb, #9e9e9e 20%, transparent);
 
   &.new { background: #2563eb; color: #fff; }
-  &.seen { background: color-mix(in srgb, #2563eb 14%, transparent); }
+  &.cancelled { background: #fde7e9; color: #b3261e; }
 }
 
 /* Header buttons (← on the left, A− / A+ on the right): round, 48px tap targets. */

@@ -8,13 +8,14 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { FormField, form, min } from '@angular/forms/signals';
-import { OrderItem } from '../../../models/order';
-import { Order, OrdersService } from '../../../services/orders';
+import { OrderItem, OrderStatus } from '../../../models/order';
+import { isOpenOrder, Order, ORDER_STATUS_LABEL, OrdersService } from '../../../services/orders';
 import { isPaidEntered, OrderDraft, PriceDraftsService } from '../../../services/price-drafts';
 import { DATE_FORMATS } from '../../../date-formats';
 import { TableFontService } from '../../../services/table-font';
@@ -37,6 +38,9 @@ interface Callout {
  * corner or Escape closes it without changing the table (tapping the haze does nothing).
  * Footer rows: Total (weights per unit, sum of Cal. Price); Paid (money received). Act. weights and Paid are
  * kept in memory per order by PriceDraftsService, not saved. "Mark as done" stays disabled until Paid is typed.
+ * Right end of the phone number row, no question asked (only the status label changes):
+ * - "Cancel order" (new orders): sets status cancelled, then emits `cancelled` (the dialog closes on it);
+ * - "Mark as New" (cancelled orders, the customer asked again): sets status new; the order stays open here.
  */
 @Component({
   selector: 'app-serving-item',
@@ -47,6 +51,7 @@ interface Callout {
 })
 export class ServingItemComponent {
   protected readonly formats = DATE_FORMATS;
+  protected readonly statusLabel = ORDER_STATUS_LABEL;
   private readonly ordersService = inject(OrdersService);
   private readonly drafts = inject(PriceDraftsService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -59,11 +64,26 @@ export class ServingItemComponent {
   readonly showHeader = input(true);
   /** false when the caller shows "Mark as done" itself (the dialog puts it in its footer). */
   readonly showActions = input(true);
+  /** The order was cancelled (saved). */
+  readonly cancelled = output<void>();
 
   /** The live order object changes on every snapshot; this only changes when another order is shown. */
   private readonly orderId = computed(() => this.order()?.id ?? null);
 
+  /** Still to be served (new): Cancel order and Mark as done show only then. */
+  protected readonly isOpen = computed(() => {
+    const order = this.order();
+    return order ? isOpenOrder(order) : false;
+  });
+
   protected readonly saving = signal(false);
+  /** Cancel order / Mark as New being saved. */
+  protected readonly changingStatus = signal(false);
+  /** Cancel order / Mark as New failed. Cleared whenever another order is shown. */
+  protected readonly statusError = linkedSignal<string | null, string | null>({
+    source: this.orderId,
+    computation: () => null,
+  });
   /** Cleared whenever another order is shown. */
   protected readonly saveError = linkedSignal<string | null, string | null>({
     source: this.orderId,
@@ -234,6 +254,31 @@ export class ServingItemComponent {
     if (this.callout() === null) return;
     event.stopPropagation();
     this.cancelCallout();
+  }
+
+  /** Cancel order. No confirmation: only the status (label) changes, nothing is deleted. */
+  protected async cancelOrder(order: Order) {
+    if (await this.changeStatus(order, 'cancelled')) this.cancelled.emit();
+  }
+
+  /** Mark as New: a cancelled order goes back to new (the customer asked again). */
+  protected async markNew(order: Order) {
+    await this.changeStatus(order, 'new');
+  }
+
+  /** true = saved. */
+  private async changeStatus(order: Order, status: OrderStatus): Promise<boolean> {
+    this.changingStatus.set(true);
+    this.statusError.set(null);
+    try {
+      await this.ordersService.setStatus(order.id, status);
+      return true;
+    } catch (e) {
+      this.statusError.set(e instanceof Error ? e.message : String(e));
+      return false;
+    } finally {
+      this.changingStatus.set(false);
+    }
   }
 
   protected async markDone(order: Order) {

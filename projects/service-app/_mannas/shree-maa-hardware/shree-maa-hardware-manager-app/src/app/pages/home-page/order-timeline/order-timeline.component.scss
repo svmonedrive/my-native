@@ -1,4 +1,4 @@
-/* Phone/tablet timeline. Colours per status: new = blue, seen = plain, done = grey. */
+/* Phone/tablet timeline. Colours per status: new = blue, done = grey, cancelled = grey with a red label. */
 :host {
   display: block;
   padding: 0.25rem 0.25rem 1.5rem;
@@ -120,8 +120,6 @@
   .name { font-weight: 700; }
 }
 
-/* seen: plain card, hollow blue dot (defaults). */
-
 /* done: grey card and text, grey dot. */
 .done {
   --dot: var(--grey);
@@ -129,6 +127,22 @@
   --card-bg: color-mix(in srgb, var(--grey) 14%, var(--color-surface, Canvas));
 
   .card { color: var(--color-muted, #666); }
+}
+
+/* cancelled: grey like done, with a red "Cancelled" label. */
+.cancelled {
+  --dot: var(--grey);
+  --card-bg: color-mix(in srgb, var(--grey) 14%, var(--color-surface, Canvas));
+
+  .card { color: var(--color-muted, #666); }
+
+  .status-label {
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    background: #fde7e9;
+    color: #b3261e;
+    font-weight: 600;
+  }
 }
 
 .muted { color: var(--color-muted, #777); }

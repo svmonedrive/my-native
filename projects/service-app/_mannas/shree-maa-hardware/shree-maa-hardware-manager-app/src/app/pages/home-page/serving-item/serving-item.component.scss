@@ -30,6 +30,31 @@ header {
   text-decoration: none;
 }
 
+/* Cancel order / Mark as New: same row as the call button, pushed to the right end; same pill shape and
+   height. Cancel is red, so it is not tapped for Call by mistake; Mark as New is blue. */
+.status-btn {
+  --btn: #b3261e;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--btn);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--btn);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active:not(:disabled) { background: color-mix(in srgb, var(--btn) 12%, transparent); }
+  &:disabled { opacity: 0.6; cursor: default; }
+  &:focus-visible { outline: 2px solid var(--btn); outline-offset: 2px; }
+
+  &.mark-new { --btn: var(--color-primary, #2563eb); }
+}
+
 .time { color: var(--color-muted, #777); font-size: 0.875rem; }
 
 table {
@@ -117,6 +142,7 @@ table {
   font-size: 0.8rem;
 
   &.done { background: #e6f4ea; }
+  &.cancelled { background: #fde7e9; color: #b3261e; }
 }
 
 /* Full width on phones (easy thumb reach); its own width from 600px up. */

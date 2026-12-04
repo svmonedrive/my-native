@@ -3,7 +3,7 @@ import { Component, inject, input, output } from '@angular/core';
 import { Order, OrdersService } from '../../../services/orders';
 import { DATE_FORMATS } from '../../../date-formats';
 
-/** Live list of orders not done yet (new + seen), oldest first. Emits the order the manager picks. */
+/** Live list of orders not done yet (status new), oldest first. Emits the order the manager picks. */
 @Component({
   selector: 'app-pending-items',
   imports: [DatePipe],

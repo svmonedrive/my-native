@@ -2,16 +2,29 @@
 @if (showHeader()) {
 <header>
   <h3>{{ order.customerName }}</h3>
-  <span class="status" [class.done]="order.status === 'done'">{{ order.status }}</span>
+  <span class="status" [class]="order.status">{{ statusLabel[order.status] }}</span>
 </header>
 }
 <p class="meta">
-  <a class="call" [href]="'tel:' + order.customerPhone" [attr.aria-label]="'Call ' + order.customerName">📞 {{
-    order.customerPhone }}</a>
+  <a class="call" [href]="'tel:' + order.customerPhone" [attr.aria-label]="'Call ' + order.customerName">
+    📞 {{ order.customerPhone }}
+  </a>
   @if (showHeader()) {
   <span class="time">{{ order.createdAt.toDate() | date: formats.fullDateTime }}</span>
   }
+  @if (isOpen()) {
+  <button type="button" class="status-btn cancel-order" [disabled]="changingStatus()" (click)="cancelOrder(order)">
+    {{ changingStatus() ? 'Cancelling…' : '✕ Cancel order' }}
+  </button>
+  } @else if (order.status === 'cancelled') {
+  <button type="button" class="status-btn mark-new" [disabled]="changingStatus()" (click)="markNew(order)">
+    {{ changingStatus() ? 'Saving…' : '↺ Mark as New' }}
+  </button>
+  }
 </p>
+@if (statusError(); as err) {
+<p class="error" role="alert">Could not change the status: {{ err }}</p>
+}
 
 <table [style.font-size.px]="tableFont.sizePx()">
   <thead>
@@ -33,7 +46,8 @@
       <td class="num">{{ item.qty }} {{ item.unit }}</td>
       <td class="num done-cell" [class.muted]="act == null">{{ act == null ? '—' : act + ' ' + item.unit }}</td>
       @let unitPrice = unitPrices()[i];
-      <td class="num done-cell" [class.muted]="unitPrice === null">{{ unitPrice === null ? '—' : (unitPrice | number: '1.2-2') }}</td>
+      <td class="num done-cell" [class.muted]="unitPrice === null">{{ unitPrice === null ? '—' : (unitPrice | number:
+        '1.2-2') }}</td>
       @let calc = calcPrices()[i];
       <td class="num done-cell" [class.muted]="calc === null">{{ calc === null ? '—' : (calc | number: '1.2-2') }}</td>
     </tr>
@@ -75,7 +89,7 @@
   </tfoot>
 </table>
 
-@if (showActions() && order.status !== 'done') {
+@if (showActions() && isOpen()) {
 <button type="button" class="mark-done" [disabled]="saving() || !paidEntered()" (click)="markDone(order)">
   {{ saving() ? 'Saving…' : 'Mark as done' }}
 </button>
@@ -95,17 +109,17 @@
     <span class="callout-est" [class.ok]="calloutCheck() === 'ok'">{{ item.qty }} {{ item.unit }}</span>
   </div>
   <div class="callout-row">
-  <span class="callout-field">
-    <input #actInput class="money" [id]="actId" type="number" inputmode="decimal" step="0.001"
-      [placeholder]="item.unit" [attr.aria-label]="'Actual weight of ' + item.name + ' in ' + item.unit"
-      [formField]="w" (keydown.enter)="doneCallout()" (blur)="refocusAct()" />
-    @if (w().invalid()) {
-    @for (err of w().errors(); track err.kind) {
-    <span class="field-error">{{ err.message }}</span>
-    }
-    }
-  </span>
-  <button type="button" class="callout-done" (click)="doneCallout()">✓ Done</button>
+    <span class="callout-field">
+      <input #actInput class="money" [id]="actId" type="number" inputmode="decimal" step="0.001"
+        [placeholder]="item.unit" [attr.aria-label]="'Actual weight of ' + item.name + ' in ' + item.unit"
+        [formField]="w" (keydown.enter)="doneCallout()" (blur)="refocusAct()" />
+      @if (w().invalid()) {
+      @for (err of w().errors(); track err.kind) {
+      <span class="field-error">{{ err.message }}</span>
+      }
+      }
+    </span>
+    <button type="button" class="callout-done" (click)="doneCallout()">✓ Done</button>
   </div>
 </div>
 }

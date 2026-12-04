@@ -37,7 +37,7 @@ export class HomePageComponent {
   private readonly picked = signal<Order | null>(null);
   protected readonly selectedId = computed(() => this.picked()?.id ?? null);
   /**
-   * The live copy from the lists, so it follows status changes (pending -> completed);
+   * The live copy from the lists, so it follows status changes (new -> done / cancelled);
    * falls back to the clicked copy when the lists no longer hold it (or it is a dummy test order).
    */
   protected readonly selected = computed<Order | null>(() => {
@@ -60,9 +60,5 @@ export class HomePageComponent {
 
   protected open(order: Order) {
     this.picked.set(order);
-    // Opening a new order marks it seen; a failure (e.g. missing rule) is only logged.
-    if (order.status === 'new') {
-      this.ordersService.setStatus(order.id, 'seen').catch((e) => console.warn('Could not mark seen', e));
-    }
   }
 }

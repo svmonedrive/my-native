@@ -2,7 +2,7 @@ import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal, Signal } from '@angular/core';
 import { DATE_FORMATS } from '../../../date-formats';
-import { Order, ORDER_STATUS_LABEL, OrdersService } from '../../../services/orders';
+import { isOpenOrder, Order, ORDER_STATUS_LABEL, OrdersService } from '../../../services/orders';
 import { PriceDraftsService } from '../../../services/price-drafts';
 import { TableFontService } from '../../../services/table-font';
 import { ServingItemComponent } from '../serving-item';
@@ -31,6 +31,8 @@ export class ServingItemDialogComponent {
   protected readonly order = inject<ServingItemDialogData>(DIALOG_DATA).order;
   protected readonly dialogRef = inject(DialogRef);
   protected readonly statusLabel = ORDER_STATUS_LABEL;
+  /** Footer (Mark as done) only while the order is new. */
+  protected readonly isOpen = isOpenOrder;
   protected readonly formats = DATE_FORMATS;
   protected readonly tableFont = inject(TableFontService);
   private readonly ordersService = inject(OrdersService);
