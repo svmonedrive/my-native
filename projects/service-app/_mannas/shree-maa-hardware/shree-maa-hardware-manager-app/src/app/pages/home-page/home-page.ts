@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { Timestamp } from 'firebase/firestore';
+import { FieldValue, Timestamp } from 'firebase/firestore';
 
 /** Every interface, type and constant of the manager app. The code that uses them imports them from here. */
 
@@ -35,6 +35,15 @@ export interface OrderDoc {
 }
 
 export type Order = OrderDoc & { id: string };
+
+/** An order as written by `OrdersService.create` (the server fills in the time). */
+export type NewOrderDoc = Omit<OrderDoc, 'createdAt'> & { createdAt: FieldValue };
+
+/** Who the order is for (typed by the manager in create-order's contact step). */
+export interface Customer {
+  name: string;
+  phone: string;
+}
 
 /** What the manager sees for each status. */
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
@@ -87,6 +96,49 @@ export interface OrderDetailsDialogData {
   /** Live order (follows status changes while the dialog is open). */
   order: Signal<Order | null>;
 }
+
+// ---- Items (catalog)
+
+/**
+ * Public raw file, so no GitHub token and no API rate limit. GitHub caches it for about 5 minutes,
+ * so a change saved in the admin app can take that long to show here.
+ */
+export const ITEM_INDEX_URL =
+  'https://raw.githubusercontent.com/svmonedrive/mannas-one-app-data/main/shree-maa-hardware/items/item-index.json';
+
+/**
+ * One entry of `shree-maa-hardware/items/item-index.json` in the public data repo (maintained by the admin app).
+ * The file is a list of items in display order.
+ */
+export interface CatalogItem {
+  id: string;
+  name_en: string;
+  name_bn: string;
+  /** Other names people use for the item, shown as #tags (stored without the #). */
+  tags?: string[];
+  color_code: string;
+  /** Picture path relative to the shop folder of the data repo (`images/<id>.jpg`), or empty. */
+  image: string;
+}
+
+// ---- Create order (full-screen dialog, 3 steps swapped in place)
+
+/** The create-order dialog's steps, in order. */
+export type OrderCreateStep = 'select-item' | 'order-place' | 'contact-details';
+
+/** One picked item with what the manager types in the order-place step. */
+export interface CartLine {
+  id: string;
+  /** null until an amount is typed. */
+  qty: number | null;
+  unit: OrderUnit;
+}
+
+/** The order-place step's unit switch. */
+export const ORDER_UNITS: { value: OrderUnit; label: string }[] = [
+  { value: 'kg', label: 'Kg' },
+  { value: 'pcs', label: 'Pcs' },
+];
 
 // ---- Order details (order table)
 

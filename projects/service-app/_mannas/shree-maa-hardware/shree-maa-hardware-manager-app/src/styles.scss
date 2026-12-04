@@ -77,3 +77,98 @@
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
 }
+
+/* Text / number box of a form (create-order steps): 44px tall. After a submit with a missing or wrong value:
+   red border, and a red placeholder when empty (only wrong values get a .field-error line below). */
+.field-input {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border, #d0d0d0);
+  border-radius: 8px;
+  background: var(--color-surface, Canvas);
+  color: var(--color-text, CanvasText);
+  font: inherit;
+
+  &.invalid {
+    border-color: #b3261e;
+
+    &::placeholder { color: #b3261e; opacity: 1; }
+  }
+}
+
+.field-error { margin: 0.3rem 0 0; color: #b3261e; font-size: 0.85rem; }
+
+/* Fixed full-width action at the bottom of a create-order step. Steps add padding-bottom so content is not
+   hidden under it. */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  /* See-through glass: the page shows through, blurred. */
+  background: rgb(0 0 0 / 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  animation: bottom-bar-slide-up 0.2s ease-out;
+}
+
+/* The big primary button inside the bottom bar: label left, › right. */
+.bottom-action {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-primary, #2563eb);
+  color: var(--color-on-primary, #fff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled { opacity: 0.6; cursor: default; }
+
+  /* line-height 0 + a lift: a big glyph without making the 48px button taller. */
+  .arrow {
+    font-size: 2.25rem;
+    line-height: 0;
+    transform: translateY(-0.1em);
+  }
+}
+
+@keyframes bottom-bar-slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* "‹ Back to …" at the top of a create-order step (a button: the steps swap in place, no URL). */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary, #2563eb);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  /* Bigger "‹", centred on the text without making the button taller. */
+  .arrow {
+    font-size: 1.9rem;
+    line-height: 0;
+    transform: translateY(-0.08em);
+  }
+}

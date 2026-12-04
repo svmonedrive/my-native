@@ -1,0 +1,38 @@
+@if (itemsService.loading()) {
+  <p class="muted">Loading items…</p>
+} @else if (itemsService.error(); as err) {
+  <p class="error">Could not load items ({{ err }}).</p>
+  <button type="button" class="retry" (click)="itemsService.load(true)">Try again</button>
+} @else {
+  <div class="chips" role="group" aria-label="Items">
+    @for (item of itemsService.items(); track item.id) {
+      <button
+        type="button"
+        class="chip"
+        [class.selected]="cart.has(item.id)"
+        [attr.aria-pressed]="cart.has(item.id)"
+        (click)="cart.toggle(item.id)"
+      >
+        <span>{{ itemsService.nameOf(item) }}</span>
+        @if (item.tags?.length) {
+          <span class="tags">
+            @for (t of item.tags; track t) {
+              <span>#{{ t }}</span>
+            }
+          </span>
+        }
+      </button>
+    } @empty {
+      <p class="muted">No items available yet.</p>
+    }
+  </div>
+}
+
+@if (cart.count() > 0) {
+  <div class="bottom-bar">
+    <button type="button" class="bottom-action" (click)="next.emit()">
+      <span>{{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }} selected, place order</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </button>
+  </div>
+}

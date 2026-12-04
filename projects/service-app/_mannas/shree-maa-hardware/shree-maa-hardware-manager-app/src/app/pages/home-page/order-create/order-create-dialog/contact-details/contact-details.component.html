@@ -1,0 +1,65 @@
+@if (sentId(); as id) {
+  <section class="success-card" role="status">
+    <div class="check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="36" height="36">
+        <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <h2>Order created</h2>
+    <p class="order-id">Order ID: <strong>{{ id }}</strong></p>
+    <div class="actions">
+      <button type="button" class="btn primary" (click)="another.emit()">Create another order</button>
+      <button type="button" class="btn secondary" (click)="finished.emit()">Close</button>
+    </div>
+  </section>
+} @else {
+  <button type="button" class="back-link" (click)="back.emit()"><span class="arrow" aria-hidden="true">‹</span> Back to your items</button>
+
+  <form [formRoot]="f">
+    <h3>Contact details</h3>
+
+    <!-- An empty field gets a red placeholder; only a wrong mobile number gets a message. -->
+    <div class="field">
+      <label for="customer-name">Customer name</label>
+      <input
+        class="field-input"
+        id="customer-name"
+        autocomplete="off"
+        placeholder="Enter the name"
+        [class.invalid]="f.name().touched() && f.name().invalid()"
+        [formField]="f.name"
+      />
+    </div>
+
+    <div class="field">
+      <label for="customer-phone">Mobile number</label>
+      <input
+        class="field-input"
+        id="customer-phone"
+        type="tel"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="Enter 10 digits mobile number"
+        [class.invalid]="f.phone().touched() && f.phone().invalid()"
+        [formField]="f.phone"
+      />
+      @if (f.phone().touched() && f.phone().errors()[0]; as err) {
+        @if (err.kind !== 'required') {
+          <p class="field-error">{{ err.message }}</p>
+        }
+      }
+    </div>
+
+    @if (error(); as err) {
+      <p class="field-error" role="alert">{{ err }}</p>
+    }
+
+    <div class="bottom-bar">
+      <button type="submit" class="bottom-action" [disabled]="f().submitting()">
+        <span>{{ f().submitting() ? 'Saving…' : 'Create order' }}</span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </form>
+}

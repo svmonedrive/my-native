@@ -1,0 +1,51 @@
+/* Room at the bottom so the last chips are never hidden behind the fixed button. */
+:host { display: block; padding-bottom: 6rem; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Mobile first: 44px tall chips, easy to tap. */
+.chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-border, #d0d0d0);
+  border-radius: 999px;
+  background: var(--color-surface, Canvas);
+  color: var(--color-text, CanvasText);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+
+  /* Other names people use for the item, smaller under the name. */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.4rem;
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+
+  &.selected {
+    border-color: var(--color-primary, #2563eb);
+    background: var(--color-primary, #2563eb);
+    color: var(--color-on-primary, #fff);
+  }
+}
+
+.retry {
+  min-height: 44px;
+  padding: 0 1rem;
+}
+
+.muted { color: var(--color-muted, #777); }
+.error { color: #b3261e; }

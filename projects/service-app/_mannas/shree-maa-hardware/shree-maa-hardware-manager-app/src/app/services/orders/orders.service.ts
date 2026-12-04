@@ -1,7 +1,9 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService, FirestoreService } from 'a-common-lib';
-import { collection, doc, limit, onSnapshot, orderBy, Query, query, Unsubscribe, updateDoc, where, } from 'firebase/firestore';
-import { COMPLETED_LIMIT, Order, OrderDoc, OrderStatus } from '../../pages/home-page/home-page';
+import {
+  addDoc, collection, doc, limit, onSnapshot, orderBy, Query, query, serverTimestamp, Unsubscribe, updateDoc, where,
+} from 'firebase/firestore';
+import { COMPLETED_LIMIT, Customer, NewOrderDoc, Order, OrderDoc, OrderItem, OrderStatus } from '../../pages/home-page/home-page';
 import { DUMMY_COMPLETED_ORDERS, DUMMY_NEW_ORDERS, SHOW_DUMMY_ORDERS } from './orders.dummy';
 
 /**
@@ -14,6 +16,7 @@ import { DUMMY_COMPLETED_ORDERS, DUMMY_NEW_ORDERS, SHOW_DUMMY_ORDERS } from './o
 export class OrdersService {
   private readonly db = inject(FirestoreService).db;
   private readonly orders = collection(this.db, 'orders');
+  private readonly auth = inject(AuthService);
 
   /** `null` until the first load. */
   readonly pending = signal<Order[] | null>(null);
@@ -27,9 +30,8 @@ export class OrdersService {
     // Listen only while a manager (Google, not anonymous) is signed in. Firestore ends a listener for good
     // when the rules stop allowing it (e.g. on sign out), so a new sign-in has to start fresh ones.
     // computed: the effect reruns only when the manager's uid really changes, not on every auth event.
-    const auth = inject(AuthService);
     const managerUid = computed(() => {
-      const user = auth.user();
+      const user = this.auth.user();
       return user && !user.isAnonymous ? user.uid : null;
     });
     effect(() => {
@@ -66,6 +68,24 @@ export class OrdersService {
   /** Needs the Firestore rule that lets a Google-signed-in manager change `status` only. */
   setStatus(id: string, status: OrderStatus): Promise<void> {
     return updateDoc(doc(this.orders, id), { status });
+  }
+
+  /**
+   * Saves an order the manager takes for a customer (create-order dialog), as status new; the pending listener
+   * shows it at once. The rules want `clientUid` to be the signer's uid: here the manager's. Returns its id.
+   */
+  async create(customer: Customer, items: OrderItem[]): Promise<string> {
+    const uid = this.auth.user()?.uid;
+    if (!uid) throw new Error('Not signed in.');
+    const order: NewOrderDoc = {
+      clientUid: uid,
+      customerName: customer.name,
+      customerPhone: customer.phone,
+      items,
+      status: 'new',
+      createdAt: serverTimestamp(),
+    };
+    return (await addDoc(this.orders, order)).id;
   }
 
   private listen(q: Query, apply: (list: Order[]) => void) {

@@ -1,5 +1,5 @@
 <header class="head">
-  <button type="button" class="icon-btn back" aria-label="Back" (click)="dialogRef.close()">
+  <button type="button" class="icon-btn back" aria-label="Close" (click)="dialogRef.close()">
     <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
       <path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
         stroke-linejoin="round" />
@@ -10,4 +10,16 @@
   </div>
 </header>
 
-<div class="body"></div>
+<div class="body">
+  @switch (step()) {
+    @case ('select-item') {
+      <app-select-item (next)="step.set('order-place')" />
+    }
+    @case ('order-place') {
+      <app-order-place (next)="step.set('contact-details')" (back)="step.set('select-item')" />
+    }
+    @case ('contact-details') {
+      <app-contact-details (back)="step.set('order-place')" (another)="step.set('select-item')" (finished)="dialogRef.close()" />
+    }
+  }
+</div>
