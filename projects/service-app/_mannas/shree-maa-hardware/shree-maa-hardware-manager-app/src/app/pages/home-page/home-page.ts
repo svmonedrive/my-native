@@ -97,7 +97,7 @@ export const HISTORY_FLAG = 'orderDetailsDialog';
 export interface OrderDraft {
   /** Actual weight per item (same order as `Order.items`, in the item's unit); null = not weighed yet. */
   actWeights: (number | null)[];
-  /** Rupees received. */
+  /** Rupees received, whole rupees only (no paise). */
   paid: number | null;
 }
 

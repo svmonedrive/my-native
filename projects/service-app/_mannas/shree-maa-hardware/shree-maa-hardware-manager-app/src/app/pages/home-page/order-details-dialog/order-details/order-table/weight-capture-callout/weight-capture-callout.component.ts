@@ -52,13 +52,11 @@ export class WeightCaptureCalloutComponent {
   }
 
   /**
-   * Focus the box, a value already in it selected (typing replaces it). Phones (iOS Safari, Android Chrome)
+   * Focus the box, a value already in it left as it is (not selected). Phones (iOS Safari, Android Chrome)
    * only open the keyboard for a focus() made during the tap itself, so the parent calls this right then.
    */
   focusBox() {
-    const box = this.box().nativeElement;
-    box.focus();
-    box.select();
+    this.box().nativeElement.focus();
   }
 
   /**

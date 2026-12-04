@@ -41,8 +41,8 @@
       <th scope="row"><label [for]="paidId">Paid</label></th>
       <!-- Spans the other 3 columns, so the box runs from the Paid label to the right edge. -->
       <td class="num" colspan="3">
-        <input class="money" [id]="paidId" type="number" inputmode="decimal" step="0.01" placeholder="₹"
-          [formField]="draftForm.paid" />
+        <input class="money" [id]="paidId" type="number" inputmode="numeric" step="1" placeholder="₹"
+          [formField]="draftForm.paid" (beforeinput)="digitsOnly($event)" />
         @if (draftForm.paid().invalid()) {
         @for (err of draftForm.paid().errors(); track err.kind) {
         <span class="field-error">{{ err.message }}</span>

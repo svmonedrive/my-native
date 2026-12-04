@@ -19,7 +19,7 @@ export class PriceDraftsService {
     this.drafts.update((all) => new Map(all).set(orderId, draft));
   }
 
-  /** Tracked: true once a Paid amount (0 or more) is typed for this order. "Mark as done" waits for it. */
+  /** Tracked: true once a Paid amount (whole rupees, 0 or more) is typed for this order. "Mark as done" waits for it. */
   hasPaid(orderId: string): boolean {
     return isPaidEntered(this.drafts().get(orderId));
   }
@@ -27,5 +27,5 @@ export class PriceDraftsService {
 
 function isPaidEntered(draft: OrderDraft | undefined): boolean {
   const paid = draft?.paid;
-  return typeof paid === 'number' && Number.isFinite(paid) && paid >= 0;
+  return Number.isInteger(paid) && (paid as number) >= 0;
 }

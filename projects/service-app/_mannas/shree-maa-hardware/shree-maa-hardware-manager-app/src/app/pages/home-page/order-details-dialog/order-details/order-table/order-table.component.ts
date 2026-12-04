@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, computed, effect, inject, input, linkedSignal, untracked, viewChild } from '@angular/core';
-import { FormField, form, min } from '@angular/forms/signals';
+import { FormField, form, min, validate } from '@angular/forms/signals';
 import { Callout, Order, OrderDraft, OrderItem, UnitTotal } from '../../../home-page';
 import { PriceDraftsService } from '../../../../../services/price-drafts';
 import { TableFontService } from '../../../../../services/table-font';
@@ -101,6 +101,12 @@ export class OrderTableComponent {
 
   protected readonly draftForm = form(this.draft, (d) => {
     min(d.paid, 0, { message: 'Paid cannot be negative.' });
+    // Whole rupees only (no paise): a number box then never holds a half-typed "12.", which made the form
+    // rewrite the box and throw the cursor to the start.
+    validate(d.paid, ({ value }) => {
+      const v = value();
+      return v === null || Number.isInteger(v) ? undefined : { kind: 'wholeRupees', message: 'Whole rupees only.' };
+    });
   });
 
   constructor() {
@@ -110,6 +116,14 @@ export class OrderTableComponent {
       const draft = this.draft();
       untracked(() => this.drafts.set(id, draft));
     });
+  }
+
+  /**
+   * Paid box: anything but digits (".", "-", "e", a pasted "250.50") is not let in. beforeinput, not keydown:
+   * phone keyboards send keydown without the real key.
+   */
+  protected digitsOnly(event: InputEvent) {
+    if (event.data && /\D/.test(event.data)) event.preventDefault();
   }
 
   protected openCallout(index: number, event: Event) {
