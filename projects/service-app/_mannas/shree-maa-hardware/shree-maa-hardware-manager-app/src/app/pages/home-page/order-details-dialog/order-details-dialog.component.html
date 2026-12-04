@@ -11,11 +11,11 @@
     <div class="title-line">
       <h2 id="order-details-dialog-title">{{ current?.customerName ?? 'Order' }}</h2>
       @if (current) {
-        <span class="status" [class]="current.status">{{ statusLabel[current.status] }}</span>
+      <span class="status" [class]="current.status">{{ statusLabel[current.status] }}</span>
       }
     </div>
     @if (current) {
-      <span class="time">{{ current.createdAt.toDate() | date: formats.fullDateTime }}</span>
+    <span class="time">{{ current.createdAt.toDate() | date: formats.fullDateTime }}</span>
     }
   </div>
   <button type="button" class="icon-btn font" aria-label="Smaller table text" [disabled]="!tableFont.canDecrease()"
@@ -26,21 +26,21 @@
 
 <div class="body">
   @if (current) {
-    <app-order-details class="content" [order]="current" (cancelled)="dialogRef.close()" />
+  <app-order-details class="content" [order]="current" (cancelled)="dialogRef.close()" />
   } @else {
-    <p class="muted">This order is no longer available.</p>
+  <p class="muted">This order is no longer available.</p>
   }
 </div>
 
 @if (current && isOpen(current)) {
-  <footer class="foot">
-    <div class="foot-inner">
-      @if (saveError(); as err) {
-        <p class="error" role="alert">Could not save: {{ err }}</p>
-      }
-      <button type="button" class="mark-done" [disabled]="saving() || !paidEntered()" (click)="markDone(current)">
-        {{ saving() ? 'Saving…' : 'Mark as done' }}
-      </button>
-    </div>
-  </footer>
+<footer class="foot">
+  <div class="foot-inner">
+    @if (saveError(); as err) {
+    <p class="error" role="alert">Could not save: {{ err }}</p>
+    }
+    <button type="button" class="mark-done" [disabled]="saving() || !paidEntered()" (click)="markDone(current)">
+      {{ saving() ? 'Saving…' : 'Mark as done' }}
+    </button>
+  </div>
+</footer>
 }

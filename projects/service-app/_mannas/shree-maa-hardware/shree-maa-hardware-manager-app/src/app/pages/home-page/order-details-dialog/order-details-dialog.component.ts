@@ -5,7 +5,7 @@ import { DATE_FORMATS, HISTORY_FLAG, Order, ORDER_STATUS_LABEL, OrderDetailsDial
 import { isOpenOrder, OrdersService } from '../../../services/orders';
 import { PriceDraftsService } from '../../../services/price-drafts';
 import { TableFontService } from '../../../services/table-font';
-import { OrderDetailsComponent } from '../order-details';
+import { OrderDetailsComponent } from './order-details';
 
 /**
  * Full-screen dialog with one order (phone/tablet): header with ← (back, closes it) on the left,

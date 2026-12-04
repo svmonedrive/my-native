@@ -14,10 +14,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormField, form, min } from '@angular/forms/signals';
-import { Callout, Order, OrderDraft, OrderItem, OrderStatus, OVER_TOLERANCE, UnitTotal } from '../home-page';
-import { isOpenOrder, OrdersService } from '../../../services/orders';
-import { PriceDraftsService } from '../../../services/price-drafts';
-import { TableFontService } from '../../../services/table-font';
+import { Callout, Order, OrderDraft, OrderItem, OrderStatus, OVER_TOLERANCE, UnitTotal } from '../../home-page';
+import { isOpenOrder, OrdersService } from '../../../../services/orders';
+import { PriceDraftsService } from '../../../../services/price-drafts';
+import { TableFontService } from '../../../../services/table-font';
 
 /**
  * The order the manager is working on (inside the order dialog, which shows the name, status, date-time and
