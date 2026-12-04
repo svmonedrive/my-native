@@ -1,10 +1,14 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map, merge } from 'rxjs';
 import { OrderCreateComponent } from './order-create';
 import { OrderTimelineComponent } from './order-timeline';
 import { openOrderDetailsDialog } from './order-details-dialog';
 import { Order } from './home-page';
+import { AppUpdateService } from '../../services/app-update';
 import { OrdersService } from '../../services/orders';
+import { PriceDraftsService } from '../../services/price-drafts';
 
 /** One timeline of all orders; a tapped order opens in a full-screen dialog. */
 @Component({
@@ -31,8 +35,21 @@ export class HomePageComponent {
   });
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     // Leaving the page (e.g. Sign out) also closes an open order dialog.
-    inject(DestroyRef).onDestroy(() => this.dialog.closeAll());
+    destroyRef.onDestroy(() => this.dialog.closeAll());
+
+    // No reload into a new deploy while a dialog is open (an order being made or weighed) or something typed
+    // in an order table (in memory only) would be lost.
+    const dialogOpen = toSignal(
+      merge(this.dialog.afterOpened.pipe(map(() => true)), this.dialog.afterAllClosed.pipe(map(() => false))),
+      { initialValue: false },
+    );
+    const drafts = inject(PriceDraftsService);
+    inject(AppUpdateService).holdWhile(
+      computed(() => dialogOpen() || drafts.anyTyped()),
+      destroyRef,
+    );
   }
 
   /** The tapped order opens full screen; closing the dialog clears the selection. */

@@ -1,4 +1,4 @@
-import { Injectable, signal, untracked } from '@angular/core';
+import { Injectable, computed, signal, untracked } from '@angular/core';
 import type { Order, OrderDraft } from '../../pages/home-page/home-page';
 
 /**
@@ -9,6 +9,11 @@ import type { Order, OrderDraft } from '../../pages/home-page/home-page';
 export class PriceDraftsService {
   /** A signal, so the order dialog's footer button follows what is typed in the table. */
   private readonly drafts = signal<ReadonlyMap<string, OrderDraft>>(new Map());
+
+  /** Tracked: something is typed for some order (a weight, a price or Paid). A reload would lose it. */
+  readonly anyTyped = computed(() =>
+    [...this.drafts().values()].some((d) => d.paid != null || d.actWeights.some((w) => w != null) || d.prices.some((p) => p != null)),
+  );
 
   /** What was typed for this order, or nothing weighed, priced or paid. Not tracked: a starting value for the form. */
   get(order: Order): OrderDraft {

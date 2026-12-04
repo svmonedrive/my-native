@@ -727,7 +727,8 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "projects/service-app/_mannas/shree-maa-hardware/shree-maa-hardware-manager-app/ngsw-config.json"
             },
             "development": {
               "optimization": false,
