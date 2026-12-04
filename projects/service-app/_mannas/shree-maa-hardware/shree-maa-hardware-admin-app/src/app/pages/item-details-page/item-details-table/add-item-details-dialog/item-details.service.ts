@@ -7,9 +7,9 @@ import { IMAGE_DIR, dataApiUrl, dataRawUrl } from '../../../../stock/stock.confi
 import { ItemDetails } from './add-item-details-dialog.component';
 
 /** Item details live in one file next to the lots folder: a list of items in display order (an item's id never changes). */
-const ITEM_DETAILS_URL = dataApiUrl('item-details.json');
+const ITEM_INDEX_URL = dataApiUrl('items/item-index.json');
 
-/** One entry of item-details.json. */
+/** One entry of items/item-index.json. */
 export interface StoredItem {
   id: string;
   name_en: string;
@@ -30,7 +30,7 @@ export const imageSrc = (image: string) => (!image || image.startsWith('data:') 
  */
 function readItems(raw: unknown): StoredItem[] {
   if (raw == null) return [];
-  if (!Array.isArray(raw)) throw new Error('item-details.json is not a list of items.');
+  if (!Array.isArray(raw)) throw new Error('items/item-index.json is not a list of items.');
   return raw as StoredItem[];
 }
 
@@ -50,13 +50,13 @@ export class ItemDetailsService {
   private readonly broadcast = inject(EventBroadcastService);
   private loadRun: Promise<void> | null = null;
 
-  /** Items of item-details.json, in file order. */
+  /** Items of items/item-index.json, in file order. */
   readonly items = signal<StoredItem[]>([]);
   readonly loading = signal(false);
   /** The last load failed (the error itself is shown as a toast); hides the "no items yet" text. */
   readonly loadFailed = signal(false);
 
-  /** Reads item-details.json into `items` (empty when the file does not exist yet). */
+  /** Reads items/item-index.json into `items` (empty when the file does not exist yet). */
   load(): Promise<void> {
     this.loadRun ??= this.read().finally(() => (this.loadRun = null));
     return this.loadRun;
@@ -108,13 +108,13 @@ export class ItemDetailsService {
     const { status, github } = this;
     status.saving.set(true);
     try {
-      const file = await github.getJson<unknown>(ITEM_DETAILS_URL);
+      const file = await github.getJson<unknown>(ITEM_INDEX_URL);
       const items = readItems(file?.data);
       const rank = new Map(ids.map((id, i) => [id, i]));
       const rankOf = (item: StoredItem) => rank.get(item.id) ?? ids.length;
       // Stable sort, so items not in `ids` keep their file order.
       const ordered = [...items].sort((a, b) => rankOf(a) - rankOf(b));
-      await github.putJson(ITEM_DETAILS_URL, ordered, 'Reorder item details', file?.sha ?? null);
+      await github.putJson(ITEM_INDEX_URL, ordered, 'Reorder item details', file?.sha ?? null);
       this.items.set(ordered);
       return true;
     } catch (e) {
@@ -130,7 +130,7 @@ export class ItemDetailsService {
     this.loading.set(true);
     this.loadFailed.set(false);
     try {
-      const file = await this.github.getJson<unknown>(ITEM_DETAILS_URL);
+      const file = await this.github.getJson<unknown>(ITEM_INDEX_URL);
       this.items.set(readItems(file?.data));
     } catch {
       this.loadFailed.set(true);
@@ -144,7 +144,7 @@ export class ItemDetailsService {
    * Reads the file and asks `change` for the new value of item `id`: the details to store, null to remove it,
    * or an error text to abort. A new item goes at the end; a changed one keeps its place. A newly picked picture
    * (a data URL) is uploaded as its own file first (overwriting the item's earlier one), and a removed picture
-   * file is deleted once item-details.json is saved.
+   * file is deleted once items/item-index.json is saved.
    */
   private async write(
     id: string,
@@ -155,7 +155,7 @@ export class ItemDetailsService {
     const { status, github } = this;
     status.saving.set(true);
     try {
-      const file = await github.getJson<unknown>(ITEM_DETAILS_URL);
+      const file = await github.getJson<unknown>(ITEM_INDEX_URL);
       const items = readItems(file?.data);
       const next = change(items);
       if (typeof next === 'string') {
@@ -173,7 +173,7 @@ export class ItemDetailsService {
       } else {
         items.splice(index, 1);
       }
-      await github.putJson(ITEM_DETAILS_URL, items, commitMessage, file?.sha ?? null);
+      await github.putJson(ITEM_INDEX_URL, items, commitMessage, file?.sha ?? null);
       this.items.set(items);
       this.broadcast.next(toast('success', notice));
       if (oldImage && oldImage !== newImage) await this.deleteImage(id, oldImage);

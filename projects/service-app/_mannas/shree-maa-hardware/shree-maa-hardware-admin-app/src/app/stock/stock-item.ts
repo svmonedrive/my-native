@@ -2,7 +2,7 @@ export type StockUnit = 'pc' | 'kg';
 
 export interface StockItem {
   /**
-   * Id of the item in item-details.json (fixed for life); its names, tags and picture are looked up from there.
+   * Id of the item in items/item-index.json (fixed for life); its names, tags and picture are looked up from there.
    * Also the row's key: an item is in a lot at most once (the add dialog does not offer items already in it).
    */
   itemId: string;

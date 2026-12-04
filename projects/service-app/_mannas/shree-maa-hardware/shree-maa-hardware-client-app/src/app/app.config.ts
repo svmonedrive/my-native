@@ -1,4 +1,10 @@
-import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideFirebase, provideI18n, provideTheme } from 'a-common-lib';
@@ -6,6 +12,7 @@ import { provideFirebase, provideI18n, provideTheme } from 'a-common-lib';
 import { APP_MESSAGES } from './app.i18n';
 import { firebaseConfig } from './firebase.config';
 import { routes } from './app.routes';
+import { AppUpdateService } from './services/app-update';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -19,6 +26,10 @@ export const appConfig: ApplicationConfig = {
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
+    }),
+    // Reloads into a newly deployed version as soon as no picked items would be lost.
+    provideAppInitializer(() => {
+      inject(AppUpdateService);
     }),
   ],
 };
