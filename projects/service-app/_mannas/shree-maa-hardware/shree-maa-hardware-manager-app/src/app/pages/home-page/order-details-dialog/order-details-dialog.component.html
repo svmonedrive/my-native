@@ -9,7 +9,7 @@
   </button>
   <div class="title">
     <div class="title-line">
-      <h2 id="serving-item-dialog-title">{{ current?.customerName ?? 'Order' }}</h2>
+      <h2 id="order-details-dialog-title">{{ current?.customerName ?? 'Order' }}</h2>
       @if (current) {
         <span class="status" [class]="current.status">{{ statusLabel[current.status] }}</span>
       }
@@ -26,7 +26,7 @@
 
 <div class="body">
   @if (current) {
-    <app-serving-item class="content" [order]="current" (cancelled)="dialogRef.close()" />
+    <app-order-details class="content" [order]="current" (cancelled)="dialogRef.close()" />
   } @else {
     <p class="muted">This order is no longer available.</p>
   }

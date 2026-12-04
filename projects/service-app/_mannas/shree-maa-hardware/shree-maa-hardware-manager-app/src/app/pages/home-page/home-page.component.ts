@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { OrderTimelineComponent } from './order-timeline';
-import { openServingItemDialog } from './serving-item-dialog';
+import { openOrderDetailsDialog } from './order-details-dialog';
 import { Order } from './home-page';
 import { OrdersService } from '../../services/orders';
 
@@ -37,6 +37,6 @@ export class HomePageComponent {
   /** The tapped order opens full screen; closing the dialog clears the selection. */
   protected open(order: Order) {
     this.picked.set(order);
-    openServingItemDialog(this.dialog, { order: this.selected }).closed.subscribe(() => this.picked.set(null));
+    openOrderDetailsDialog(this.dialog, { order: this.selected }).closed.subscribe(() => this.picked.set(null));
   }
 }

@@ -83,15 +83,15 @@ export interface DayGroup {
 
 // ---- Order dialog
 
-export interface ServingItemDialogData {
+export interface OrderDetailsDialogData {
   /** Live order (follows status changes while the dialog is open). */
   order: Signal<Order | null>;
 }
 
 /** Marks the dialog's extra history entry, so Back closes the dialog instead of leaving the page. */
-export const HISTORY_FLAG = 'servingItemDialog';
+export const HISTORY_FLAG = 'orderDetailsDialog';
 
-// ---- Serving item (order table)
+// ---- Order details (order table)
 
 /** What the manager has typed for one order: actual weights and the money the customer paid. */
 export interface OrderDraft {

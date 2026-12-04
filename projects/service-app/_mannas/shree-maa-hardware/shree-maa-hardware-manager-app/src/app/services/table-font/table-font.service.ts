@@ -8,7 +8,7 @@ import {
 } from '../../pages/home-page/home-page';
 
 /**
- * Text size of the order table (serving-item), changed with the A− / A+ buttons in the order dialog's
+ * Text size of the order table (order-details), changed with the A− / A+ buttons in the order dialog's
  * header and kept on the device. Only the table's rows follow it; the column headings keep their size.
  */
 @Injectable({ providedIn: 'root' })

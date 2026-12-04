@@ -35,13 +35,13 @@ import { TableFontService } from '../../../services/table-font';
  * - "Mark as New" (cancelled orders, the customer asked again): sets status new; the order stays open here.
  */
 @Component({
-  selector: 'app-serving-item',
+  selector: 'app-order-details',
   host: { '(keydown.escape)': 'closeCallout($event)' },
   imports: [DecimalPipe, FormField],
-  templateUrl: './serving-item.component.html',
-  styleUrl: './serving-item.component.scss',
+  templateUrl: './order-details.component.html',
+  styleUrl: './order-details.component.scss',
 })
-export class ServingItemComponent {
+export class OrderDetailsComponent {
   private readonly ordersService = inject(OrdersService);
   private readonly drafts = inject(PriceDraftsService);
   private readonly cdr = inject(ChangeDetectorRef);

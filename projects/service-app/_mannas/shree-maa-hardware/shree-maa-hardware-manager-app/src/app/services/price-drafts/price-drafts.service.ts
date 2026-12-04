@@ -2,7 +2,7 @@ import { Injectable, signal, untracked } from '@angular/core';
 import type { Order, OrderDraft } from '../../pages/home-page/home-page';
 
 /**
- * The actual weights and paid amount the manager types in the serving table, kept per order IN MEMORY ONLY: they survive switching
+ * The actual weights and paid amount the manager types in the order table, kept per order IN MEMORY ONLY: they survive switching
  * between orders, not a reload. Not saved to Firestore yet (that needs the update rule widened).
  */
 @Injectable({ providedIn: 'root' })
