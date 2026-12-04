@@ -39,9 +39,8 @@
     @let paidId = 'paid-' + order.id;
     <tr class="paid">
       <th scope="row"><label [for]="paidId">Paid</label></th>
-      <td></td>
-      <td></td>
-      <td class="num">
+      <!-- Spans the other 3 columns, so the box runs from the Paid label to the right edge. -->
+      <td class="num" colspan="3">
         <input class="money" [id]="paidId" type="number" inputmode="decimal" step="0.01" placeholder="₹"
           [formField]="draftForm.paid" />
         @if (draftForm.paid().invalid()) {

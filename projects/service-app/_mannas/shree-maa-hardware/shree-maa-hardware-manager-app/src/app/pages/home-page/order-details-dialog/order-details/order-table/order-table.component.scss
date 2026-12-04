@@ -96,9 +96,10 @@ table {
   }
 }
 
-/* Paid box: big enough for a finger, 16px text so phones do not zoom in on focus. */
+/* Paid box: the whole width next to the Paid label, big enough for a finger, 16px text so phones do not zoom
+   in on focus. */
 .money {
-  width: 5.5rem;
+  width: 100%;
   min-height: 44px;
   box-sizing: border-box;
   padding: 0 0.5rem;
