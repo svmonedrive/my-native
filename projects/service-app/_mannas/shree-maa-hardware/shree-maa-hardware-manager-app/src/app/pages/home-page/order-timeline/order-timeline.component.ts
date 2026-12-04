@@ -1,13 +1,7 @@
 import { DatePipe, formatDate } from '@angular/common';
 import { Component, LOCALE_ID, computed, inject, output } from '@angular/core';
-import { Order, ORDER_STATUS_LABEL, OrdersService } from '../../../services/orders';
-import { DATE_FORMATS } from '../../../date-formats';
-
-interface DayGroup {
-  key: string;
-  label: string;
-  orders: Order[];
-}
+import { DATE_FORMATS, DayGroup, Order, ORDER_STATUS_LABEL } from '../home-page';
+import { OrdersService } from '../../../services/orders';
 
 /**
  * Every order, pending and completed, as one timeline by the time it was

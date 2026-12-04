@@ -14,17 +14,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormField, form, min } from '@angular/forms/signals';
-import { OrderItem, OrderStatus } from '../../../models/order';
-import { isOpenOrder, Order, OrdersService } from '../../../services/orders';
-import { OrderDraft, PriceDraftsService } from '../../../services/price-drafts';
+import { Callout, Order, OrderDraft, OrderItem, OrderStatus, OVER_TOLERANCE, UnitTotal } from '../home-page';
+import { isOpenOrder, OrdersService } from '../../../services/orders';
+import { PriceDraftsService } from '../../../services/price-drafts';
 import { TableFontService } from '../../../services/table-font';
-
-/** The called-out item row. */
-interface Callout {
-  index: number;
-  /** Row that was tapped: focus goes back to it when the card closes. */
-  row: HTMLElement;
-}
 
 /**
  * The order the manager is working on (inside the order dialog, which shows the name, status, date-time and
@@ -259,9 +252,6 @@ export class ServingItemComponent {
   }
 }
 
-/** How much more than ordered still counts as a right weighing: 0.1 = up to 10% more. */
-const OVER_TOLERANCE = 0.1;
-
 /** Sold by the piece: counted, not weighed, so the callout's box starts with the ordered count. */
 function isPieces(item: OrderItem): boolean {
   return item.unit === 'pcs';
@@ -269,12 +259,6 @@ function isPieces(item: OrderItem): boolean {
 
 function isAmount(n: number | null | undefined): n is number {
   return typeof n === 'number' && Number.isFinite(n);
-}
-
-/** One part of a footer weight total, e.g. { unit: 'kg', text: '43 kg' }. */
-export interface UnitTotal {
-  unit: string;
-  text: string;
 }
 
 /** Quantities added up per unit, kg first ("43 kg", then "15 pcs"); empty array = none. */

@@ -1,13 +1,11 @@
 import { computed, Injectable, signal } from '@angular/core';
-
-/** Device storage for the manager app: one key, add sections to its object (never new keys). */
-const STORAGE_KEY = 'shree_maa_hardware_manager_space';
-
-/** Text size of the order table's rows, in px: default, limits, and how much one tap changes it. */
-const DEFAULT_PX = 18;
-const MIN_PX = 14;
-const MAX_PX = 28;
-const STEP_PX = 2;
+import {
+  STORAGE_KEY,
+  TABLE_FONT_DEFAULT_PX,
+  TABLE_FONT_MAX_PX,
+  TABLE_FONT_MIN_PX,
+  TABLE_FONT_STEP_PX,
+} from '../../pages/home-page/home-page';
 
 /**
  * Text size of the order table (serving-item), changed with the A− / A+ buttons in the order dialog's
@@ -15,20 +13,20 @@ const STEP_PX = 2;
  */
 @Injectable({ providedIn: 'root' })
 export class TableFontService {
-  readonly sizePx = signal(readSize() ?? DEFAULT_PX);
-  readonly canDecrease = computed(() => this.sizePx() > MIN_PX);
-  readonly canIncrease = computed(() => this.sizePx() < MAX_PX);
+  readonly sizePx = signal(readSize() ?? TABLE_FONT_DEFAULT_PX);
+  readonly canDecrease = computed(() => this.sizePx() > TABLE_FONT_MIN_PX);
+  readonly canIncrease = computed(() => this.sizePx() < TABLE_FONT_MAX_PX);
 
   decrease() {
-    this.set(this.sizePx() - STEP_PX);
+    this.set(this.sizePx() - TABLE_FONT_STEP_PX);
   }
 
   increase() {
-    this.set(this.sizePx() + STEP_PX);
+    this.set(this.sizePx() + TABLE_FONT_STEP_PX);
   }
 
   private set(px: number) {
-    this.sizePx.set(Math.min(MAX_PX, Math.max(MIN_PX, px)));
+    this.sizePx.set(Math.min(TABLE_FONT_MAX_PX, Math.max(TABLE_FONT_MIN_PX, px)));
     saveSize(this.sizePx());
   }
 }
@@ -36,7 +34,7 @@ export class TableFontService {
 function readSize(): number | null {
   try {
     const px = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')?.tableFontPx;
-    return typeof px === 'number' && px >= MIN_PX && px <= MAX_PX ? px : null;
+    return typeof px === 'number' && px >= TABLE_FONT_MIN_PX && px <= TABLE_FONT_MAX_PX ? px : null;
   } catch {
     return null;
   }

@@ -1,5 +1,5 @@
 import { Timestamp } from 'firebase/firestore';
-import type { Order } from './orders.service';
+import type { Order } from '../../pages/home-page/home-page';
 
 /**
  * TESTING ONLY: fake completed orders, added to OrdersService.completed (so the timeline shows them)

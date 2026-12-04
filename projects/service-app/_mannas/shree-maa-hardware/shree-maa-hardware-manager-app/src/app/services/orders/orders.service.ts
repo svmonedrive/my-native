@@ -1,20 +1,8 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService, FirestoreService } from 'a-common-lib';
 import { collection, doc, limit, onSnapshot, orderBy, Query, query, Unsubscribe, updateDoc, where, } from 'firebase/firestore';
-import { OrderDoc, OrderStatus } from '../../models/order';
+import { COMPLETED_LIMIT, Order, OrderDoc, OrderStatus } from '../../pages/home-page/home-page';
 import { DUMMY_COMPLETED_ORDERS, SHOW_DUMMY_ORDERS } from './orders.dummy';
-
-export type Order = OrderDoc & { id: string };
-
-/** What the manager sees for each status. */
-export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
-  new: 'New',
-  done: 'Completed',
-  cancelled: 'Cancelled',
-};
-
-/** How many completed / cancelled orders the timeline shows. */
-const COMPLETED_LIMIT = 50;
 
 /**
  * Live order lists for the manager. Two listeners, both without a composite index:

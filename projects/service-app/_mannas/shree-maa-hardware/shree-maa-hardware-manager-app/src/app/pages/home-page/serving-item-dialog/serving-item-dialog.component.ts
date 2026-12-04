@@ -1,19 +1,11 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, linkedSignal, signal, Signal } from '@angular/core';
-import { DATE_FORMATS } from '../../../date-formats';
-import { isOpenOrder, Order, ORDER_STATUS_LABEL, OrdersService } from '../../../services/orders';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { DATE_FORMATS, HISTORY_FLAG, Order, ORDER_STATUS_LABEL, ServingItemDialogData } from '../home-page';
+import { isOpenOrder, OrdersService } from '../../../services/orders';
 import { PriceDraftsService } from '../../../services/price-drafts';
 import { TableFontService } from '../../../services/table-font';
 import { ServingItemComponent } from '../serving-item';
-
-export interface ServingItemDialogData {
-  /** Live order (follows status changes while the dialog is open). */
-  order: Signal<Order | null>;
-}
-
-/** Marks our extra history entry, so Back closes the dialog instead of leaving the page. */
-const HISTORY_FLAG = 'servingItemDialog';
 
 /**
  * Full-screen dialog with one order (phone/tablet): header with ← (back, closes it) on the left,
