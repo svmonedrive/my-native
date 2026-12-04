@@ -1,0 +1,27 @@
+<button type="button" class="menu-button" [attr.aria-label]="name() ? 'Menu, signed in as ' + name() : 'Menu'"
+  aria-haspopup="menu" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+  @if (photo(); as src) {
+  <!-- no-referrer: Google's photo server can refuse requests that carry another site's referrer. -->
+  <img class="avatar" [src]="src" alt="" referrerpolicy="no-referrer" (error)="photoFailed.set(true)" />
+  } @else {
+  {{ initial() || '⋮' }}
+  }
+</button>
+@if (open()) {
+<!-- Invisible, over the whole screen: a tap outside the menu closes it. -->
+<div class="menu-backdrop" aria-hidden="true" (click)="open.set(false)"></div>
+<div class="menu-panel" role="menu">
+  @if (name() || email()) {
+  <div class="menu-user">
+    @if (name()) {
+    <span class="menu-name">{{ name() }}</span>
+    }
+    @if (email()) {
+    <span class="menu-email">{{ email() }}</span>
+    }
+  </div>
+  }
+  <lib-preferences />
+  <button type="button" class="menu-item" role="menuitem" (click)="onSignOut()">Sign out</button>
+</div>
+}

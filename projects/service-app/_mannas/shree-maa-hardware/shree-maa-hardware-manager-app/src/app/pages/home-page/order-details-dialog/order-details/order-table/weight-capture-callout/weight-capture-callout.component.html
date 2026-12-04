@@ -12,7 +12,7 @@
     <label class="callout-label" for="callout-act">Weight</label>
     <span class="callout-field">
       <input #box id="callout-act" class="callout-box" type="text" inputmode="decimal" autocomplete="off"
-        [placeholder]="it.unit" [formField]="w" (beforeinput)="decimalOnly($event)" (keydown.enter)="focusPrice()"
+        [formField]="w" (beforeinput)="decimalOnly($event)" (keydown.enter)="focusPrice()"
         (blur)="refocus($event)" />
       @if (w().invalid()) {
       @for (err of w().errors(); track err.kind) {
@@ -24,7 +24,7 @@
     <label class="callout-label" for="callout-price">Price</label>
     <span class="callout-field">
       <input #priceBox id="callout-price" class="callout-box" type="text" inputmode="decimal" autocomplete="off"
-        [placeholder]="'₹/' + it.unit" [formField]="p" (beforeinput)="decimalOnly($event)"
+        [formField]="p" (beforeinput)="decimalOnly($event)"
         (keydown.enter)="submit()" (blur)="refocus($event)" />
       @if (p().invalid()) {
       @for (err of p().errors(); track err.kind) {

@@ -1,0 +1,94 @@
+/* Top-right corner, over the page (below the order dialog, which is a CDK overlay). */
+.menu-button {
+  position: fixed;
+  z-index: 6;
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  right: calc(env(safe-area-inset-right) + 0.5rem);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border, #d0d0d0);
+  border-radius: 50%;
+  background: var(--color-surface, Canvas);
+  color: var(--color-text, CanvasText);
+  overflow: hidden;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  -webkit-tap-highlight-color: transparent;
+
+  &:active { background: var(--color-border, #d0d0d0); }
+  &:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; }
+}
+
+/* The Google photo fills the round button. */
+.avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+}
+
+/* Under the ⋮ button, right edges lined up. */
+.menu-panel {
+  position: fixed;
+  z-index: 8;
+  top: calc(env(safe-area-inset-top) + 3.25rem);
+  right: calc(env(safe-area-inset-right) + 0.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border, #d0d0d0);
+  border-radius: 10px;
+  background: var(--color-surface, Canvas);
+  color: var(--color-text, CanvasText);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+
+  /* The picker's text and borders in the page's text colour (in the old header they were white). */
+  --prefs-color: var(--color-text, CanvasText);
+}
+
+/* Who is signed in: name, then email in grey; a line under it. */
+.menu-user {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  max-width: 16rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--color-border, #d0d0d0);
+}
+
+.menu-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.menu-email {
+  color: var(--color-muted, #777);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.menu-item {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active { background: color-mix(in srgb, currentColor 18%, transparent); }
+}

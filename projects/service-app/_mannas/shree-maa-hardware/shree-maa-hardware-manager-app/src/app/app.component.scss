@@ -1,14 +1,8 @@
-/* Button in the shell's coloured header (Sign out). */
-.header-button {
-  min-height: 44px;
-  padding: 0 0.9rem;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--color-on-primary, #fff);
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-
-  &:active { background: color-mix(in srgb, currentColor 18%, transparent); }
+/* The whole screen; the routed page fills it (the home page's timeline scrolls inside). */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: 0.75rem;
 }
