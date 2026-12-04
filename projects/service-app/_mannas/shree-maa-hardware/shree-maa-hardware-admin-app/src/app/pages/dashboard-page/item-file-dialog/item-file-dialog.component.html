@@ -1,0 +1,61 @@
+<header class="head" cdkDrag cdkDragHandle cdkDragRootElement=".app-dialog-panel">
+  <h3>{{ item.name_en }}</h3>
+  <button type="button" class="close" aria-label="Close" (click)="close()">&times;</button>
+</header>
+
+@switch (state()) {
+  @case ('loading') {
+    <p class="status">Loading items/{{ item.id }}.json…</p>
+  }
+  @case ('missing') {
+    <p class="status">This item has no file yet (items/{{ item.id }}.json).</p>
+  }
+  @case ('failed') {
+    <p class="status error">Could not load items/{{ item.id }}.json.</p>
+    <div class="actions">
+      <button type="button" class="ghost" (click)="load()">Try again</button>
+    </div>
+  }
+  @case ('ready') {
+    @let f = file()!;
+    <div class="body">
+      @if (f.image) {
+        <img class="picture" [src]="imageSrc(f.image)" [alt]="f.name_en" />
+      }
+      <dl class="fields">
+        <div>
+          <dt>ID</dt>
+          <dd>{{ f.id }}</dd>
+        </div>
+        <div>
+          <dt>Name (English)</dt>
+          <dd>{{ f.name_en || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Name (Bengali)</dt>
+          <dd lang="bn">{{ f.name_bn || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Tags</dt>
+          <dd>
+            @for (t of f.tags; track t) {
+              <span class="tag">#{{ t }}</span>
+            } @empty {
+              —
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Color code</dt>
+          <dd>
+            @if (f.color_code) {
+              <span class="swatch" [style.background]="f.color_code"></span>{{ f.color_code }}
+            } @else {
+              —
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+  }
+}

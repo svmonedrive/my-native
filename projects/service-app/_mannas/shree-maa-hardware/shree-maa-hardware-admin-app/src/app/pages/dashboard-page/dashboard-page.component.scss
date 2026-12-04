@@ -1,1 +1,39 @@
 :host { display: block; padding: 1rem; }
+
+.status { margin: 0; padding: 1rem 0; text-align: center; }
+
+// Two cards side by side on a phone, more as the screen grows.
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: .75rem;
+}
+
+// The whole card is one button (a big touch target); overrides the global text-button look.
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--m-divider);
+  border-left: .35rem solid var(--item-color, var(--m-divider));
+  border-radius: .75rem;
+  color: var(--m-text);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+.picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: color-mix(in srgb, currentColor 40%, transparent);
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.text { padding: .6rem .75rem .75rem; font-size: .95rem; font-weight: 500; }
