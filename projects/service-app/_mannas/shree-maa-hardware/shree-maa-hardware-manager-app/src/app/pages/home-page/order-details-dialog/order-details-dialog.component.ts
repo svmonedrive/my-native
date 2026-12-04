@@ -1,10 +1,11 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { DATE_FORMATS, HISTORY_FLAG, Order, ORDER_STATUS_LABEL, OrderDetailsDialogData } from '../home-page';
+import { DATE_FORMATS, Order, ORDER_STATUS_LABEL, OrderDetailsDialogData } from '../home-page';
 import { isOpenOrder, OrdersService } from '../../../services/orders';
 import { PriceDraftsService } from '../../../services/price-drafts';
 import { TableFontService } from '../../../services/table-font';
+import { openFullScreenDialog } from '../full-screen-dialog';
 import { OrderDetailsComponent } from './order-details';
 
 /**
@@ -15,6 +16,7 @@ import { OrderDetailsComponent } from './order-details';
  */
 @Component({
   selector: 'app-order-details-dialog',
+  host: { class: 'full-screen-dialog-page' },
   imports: [DatePipe, OrderDetailsComponent],
   templateUrl: './order-details-dialog.component.html',
   styleUrl: './order-details-dialog.component.scss',
@@ -56,27 +58,7 @@ export class OrderDetailsDialogComponent {
   }
 }
 
-/**
- * Opens the dialog full screen. Adds a history entry first: Back pops it, the CDK dialog closes on that
- * navigation (closeOnNavigation, default on). Closing with X removes the entry again.
- */
+/** Opens the dialog full screen; the phone's Back button closes it too. */
 export function openOrderDetailsDialog(dialog: Dialog, data: OrderDetailsDialogData): DialogRef<unknown, OrderDetailsDialogComponent> {
-  history.pushState({ ...history.state, [HISTORY_FLAG]: true }, '');
-
-  const ref = dialog.open<unknown, OrderDetailsDialogData, OrderDetailsDialogComponent>(OrderDetailsDialogComponent, {
-    data,
-    panelClass: 'full-screen-dialog',
-    width: '100vw',
-    height: '100dvh',
-    maxWidth: '100vw',
-    maxHeight: '100dvh',
-    ariaLabelledBy: 'order-details-dialog-title',
-    autoFocus: 'dialog',
-  });
-
-  ref.closed.subscribe(() => {
-    // Closed with X / Escape: our entry is still on top, drop it. Closed by Back: it is already gone.
-    if (history.state?.[HISTORY_FLAG]) history.back();
-  });
-  return ref;
+  return openFullScreenDialog(dialog, OrderDetailsDialogComponent, 'order-details-dialog-title', data);
 }

@@ -1,5 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { OrderCreateComponent } from './order-create';
 import { OrderTimelineComponent } from './order-timeline';
 import { openOrderDetailsDialog } from './order-details-dialog';
 import { Order } from './home-page';
@@ -8,7 +9,7 @@ import { OrdersService } from '../../services/orders';
 /** One timeline of all orders; a tapped order opens in a full-screen dialog. */
 @Component({
   selector: 'app-home-page',
-  imports: [OrderTimelineComponent],
+  imports: [OrderCreateComponent, OrderTimelineComponent],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
 })

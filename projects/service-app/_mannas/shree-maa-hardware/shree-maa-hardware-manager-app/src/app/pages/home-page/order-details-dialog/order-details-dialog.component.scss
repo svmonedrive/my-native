@@ -1,45 +1,11 @@
-/* Full screen: fixed header and footer, scrolling body. Size comes from the dialog config (100vw x 100dvh). */
-:host {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: var(--color-surface, Canvas);
-  color: var(--color-text, CanvasText);
-}
+/* Header, body and ← button: .full-screen-dialog-page in styles.scss. */
 
-.head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.25rem;
-  /* Clear of the notch / status bar when the phone puts the page under it. */
-  padding-top: max(0.25rem, env(safe-area-inset-top));
-  border-bottom: 1px solid var(--color-border, #d0d0d0);
-}
-
-/* Name + status, and the order's date-time under them. */
-.title {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
+/* Name + status in one line, the order's date-time under them (in .title). */
 .title-line {
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.625rem;
-
-  h2 {
-    margin: 0;
-    font-size: 1.125rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }
 
 .time {
@@ -61,46 +27,8 @@
   &.cancelled { background: #fde7e9; color: #b3261e; }
 }
 
-/* Header buttons (← on the left, A− / A+ on the right): round, 48px tap targets. */
-.icon-btn {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  font-size: 1.25rem;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-
-  &:active:not(:disabled) { background: color-mix(in srgb, currentColor 12%, transparent); }
-  &:disabled { opacity: 0.35; cursor: default; }
-
-  @media (hover: hover) {
-    &:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent); }
-  }
-
-  /* A− / A+: letters, so a bit smaller and bold. */
-  &.font { font-size: 1rem; font-weight: 700; }
-
-  /* ←: a drawn arrow (thick stroke), not the thin text glyph. */
-  &.back {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-  }
-}
-
-.body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 1rem;
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
-}
+/* A− / A+ (right of the title): letters, so a bit smaller and bold. */
+.icon-btn.font { font-size: 1rem; font-weight: 700; }
 
 /* The footer takes over the bottom safe area when it is shown. */
 .body:has(+ .foot) { padding-bottom: 1rem; }

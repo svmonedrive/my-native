@@ -1,0 +1,22 @@
+/* Top-right, just left of the round menu button (44px wide, 0.5rem from the edge) with a 0.5rem gap;
+   same height, a filled blue pill. */
+.create-order {
+  position: fixed;
+  z-index: 6;
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  right: calc(env(safe-area-inset-right) + 0.5rem + 44px + 0.5rem);
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-primary, #2563eb);
+  color: var(--color-on-primary, #fff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  -webkit-tap-highlight-color: transparent;
+
+  &:active { filter: brightness(0.9); }
+  &:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; }
+}

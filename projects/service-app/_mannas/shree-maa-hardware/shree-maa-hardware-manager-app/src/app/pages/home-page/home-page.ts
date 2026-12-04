@@ -88,9 +88,6 @@ export interface OrderDetailsDialogData {
   order: Signal<Order | null>;
 }
 
-/** Marks the dialog's extra history entry, so Back closes the dialog instead of leaving the page. */
-export const HISTORY_FLAG = 'orderDetailsDialog';
-
 // ---- Order details (order table)
 
 /** What the manager has typed for one order: actual weights, prices and the money the customer paid. */
