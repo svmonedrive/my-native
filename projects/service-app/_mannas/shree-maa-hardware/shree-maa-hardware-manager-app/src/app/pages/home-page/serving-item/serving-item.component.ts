@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
@@ -15,9 +15,8 @@ import {
 } from '@angular/core';
 import { FormField, form, min } from '@angular/forms/signals';
 import { OrderItem, OrderStatus } from '../../../models/order';
-import { isOpenOrder, Order, ORDER_STATUS_LABEL, OrdersService } from '../../../services/orders';
-import { isPaidEntered, OrderDraft, PriceDraftsService } from '../../../services/price-drafts';
-import { DATE_FORMATS } from '../../../date-formats';
+import { isOpenOrder, Order, OrdersService } from '../../../services/orders';
+import { OrderDraft, PriceDraftsService } from '../../../services/price-drafts';
 import { TableFontService } from '../../../services/table-font';
 
 /** The called-out item row. */
@@ -28,8 +27,8 @@ interface Callout {
 }
 
 /**
- * The order the manager is working on: customer, item table (Item, Est. Weight, Act. Weight, Price, Cal. Price)
- * and "Mark as done". Est. Weight = what the customer ordered. Act. Weight = what the manager weighed.
+ * The order the manager is working on (inside the order dialog, which shows the name, status, date-time and
+ * "Mark as done"): call button, item table (Item, Est. Weight, Act. Weight, Price, Cal. Price). Est. Weight = what the customer ordered. Act. Weight = what the manager weighed.
  * Price (per kg / per piece): where it comes from is not decided yet, so "—" for now (`unitPrices`).
  * Cal. Price = Price x Act. Weight, or Est. Weight until it is weighed.
  * Tapping an item row calls it out: the screen goes dark and hazy and a card near the top of the screen (clear
@@ -37,7 +36,7 @@ interface Callout {
  * ordered count for pieces). The green Done (or Enter) puts the box's value in the table; the ✕ on the card's
  * corner or Escape closes it without changing the table (tapping the haze does nothing).
  * Footer rows: Total (weights per unit, sum of Cal. Price); Paid (money received). Act. weights and Paid are
- * kept in memory per order by PriceDraftsService, not saved. "Mark as done" stays disabled until Paid is typed.
+ * kept in memory per order by PriceDraftsService, not saved (the dialog's "Mark as done" waits for Paid).
  * Right end of the phone number row, no question asked (only the status label changes):
  * - "Cancel order" (new orders): sets status cancelled, then emits `cancelled` (the dialog closes on it);
  * - "Mark as New" (cancelled orders, the customer asked again): sets status new; the order stays open here.
@@ -45,53 +44,37 @@ interface Callout {
 @Component({
   selector: 'app-serving-item',
   host: { '(keydown.escape)': 'closeCallout($event)' },
-  imports: [DatePipe, DecimalPipe, FormField],
+  imports: [DecimalPipe, FormField],
   templateUrl: './serving-item.component.html',
   styleUrl: './serving-item.component.scss',
 })
 export class ServingItemComponent {
-  protected readonly formats = DATE_FORMATS;
-  protected readonly statusLabel = ORDER_STATUS_LABEL;
   private readonly ordersService = inject(OrdersService);
   private readonly drafts = inject(PriceDraftsService);
   private readonly cdr = inject(ChangeDetectorRef);
   /** Text size of the table rows (A− / A+ in the order dialog), kept on the device. */
   protected readonly tableFont = inject(TableFontService);
 
-  /** `null` = nothing picked yet. */
-  readonly order = input<Order | null>(null);
-  /** false when the caller already shows the name, status and date-time (timeline card, dialog). */
-  readonly showHeader = input(true);
-  /** false when the caller shows "Mark as done" itself (the dialog puts it in its footer). */
-  readonly showActions = input(true);
+  readonly order = input.required<Order>();
   /** The order was cancelled (saved). */
   readonly cancelled = output<void>();
 
   /** The live order object changes on every snapshot; this only changes when another order is shown. */
-  private readonly orderId = computed(() => this.order()?.id ?? null);
+  private readonly orderId = computed(() => this.order().id);
 
-  /** Still to be served (new): Cancel order and Mark as done show only then. */
-  protected readonly isOpen = computed(() => {
-    const order = this.order();
-    return order ? isOpenOrder(order) : false;
-  });
+  /** Still to be served (new): Cancel order shows only then. */
+  protected readonly isOpen = computed(() => isOpenOrder(this.order()));
 
-  protected readonly saving = signal(false);
   /** Cancel order / Mark as New being saved. */
   protected readonly changingStatus = signal(false);
   /** Cancel order / Mark as New failed. Cleared whenever another order is shown. */
-  protected readonly statusError = linkedSignal<string | null, string | null>({
-    source: this.orderId,
-    computation: () => null,
-  });
-  /** Cleared whenever another order is shown. */
-  protected readonly saveError = linkedSignal<string | null, string | null>({
+  protected readonly statusError = linkedSignal<string, string | null>({
     source: this.orderId,
     computation: () => null,
   });
 
   /** The called-out item row (`null` = none). Cleared whenever another order is shown. */
-  protected readonly callout = linkedSignal<string | null, Callout | null>({
+  protected readonly callout = linkedSignal<string, Callout | null>({
     source: this.orderId,
     computation: () => null,
   });
@@ -112,7 +95,7 @@ export class ServingItemComponent {
    */
   protected readonly calloutCheck = computed((): 'ok' | 'off' => {
     const c = this.callout();
-    const item = c ? this.order()?.items[c.index] : undefined;
+    const item = c ? this.order().items[c.index] : undefined;
     const a = this.calloutValue().act;
     if (!item || !isAmount(a)) return 'off';
     // Small epsilon: 40 x 1.1 is 44.000000000000004 in floating point, 44 must still pass.
@@ -120,24 +103,21 @@ export class ServingItemComponent {
   });
 
   /** Actual weights and Paid; loaded from the drafts whenever another order is shown. */
-  protected readonly draft = linkedSignal<string | null, OrderDraft>({
+  protected readonly draft = linkedSignal<string, OrderDraft>({
     source: this.orderId,
-    computation: () => {
-      const order = untracked(this.order);
-      return order ? this.drafts.get(order) : { actWeights: [], paid: null };
-    },
+    computation: () => this.drafts.get(untracked(this.order)),
   });
 
   /**
    * Price per kg / per piece, one per item (same order as `Order.items`); null = not known.
    * The source is not decided yet, so all null for now: load them here when it is.
    */
-  protected readonly unitPrices = computed<(number | null)[]>(() => (this.order()?.items ?? []).map(() => null));
+  protected readonly unitPrices = computed<(number | null)[]>(() => this.order().items.map(() => null));
 
   /** Act. Weight per item as the table shows it (set by the callout's Done), null = not done yet. */
   protected readonly actWeights = computed(() => {
     const typed = this.draft().actWeights;
-    return (this.order()?.items ?? []).map((_, i) => {
+    return this.order().items.map((_, i) => {
       const a = typed[i];
       return isAmount(a) ? a : null;
     });
@@ -146,7 +126,7 @@ export class ServingItemComponent {
   /** Weight used for the price: Act. Weight once weighed, else Est. Weight. */
   private readonly weights = computed(() => {
     const act = this.actWeights();
-    return (this.order()?.items ?? []).map((item, i) => act[i] ?? item.qty);
+    return this.order().items.map((item, i) => act[i] ?? item.qty);
   });
 
   /** Cal. Price per row: price x weight; null while the row has no price. */
@@ -163,7 +143,7 @@ export class ServingItemComponent {
    * estWeight / actWeight: kg and pieces added up apart, e.g. "43 kg · 15 pcs" (shown grey; [] = none).
    */
   protected readonly totals = computed(() => {
-    const items = this.order()?.items ?? [];
+    const items = this.order().items;
     const act = this.actWeights();
     let price: number | null = null;
     for (const c of this.calcPrices()) if (c !== null) price = (price ?? 0) + c;
@@ -180,9 +160,6 @@ export class ServingItemComponent {
     };
   });
 
-  /** "Mark as done" is enabled only once a Paid amount (0 or more) is typed. */
-  protected readonly paidEntered = computed(() => isPaidEntered(this.draft()));
-
   protected readonly draftForm = form(this.draft, (d) => {
     min(d.paid, 0, { message: 'Paid cannot be negative.' });
   });
@@ -192,13 +169,13 @@ export class ServingItemComponent {
     effect(() => {
       const id = this.orderId();
       const draft = this.draft();
-      if (id) untracked(() => this.drafts.set(id, draft));
+      untracked(() => this.drafts.set(id, draft));
     });
 
   }
 
   protected openCallout(index: number, event: Event) {
-    const item = this.order()?.items[index];
+    const item = this.order().items[index];
     if (!item) return;
     // The box starts with what the table has; for pieces not done yet, with the ordered count.
     const current = this.actWeights()[index];
@@ -278,18 +255,6 @@ export class ServingItemComponent {
       return false;
     } finally {
       this.changingStatus.set(false);
-    }
-  }
-
-  protected async markDone(order: Order) {
-    this.saving.set(true);
-    this.saveError.set(null);
-    try {
-      await this.ordersService.setStatus(order.id, 'done');
-    } catch (e) {
-      this.saveError.set(e instanceof Error ? e.message : String(e));
-    } finally {
-      this.saving.set(false);
     }
   }
 }

@@ -1,4 +1,4 @@
-/* Buttons in the shell's coloured header (layout toggle, Sign out). */
+/* Button in the shell's coloured header (Sign out). */
 .header-button {
   min-height: 44px;
   padding: 0 0.9rem;
@@ -12,5 +12,3 @@
 
   &:active { background: color-mix(in srgb, currentColor 18%, transparent); }
 }
-
-.header-button + .header-button { margin-left: 0.5rem; }

@@ -1,4 +1,4 @@
-/* Fills the shell's content column; the layout inside scrolls per panel. */
+/* Fills the shell's content column; the timeline scrolls inside it. */
 :host {
   display: flex;
   flex-direction: column;
@@ -6,6 +6,19 @@
   min-height: 0;
 }
 
-app-panel-layout { flex: 1; }
+/* Scrolls as one; no bounce into the header. */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Phone width at most: on a wide screen the column sits in the middle, while the scrolling area (and its
+   scrollbar) stays full width. */
+.column {
+  max-width: 720px;
+  margin: 0 auto;
+}
 
 .error { color: #b3261e; }

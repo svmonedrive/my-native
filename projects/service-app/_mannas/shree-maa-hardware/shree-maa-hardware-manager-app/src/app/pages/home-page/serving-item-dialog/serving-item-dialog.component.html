@@ -26,8 +26,7 @@
 
 <div class="body">
   @if (current) {
-    <app-serving-item class="content" [order]="current" [showHeader]="false" [showActions]="false"
-      (cancelled)="dialogRef.close()" />
+    <app-serving-item class="content" [order]="current" (cancelled)="dialogRef.close()" />
   } @else {
     <p class="muted">This order is no longer available.</p>
   }

@@ -1,16 +1,7 @@
-<!-- fill: the shell does not scroll; the routed page gets the full height (home page = panels or timeline). -->
+<!-- fill: the shell does not scroll; the routed page gets the full height (home page = timeline). -->
 <lib-app-shell [titleKey]="titleKey" [fill]="true">
   <ng-template #headerActions>
     @if (auth.user()) {
-      <!-- Switch the home page between split (3 panels) and stack (timeline); kept on the device. -->
-      <button
-        type="button"
-        class="header-button"
-        [title]="layout.layout() === 'split' ? 'Showing 3 panels: tap for the timeline' : 'Showing the timeline: tap for 3 panels'"
-        (click)="layout.toggle()"
-      >
-        {{ layout.layout() === 'split' ? '▥ Split' : '☰ Stack' }}
-      </button>
       <button type="button" class="header-button" (click)="logout()">Sign out</button>
     }
   </ng-template>

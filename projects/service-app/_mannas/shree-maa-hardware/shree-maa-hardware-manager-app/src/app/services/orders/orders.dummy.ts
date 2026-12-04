@@ -2,8 +2,8 @@ import { Timestamp } from 'firebase/firestore';
 import type { Order } from './orders.service';
 
 /**
- * TESTING ONLY: fake completed orders, added to OrdersService.completed (so the completed panel and the
- * timeline both show them) while SHOW_DUMMY_ORDERS is true. They exist only in the browser (nothing in
+ * TESTING ONLY: fake completed orders, added to OrdersService.completed (so the timeline shows them)
+ * while SHOW_DUMMY_ORDERS is true. They exist only in the browser (nothing in
  * Firestore). Set it to false before deploying; delete this file and its use in orders.service.ts when done.
  */
 export const SHOW_DUMMY_ORDERS = true;

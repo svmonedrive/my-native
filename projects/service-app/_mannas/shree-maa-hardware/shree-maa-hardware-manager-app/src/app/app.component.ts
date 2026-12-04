@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { AppShellComponent, AuthService } from 'a-common-lib';
-import { LayoutService } from './services/layout';
 
 @Component({
   imports: [RouterOutlet, AppShellComponent],
@@ -12,7 +11,6 @@ import { LayoutService } from './services/layout';
 export class AppComponent {
   protected readonly titleKey = 'service.shree-maa-hardware-manager.name';
   protected readonly auth = inject(AuthService);
-  protected readonly layout = inject(LayoutService);
   private readonly router = inject(Router);
 
   protected async logout() {

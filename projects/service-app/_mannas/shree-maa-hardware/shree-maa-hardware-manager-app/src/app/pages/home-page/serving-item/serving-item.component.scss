@@ -1,13 +1,5 @@
 :host { display: block; }
 
-header {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-
-  h3 { margin: 0; }
-}
-
 .meta {
   margin: 0.5rem 0 1rem;
   display: flex;
@@ -54,8 +46,6 @@ header {
 
   &.mark-new { --btn: var(--color-primary, #2563eb); }
 }
-
-.time { color: var(--color-muted, #777); font-size: 0.875rem; }
 
 table {
   width: 100%;
@@ -133,35 +123,6 @@ table {
   color: #b3261e;
   font-size: 0.75rem;
   white-space: normal;
-}
-
-.status {
-  padding: 0 0.5rem;
-  border-radius: 999px;
-  background: #e3f2fd;
-  font-size: 0.8rem;
-
-  &.done { background: #e6f4ea; }
-  &.cancelled { background: #fde7e9; color: #b3261e; }
-}
-
-/* Full width on phones (easy thumb reach); its own width from 600px up. */
-.mark-done {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 1.25rem;
-  border: 0;
-  border-radius: 6px;
-  background: var(--color-primary, #2563eb);
-  color: var(--color-on-primary, #fff);
-  font: inherit;
-  cursor: pointer;
-
-  -webkit-tap-highlight-color: transparent;
-
-  &:disabled { opacity: 0.6; cursor: default; }
-
-  @media (min-width: 600px) { width: auto; }
 }
 
 .muted { color: var(--color-muted, #777); }

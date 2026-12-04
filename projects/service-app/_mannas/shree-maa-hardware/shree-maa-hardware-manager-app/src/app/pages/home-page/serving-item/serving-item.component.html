@@ -1,17 +1,8 @@
-@if (order(); as order) {
-@if (showHeader()) {
-<header>
-  <h3>{{ order.customerName }}</h3>
-  <span class="status" [class]="order.status">{{ statusLabel[order.status] }}</span>
-</header>
-}
+@let order = this.order();
 <p class="meta">
   <a class="call" [href]="'tel:' + order.customerPhone" [attr.aria-label]="'Call ' + order.customerName">
     📞 {{ order.customerPhone }}
   </a>
-  @if (showHeader()) {
-  <span class="time">{{ order.createdAt.toDate() | date: formats.fullDateTime }}</span>
-  }
   @if (isOpen()) {
   <button type="button" class="status-btn cancel-order" [disabled]="changingStatus()" (click)="cancelOrder(order)">
     {{ changingStatus() ? 'Cancelling…' : '✕ Cancel order' }}
@@ -89,14 +80,6 @@
   </tfoot>
 </table>
 
-@if (showActions() && isOpen()) {
-<button type="button" class="mark-done" [disabled]="saving() || !paidEntered()" (click)="markDone(order)">
-  {{ saving() ? 'Saving…' : 'Mark as done' }}
-</button>
-}
-@if (showActions() && saveError(); as err) {
-<p class="error">Could not save: {{ err }}</p>
-}
 @if (callout(); as c) {
 @let item = order.items[c.index];
 @let w = calloutForm.act;
@@ -122,7 +105,4 @@
     <button type="button" class="callout-done" (click)="doneCallout()">✓ Done</button>
   </div>
 </div>
-}
-} @else {
-<p class="muted">Pick a pending order to see it here.</p>
 }

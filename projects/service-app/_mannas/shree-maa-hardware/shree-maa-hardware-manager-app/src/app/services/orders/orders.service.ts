@@ -13,7 +13,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   cancelled: 'Cancelled',
 };
 
-/** How many completed orders the right panel shows. */
+/** How many completed / cancelled orders the timeline shows. */
 const COMPLETED_LIMIT = 50;
 
 /**

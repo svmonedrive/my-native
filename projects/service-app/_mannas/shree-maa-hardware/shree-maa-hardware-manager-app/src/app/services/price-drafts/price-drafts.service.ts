@@ -33,7 +33,7 @@ export class PriceDraftsService {
   }
 }
 
-export function isPaidEntered(draft: OrderDraft | undefined): boolean {
+function isPaidEntered(draft: OrderDraft | undefined): boolean {
   const paid = draft?.paid;
   return typeof paid === 'number' && Number.isFinite(paid) && paid >= 0;
 }
