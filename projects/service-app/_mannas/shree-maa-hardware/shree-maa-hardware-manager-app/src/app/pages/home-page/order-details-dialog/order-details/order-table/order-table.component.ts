@@ -167,7 +167,10 @@ export class OrderTableComponent {
     this.weightCallout()?.focusBox();
   }
 
-  /** Done: weight and price go into the table (null clears one), then the card closes. */
+  /**
+   * Done: weight and price go into the table, then the card closes. An emptied weight box clears the price too
+   * (item left out of the order: no Price or Cal. Price left on the row).
+   */
   protected saveCallout(value: CalloutValues) {
     const c = this.callout();
     if (!c) return;
@@ -175,7 +178,7 @@ export class OrderTableComponent {
       const actWeights = [...d.actWeights];
       const prices = [...d.prices];
       actWeights[c.index] = value.act;
-      prices[c.index] = value.price;
+      prices[c.index] = value.act === null ? null : value.price;
       return { ...d, actWeights, prices };
     });
     this.closeCallout();

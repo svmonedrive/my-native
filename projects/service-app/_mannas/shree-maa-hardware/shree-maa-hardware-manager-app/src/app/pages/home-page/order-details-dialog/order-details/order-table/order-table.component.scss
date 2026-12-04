@@ -179,6 +179,11 @@ tr.item {
   /* Act. Weight filled in: its last 3 cells (Act. Weight, Price, Cal. Price) go light green. */
   &.filled .done-cell {
     background: #dcfce7;
+
+    /* Weighed / counted but no price (empty or 0): the Price and Cal. Price cells go red, to be filled in. */
+    &.no-price {
+      background: #fecaca;
+    }
   }
 
   /* Weighed: the Est. Weight is no longer a to-do, so it stops moving and goes plain text colour. */

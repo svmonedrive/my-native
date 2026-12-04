@@ -17,10 +17,11 @@
       <td class="fit">{{ item.name }} <span class="est">{{ item.qty }} {{ item.unit }}</span></td>
       <td class="num done-cell fit" [class.muted]="act == null">{{ act == null ? '00.000' : act + ' ' + item.unit }}</td>
       @let unitPrice = unitPrices()[i];
-      <td class="num done-cell fit" [class.muted]="unitPrice === null">{{ unitPrice === null ? '00.00' : (unitPrice | number:
+      <td class="num done-cell fit" [class.muted]="unitPrice === null"
+        [class.no-price]="act != null && !unitPrice">{{ unitPrice === null ? '00.00' : (unitPrice | number:
         '1.2-2') }}</td>
       @let calc = calcPrices()[i];
-      <td class="num done-cell" [class.muted]="calc === null">{{ calc === null ? '00.00' : (calc | number: '1.2-2') }}</td>
+      <td class="num done-cell" [class.muted]="calc === null" [class.no-price]="act != null && !unitPrice">{{ calc === null ? '00.00' : (calc | number: '1.2-2') }}</td>
     </tr>
     }
   </tbody>
