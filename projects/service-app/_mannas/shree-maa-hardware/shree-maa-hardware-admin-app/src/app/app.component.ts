@@ -33,7 +33,7 @@ export class AppComponent {
 
   protected readonly navTabs: NavTab[] = [
     { label: 'Dashboard', path: 'dashboard' },
-    { label: 'Stock details', path: 'stock-details' },
+    { label: 'Lot details', path: 'stock-details' },
     { label: 'Item details', path: 'item-details' },
   ];
 
