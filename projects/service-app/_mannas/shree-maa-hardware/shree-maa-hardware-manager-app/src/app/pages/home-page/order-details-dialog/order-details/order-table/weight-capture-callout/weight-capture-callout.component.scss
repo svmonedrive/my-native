@@ -1,0 +1,170 @@
+/* The whole screen behind the callout card: dimmed and blurred. Tapping it does nothing (close with ✕ / Done). */
+.haze {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgb(0 0 0 / 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: haze-in 150ms ease;
+}
+
+/* Fixed a little below the top of the screen, centred, rounded: always clear of a phone's keyboard.
+   Two rows: name | est. weight, then act. weight box | Done. */
+.callout-card {
+  position: fixed;
+  z-index: 11;
+  top: calc(env(safe-area-inset-top) + 5rem);
+  left: 50%;
+  width: min(40rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  /* Fixed size: A− / A+ change the table only, not this card. */
+  font-size: 1.125rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 14px;
+  background: var(--color-surface, Canvas);
+  color: var(--color-text, CanvasText);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+  transform: translateX(-50%);
+  animation: callout-in 150ms ease;
+}
+
+/* Round ✕ sitting on the card's top-left corner. Small to look at, 44px to tap (the ::before area). */
+.callout-close {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  /* White ring: stands out against both the dark backdrop and the card. */
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #444;
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  transform: translate(-40%, -40%);
+  -webkit-tap-highlight-color: transparent;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+
+  &:active { background: #222; }
+  &:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; }
+}
+
+.callout-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The est. weight follows the name with the row's small gap; a long name shrinks (cut with "…"). */
+.callout-name {
+  flex: 0 1 auto;
+  /* Clear of the ✕ on the card's top-left corner. */
+  margin-left: 0.75rem;
+  min-width: 0;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.callout-est {
+  flex: none;
+  white-space: nowrap;
+  font-size: 1.15em;
+  font-weight: 700;
+  /* Act. Weight not right yet (none, less, or too much more): red, gently zooming in and out. */
+  display: inline-block;
+  color: #dc2626;
+  animation: est-pulse 1s ease-in-out infinite;
+
+  /* Equal, or up to 10% more: steady green. */
+  &.ok {
+    color: #16a34a;
+    animation: none;
+  }
+}
+
+@keyframes est-pulse {
+  50% { transform: scale(1.15); }
+}
+
+/* Second row: the box takes the width Done leaves; the error (negative weight) shows under it. */
+.callout-field {
+  flex: 1;
+  min-width: 0;
+
+}
+
+/* Act. Weight box: big enough for a finger, big digits (easy to check the weight just typed); at least 16px so
+   phones do not zoom in on focus. */
+.weight-box {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 0.5rem;
+  border: 1px solid var(--color-border, #d0d0d0);
+  border-radius: 6px;
+  background: var(--color-surface, Canvas);
+  color: inherit;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: right;
+
+  &:focus { outline: 2px solid var(--color-primary, #2563eb); outline-offset: -1px; }
+  &.ng-invalid, &[aria-invalid='true'] { border-color: #b3261e; }
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+  color: #b3261e;
+  font-size: 0.75rem;
+  white-space: normal;
+}
+
+/* Green, big enough for a thumb. */
+.callout-done {
+  flex: none;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 10px;
+  background: #16a34a;
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active { background: #15803d; }
+  &:focus-visible { outline: 2px solid #15803d; outline-offset: 2px; }
+}
+
+@keyframes haze-in {
+  from { opacity: 0; }
+}
+
+@keyframes callout-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-0.75rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No zooming: the red colour alone still says it. */
+  .haze, .callout-card, .callout-est { animation: none; }
+}

@@ -1,0 +1,94 @@
+import { Component, computed, DestroyRef, ElementRef, inject, input, linkedSignal, output, viewChild } from '@angular/core';
+import { FormField, form, min } from '@angular/forms/signals';
+import { OrderItem, OVER_TOLERANCE } from '../../../../home-page';
+
+/**
+ * Called-out item row, for typing its Act. Weight: the screen goes dark and hazy and a card near the top of the
+ * screen (clear of a phone's keyboard) shows the item and its Est. Weight, then the Act. Weight box.
+ * The green Done (or Enter) emits `done` with the box's value (null = empty box); the ✕ on the card's corner or
+ * Escape emits `closed` (tapping the haze does nothing). The parent removes the card on either.
+ * The parent calls `focusBox()` during the tap that opens it, so phones bring up the number pad.
+ */
+@Component({
+  selector: 'app-weight-capture-callout',
+  host: { '(keydown.escape)': 'onEscape($event)' },
+  imports: [FormField],
+  templateUrl: './weight-capture-callout.component.html',
+  styleUrl: './weight-capture-callout.component.scss',
+})
+export class WeightCaptureCalloutComponent {
+  readonly item = input.required<OrderItem>();
+  /** What the box starts with (null = empty). */
+  readonly initial = input<number | null>(null);
+  /** Done / Enter: the box's value (null = empty box). */
+  readonly done = output<number | null>();
+  /** ✕ / Escape: nothing changes. */
+  readonly closed = output<void>();
+
+  private readonly box = viewChild.required<ElementRef<HTMLInputElement>>('box');
+  private destroyed = false;
+
+  /** What is in the box. */
+  protected readonly value = linkedSignal(() => ({ act: this.initial() }));
+  protected readonly weightForm = form(this.value, (v) => {
+    min(v.act, 0, { message: 'Weight cannot be negative.' });
+  });
+
+  /**
+   * The box's value against the item's Est. Weight, for the est. weight colour:
+   * 'ok' (steady green) = equal, or up to OVER_TOLERANCE (10%) more;
+   * 'off' (red, zooming in and out) = empty, less, or more than that.
+   */
+  protected readonly check = computed((): 'ok' | 'off' => {
+    const qty = this.item().qty;
+    const a = this.value().act;
+    if (!isAmount(a)) return 'off';
+    // Small epsilon: 40 x 1.1 is 44.000000000000004 in floating point, 44 must still pass.
+    return a >= qty && a <= qty * (1 + OVER_TOLERANCE) + 1e-9 ? 'ok' : 'off';
+  });
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+  }
+
+  /**
+   * Focus the box, a value already in it selected (typing replaces it). Phones (iOS Safari, Android Chrome)
+   * only open the keyboard for a focus() made during the tap itself, so the parent calls this right then.
+   */
+  focusBox() {
+    const box = this.box().nativeElement;
+    box.focus();
+    box.select();
+  }
+
+  /**
+   * A tap anywhere on the haze or the card (✕, Done) must not take focus out of the box: stop the mousedown
+   * from moving focus (the tap's click still runs, so ✕ / Done still work).
+   */
+  protected keepFocus(event: MouseEvent) {
+    if (event.target !== this.box().nativeElement) event.preventDefault();
+  }
+
+  /** Focus left the box anyway (Tab, the phone's own UI): put it back while the card is open. */
+  protected refocus() {
+    setTimeout(() => {
+      if (!this.destroyed) this.box().nativeElement.focus();
+    });
+  }
+
+  protected submit() {
+    if (this.weightForm.act().invalid()) return;
+    const a = this.value().act;
+    this.done.emit(isAmount(a) ? a : null);
+  }
+
+  /** Stopped here so Escape does not also close the order dialog. */
+  protected onEscape(event: Event) {
+    event.stopPropagation();
+    this.closed.emit();
+  }
+}
+
+function isAmount(n: number | null | undefined): n is number {
+  return typeof n === 'number' && Number.isFinite(n);
+}

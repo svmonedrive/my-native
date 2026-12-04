@@ -63,28 +63,6 @@
 </table>
 
 @if (callout(); as c) {
-@let item = order.items[c.index];
-@let w = calloutForm.act;
-@let actId = 'act-' + order.id + '-' + c.index;
-<div class="haze" aria-hidden="true" (mousedown)="keepActFocus($event)"></div>
-<div class="callout-card" role="dialog" [attr.aria-label]="item.name" (mousedown)="keepActFocus($event)">
-  <button type="button" class="callout-close" aria-label="Close" (click)="cancelCallout()">✕</button>
-  <div class="callout-row">
-    <span class="callout-name">{{ item.name }}</span>
-    <span class="callout-est" [class.ok]="calloutCheck() === 'ok'">{{ item.qty }} {{ item.unit }}</span>
-  </div>
-  <div class="callout-row">
-    <span class="callout-field">
-      <input #actInput class="money" [id]="actId" type="number" inputmode="decimal" step="0.001"
-        [placeholder]="item.unit" [attr.aria-label]="'Actual weight of ' + item.name + ' in ' + item.unit"
-        [formField]="w" (keydown.enter)="doneCallout()" (blur)="refocusAct()" />
-      @if (w().invalid()) {
-      @for (err of w().errors(); track err.kind) {
-      <span class="field-error">{{ err.message }}</span>
-      }
-      }
-    </span>
-    <button type="button" class="callout-done" (click)="doneCallout()">✓ Done</button>
-  </div>
-</div>
+<app-weight-capture-callout [item]="order.items[c.index]" [initial]="c.initial" (done)="saveWeight($event)"
+  (closed)="closeCallout()" />
 }

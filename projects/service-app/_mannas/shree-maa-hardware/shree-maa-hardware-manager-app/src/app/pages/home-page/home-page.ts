@@ -101,11 +101,13 @@ export interface OrderDraft {
   paid: number | null;
 }
 
-/** The called-out item row. */
+/** The called-out item row (order-table's weight-capture-callout). */
 export interface Callout {
   index: number;
   /** Row that was tapped: focus goes back to it when the card closes. */
   row: HTMLElement;
+  /** What the card's Act. Weight box starts with (null = empty). */
+  initial: number | null;
 }
 
 /** One part of a footer weight total, e.g. { unit: 'kg', text: '43 kg' }. */
