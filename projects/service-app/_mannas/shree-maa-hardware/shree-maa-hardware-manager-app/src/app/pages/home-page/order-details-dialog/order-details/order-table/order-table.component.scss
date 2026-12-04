@@ -65,35 +65,51 @@ table {
     }
   }
 
-  /* Total row: bold, a heavier line above it, no line below. */
+  /* Footer: Labour (heavy line above, under the items), Total (bold, thin line above), Paid. No lines below. */
   tfoot {
 
     th,
     td {
-      border-top: 2px solid var(--color-border, #d0d0d0);
       border-bottom: 0;
-      font-weight: 700;
+      font-weight: 400;
       font-size: inherit;
       color: inherit;
+    }
+
+    th {
+      font-weight: 600;
+    }
+
+    tr:first-child {
+
+      th,
+      td {
+        border-top: 2px solid var(--color-border, #d0d0d0);
+      }
+    }
+
+    /* Labour cost: a light grey band, all normal weight (its label too). */
+    .labour {
+
+      th,
+      td {
+        background: #f3f4f6;
+        font-weight: 400;
+      }
+    }
+
+    .total {
+
+      th,
+      td {
+        border-top: 1px solid var(--color-border, #d0d0d0);
+        font-weight: 700;
+      }
     }
 
     /* Act. Weight total (kg and pcs done so far): green, like the filled rows. */
     .act-total {
       color: #15803d;
-    }
-
-    /* Paid: an input row under Total, normal weight, no second heavy line. */
-    .paid {
-
-      th,
-      td {
-        border-top: 0;
-        font-weight: 400;
-      }
-
-      th {
-        font-weight: 600;
-      }
     }
   }
 

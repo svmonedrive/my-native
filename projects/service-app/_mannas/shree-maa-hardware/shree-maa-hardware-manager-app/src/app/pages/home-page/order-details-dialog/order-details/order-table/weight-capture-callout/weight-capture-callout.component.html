@@ -1,5 +1,6 @@
 @let it = item();
-@let w = weightForm.act;
+@let w = calloutForm.act;
+@let p = calloutForm.price;
 <div class="haze" aria-hidden="true" (mousedown)="keepFocus($event)"></div>
 <div class="callout-card" role="dialog" [attr.aria-label]="it.name" (mousedown)="keepFocus($event)">
   <button type="button" class="callout-close" aria-label="Close" (click)="closed.emit()">✕</button>
@@ -7,11 +8,11 @@
     <span class="callout-name">{{ it.name }}</span>
     <span class="callout-est" [class.ok]="check() === 'ok'">{{ it.qty }} {{ it.unit }}</span>
   </div>
-  <div class="callout-row">
+  <div class="callout-inputs">
+    <label class="callout-label" for="callout-act">Weight</label>
     <span class="callout-field">
-      <input #box class="weight-box" type="number" inputmode="decimal" step="0.001" [placeholder]="it.unit"
-        [attr.aria-label]="'Actual weight of ' + it.name + ' in ' + it.unit" [formField]="w"
-        (keydown.enter)="submit()" (blur)="refocus()" />
+      <input #box id="callout-act" class="callout-box" type="number" inputmode="decimal" step="0.001"
+        [placeholder]="it.unit" [formField]="w" (keydown.enter)="focusPrice()" (blur)="refocus($event)" />
       @if (w().invalid()) {
       @for (err of w().errors(); track err.kind) {
       <span class="field-error">{{ err.message }}</span>
@@ -19,5 +20,15 @@
       }
     </span>
     <button type="button" class="callout-done" (click)="submit()">✓ Done</button>
+    <label class="callout-label" for="callout-price">Price</label>
+    <span class="callout-field">
+      <input #priceBox id="callout-price" class="callout-box" type="number" inputmode="decimal" step="0.01"
+        [placeholder]="'₹/' + it.unit" [formField]="p" (keydown.enter)="submit()" (blur)="refocus($event)" />
+      @if (p().invalid()) {
+      @for (err of p().errors(); track err.kind) {
+      <span class="field-error">{{ err.message }}</span>
+      }
+      }
+    </span>
   </div>
 </div>

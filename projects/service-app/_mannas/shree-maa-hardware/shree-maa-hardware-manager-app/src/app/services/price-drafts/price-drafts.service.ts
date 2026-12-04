@@ -2,7 +2,7 @@ import { Injectable, signal, untracked } from '@angular/core';
 import type { Order, OrderDraft } from '../../pages/home-page/home-page';
 
 /**
- * The actual weights and paid amount the manager types in the order table, kept per order IN MEMORY ONLY: they survive switching
+ * The actual weights, prices and paid amount the manager types in the order table, kept per order IN MEMORY ONLY: they survive switching
  * between orders, not a reload. Not saved to Firestore yet (that needs the update rule widened).
  */
 @Injectable({ providedIn: 'root' })
@@ -10,9 +10,9 @@ export class PriceDraftsService {
   /** A signal, so the order dialog's footer button follows what is typed in the table. */
   private readonly drafts = signal<ReadonlyMap<string, OrderDraft>>(new Map());
 
-  /** What was typed for this order, or nothing weighed or paid. Not tracked: a starting value for the form. */
+  /** What was typed for this order, or nothing weighed, priced or paid. Not tracked: a starting value for the form. */
   get(order: Order): OrderDraft {
-    return untracked(this.drafts).get(order.id) ?? { actWeights: order.items.map(() => null), paid: null };
+    return untracked(this.drafts).get(order.id) ?? { actWeights: order.items.map(() => null), prices: order.items.map(() => null), paid: null };
   }
 
   set(orderId: string, draft: OrderDraft) {

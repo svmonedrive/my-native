@@ -93,10 +93,12 @@ export const HISTORY_FLAG = 'orderDetailsDialog';
 
 // ---- Order details (order table)
 
-/** What the manager has typed for one order: actual weights and the money the customer paid. */
+/** What the manager has typed for one order: actual weights, prices and the money the customer paid. */
 export interface OrderDraft {
   /** Actual weight per item (same order as `Order.items`, in the item's unit); null = not weighed yet. */
   actWeights: (number | null)[];
+  /** Price per kg / per piece per item (same order as `Order.items`), typed in the callout; null = not given. */
+  prices: (number | null)[];
   /** Rupees received, whole rupees only (no paise). */
   paid: number | null;
 }
@@ -106,8 +108,14 @@ export interface Callout {
   index: number;
   /** Row that was tapped: focus goes back to it when the card closes. */
   row: HTMLElement;
-  /** What the card's Act. Weight box starts with (null = empty). */
-  initial: number | null;
+  /** What the card's boxes start with. */
+  initial: CalloutValues;
+}
+
+/** The weight-capture-callout's two boxes: Act. Weight and Price (null = empty box). */
+export interface CalloutValues {
+  act: number | null;
+  price: number | null;
 }
 
 /** One part of a footer weight total, e.g. { unit: 'kg', text: '43 kg' }. */
@@ -118,3 +126,6 @@ export interface UnitTotal {
 
 /** How much more than ordered still counts as a right weighing: 0.1 = up to 10% more. */
 export const OVER_TOLERANCE = 0.1;
+
+/** Labour cost: rupees per 100 kg, on the order's kg items (pieces are not counted). */
+export const LABOUR_RATE_PER_100KG = 14;

@@ -10,7 +10,7 @@
 }
 
 /* Fixed a little below the top of the screen, centred, rounded: always clear of a phone's keyboard.
-   Two rows: name | est. weight, then act. weight box | Done. */
+   Name | est. weight, then the Weight and Price boxes with Done beside them. */
 .callout-card {
   position: fixed;
   z-index: 11;
@@ -102,16 +102,30 @@
   50% { transform: scale(1.15); }
 }
 
-/* Second row: the box takes the width Done leaves; the error (negative weight) shows under it. */
-.callout-field {
-  flex: 1;
-  min-width: 0;
-
+/* Label | box | Done: the Weight row, the Price row under it; Done spans both rows, the boxes take the width
+   the labels and Done leave. */
+.callout-inputs {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-/* Act. Weight box: big enough for a finger, big digits (easy to check the weight just typed); at least 16px so
-   phones do not zoom in on focus. */
-.weight-box {
+.callout-label {
+  /* Clear of the ✕ on the card's top-left corner, lined up with the name. */
+  margin-left: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* A box with its error (negative value) under it. */
+.callout-field {
+  min-width: 0;
+}
+
+/* Act. Weight and Price boxes: big enough for a finger, big digits (easy to check what was just typed); at least
+   16px so phones do not zoom in on focus. */
+.callout-box {
   width: 100%;
   min-height: 44px;
   box-sizing: border-box;
@@ -137,9 +151,10 @@
   white-space: normal;
 }
 
-/* Green, big enough for a thumb. */
+/* Green, big enough for a thumb, beside both boxes. */
 .callout-done {
-  flex: none;
+  grid-row: span 2;
+  align-self: stretch;
   min-height: 48px;
   padding: 0 1rem;
   border: 0;

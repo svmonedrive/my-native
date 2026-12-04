@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, computed, effect, inject, input, linkedSignal, untracked, viewChild } from '@angular/core';
 import { FormField, form, min, validate } from '@angular/forms/signals';
-import { Callout, Order, OrderDraft, OrderItem, UnitTotal } from '../../../home-page';
+import { Callout, CalloutValues, LABOUR_RATE_PER_100KG, Order, OrderDraft, OrderItem, UnitTotal } from '../../../home-page';
 import { PriceDraftsService } from '../../../../../services/price-drafts';
 import { TableFontService } from '../../../../../services/table-font';
 import { WeightCaptureCalloutComponent } from './weight-capture-callout';
@@ -9,11 +9,14 @@ import { WeightCaptureCalloutComponent } from './weight-capture-callout';
 /**
  * The order's item table: Item, Act. Weight, Price, Cal. Price.
  * Est. Weight = what the customer ordered, shown in red after the item name. Act. Weight = what the manager weighed.
- * Price (per kg / per piece): where it comes from is not decided yet, so "—" for now (`unitPrices`).
+ * Price (per kg / per piece): typed in the callout for now (`unitPrices`).
+ * Cells not filled yet show grey zeros: 00.000 for Act. Weight, 00.00 for Price and Cal. Price.
  * Cal. Price = Price x Act. Weight, or Est. Weight until it is weighed.
- * Tapping an item row calls it out (`app-weight-capture-callout`): its box starts with the row's Act. Weight, or
- * the ordered count for pieces; Done puts the box's value in the table, ✕ / Escape leave the table as it was.
- * Footer rows: Total (weights per unit, sum of Cal. Price); Paid (money received). Act. weights and Paid are
+ * Tapping an item row calls it out (`app-weight-capture-callout`): its weight box starts with the row's Act. Weight,
+ * or the ordered count for pieces, its price box with the row's Price; Done puts both values in the table,
+ * ✕ / Escape leave the table as it was.
+ * Footer rows: Labour (₹14 per 100 kg of the kg items weighed so far); Total (weights per unit, Labour + sum of Cal. Price);
+ * Paid (money received). Act. weights, prices and Paid are
  * kept in memory per order by PriceDraftsService, not saved (the dialog's "Mark as done" waits for Paid).
  */
 @Component({
@@ -42,7 +45,7 @@ export class OrderTableComponent {
   /** The open callout card: focused during the tap that opens it. */
   private readonly weightCallout = viewChild(WeightCaptureCalloutComponent);
 
-  /** Actual weights and Paid; loaded from the drafts whenever another order is shown. */
+  /** Actual weights, prices and Paid; loaded from the drafts whenever another order is shown. */
   protected readonly draft = linkedSignal<string, OrderDraft>({
     source: this.orderId,
     computation: () => this.drafts.get(untracked(this.order)),
@@ -50,9 +53,15 @@ export class OrderTableComponent {
 
   /**
    * Price per kg / per piece, one per item (same order as `Order.items`); null = not known.
-   * The source is not decided yet, so all null for now: load them here when it is.
+   * Typed in the callout for now (the lot-file source is not decided yet).
    */
-  protected readonly unitPrices = computed<(number | null)[]>(() => this.order().items.map(() => null));
+  protected readonly unitPrices = computed(() => {
+    const typed = this.draft().prices;
+    return this.order().items.map((_, i) => {
+      const p = typed[i];
+      return isAmount(p) ? p : null;
+    });
+  });
 
   /** Act. Weight per item as the table shows it (set by the callout's Done), null = not done yet. */
   protected readonly actWeights = computed(() => {
@@ -78,15 +87,31 @@ export class OrderTableComponent {
     });
   });
 
+  /** Labour rate shown in the footer row's label. */
+  protected readonly labourRate = LABOUR_RATE_PER_100KG;
+
   /**
-   * Table footer. price: sum of the Cal. Prices that are there (null = no prices yet).
+   * Labour cost: the kg items' Act. Weights x ₹14 / 100 kg. Starts at 0 and grows as each item is weighed
+   * (items not weighed yet count nothing).
+   */
+  protected readonly labourCost = computed(() => {
+    const act = this.actWeights();
+    let kg = 0;
+    this.order().items.forEach((item, i) => {
+      if (item.unit === 'kg') kg += act[i] ?? 0;
+    });
+    return (kg * LABOUR_RATE_PER_100KG) / 100;
+  });
+
+  /**
+   * Table footer. price: Labour cost plus the Cal. Prices that are there.
    * actWeight: kg and pieces added up apart, e.g. "43 kg · 15 pcs" ([] = none).
    */
   protected readonly totals = computed(() => {
     const items = this.order().items;
     const act = this.actWeights();
-    let price: number | null = null;
-    for (const c of this.calcPrices()) if (c !== null) price = (price ?? 0) + c;
+    let price = this.labourCost();
+    for (const c of this.calcPrices()) if (c !== null) price += c;
 
     const actEntries: [string, number][] = [];
     items.forEach((item, i) => {
@@ -129,8 +154,11 @@ export class OrderTableComponent {
   protected openCallout(index: number, event: Event) {
     const item = this.order().items[index];
     if (!item) return;
-    // The box starts with what the table has; for pieces not done yet, with the ordered count.
-    const initial = this.actWeights()[index] ?? (isPieces(item) ? item.qty : null);
+    // The boxes start with what the table has; the weight for pieces not done yet, with the ordered count.
+    const initial = {
+      act: this.actWeights()[index] ?? (isPieces(item) ? item.qty : null),
+      price: this.unitPrices()[index],
+    };
     this.callout.set({ index, row: event.currentTarget as HTMLElement, initial });
 
     // Phones only open the keyboard for a focus() made during the tap itself: draw the card now and focus its
@@ -139,14 +167,16 @@ export class OrderTableComponent {
     this.weightCallout()?.focusBox();
   }
 
-  /** Done: the value goes into the table (null clears it), then the card closes. */
-  protected saveWeight(value: number | null) {
+  /** Done: weight and price go into the table (null clears one), then the card closes. */
+  protected saveCallout(value: CalloutValues) {
     const c = this.callout();
     if (!c) return;
     this.draft.update((d) => {
       const actWeights = [...d.actWeights];
-      actWeights[c.index] = value;
-      return { ...d, actWeights };
+      const prices = [...d.prices];
+      actWeights[c.index] = value.act;
+      prices[c.index] = value.price;
+      return { ...d, actWeights, prices };
     });
     this.closeCallout();
   }

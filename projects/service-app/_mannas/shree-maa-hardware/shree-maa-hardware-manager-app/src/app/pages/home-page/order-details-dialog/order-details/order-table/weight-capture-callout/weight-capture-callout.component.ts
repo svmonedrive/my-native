@@ -1,12 +1,13 @@
 import { Component, computed, DestroyRef, ElementRef, inject, input, linkedSignal, output, viewChild } from '@angular/core';
 import { FormField, form, min } from '@angular/forms/signals';
-import { OrderItem, OVER_TOLERANCE } from '../../../../home-page';
+import { CalloutValues, OrderItem, OVER_TOLERANCE } from '../../../../home-page';
 
 /**
- * Called-out item row, for typing its Act. Weight: the screen goes dark and hazy and a card near the top of the
- * screen (clear of a phone's keyboard) shows the item and its Est. Weight, then the Act. Weight box.
- * The green Done (or Enter) emits `done` with the box's value (null = empty box); the ✕ on the card's corner or
- * Escape emits `closed` (tapping the haze does nothing). The parent removes the card on either.
+ * Called-out item row, for typing its Act. Weight and Price: the screen goes dark and hazy and a card near the top
+ * of the screen (clear of a phone's keyboard) shows the item and its Est. Weight, then the Act. Weight box and,
+ * under it, the Price box (per kg / per piece). Enter in the weight box moves to the price box.
+ * The green Done (or Enter in the price box) emits `done` with both values (null = empty box); the ✕ on the card's
+ * corner or Escape emits `closed` (tapping the haze does nothing). The parent removes the card on either.
  * The parent calls `focusBox()` during the tap that opens it, so phones bring up the number pad.
  */
 @Component({
@@ -18,20 +19,22 @@ import { OrderItem, OVER_TOLERANCE } from '../../../../home-page';
 })
 export class WeightCaptureCalloutComponent {
   readonly item = input.required<OrderItem>();
-  /** What the box starts with (null = empty). */
-  readonly initial = input<number | null>(null);
-  /** Done / Enter: the box's value (null = empty box). */
-  readonly done = output<number | null>();
+  /** What the boxes start with (null = empty). */
+  readonly initial = input<CalloutValues>({ act: null, price: null });
+  /** Done / Enter in the price box: both boxes' values (null = empty box). */
+  readonly done = output<CalloutValues>();
   /** ✕ / Escape: nothing changes. */
   readonly closed = output<void>();
 
   private readonly box = viewChild.required<ElementRef<HTMLInputElement>>('box');
+  private readonly priceBox = viewChild.required<ElementRef<HTMLInputElement>>('priceBox');
   private destroyed = false;
 
-  /** What is in the box. */
-  protected readonly value = linkedSignal(() => ({ act: this.initial() }));
-  protected readonly weightForm = form(this.value, (v) => {
+  /** What is in the boxes. */
+  protected readonly value = linkedSignal<CalloutValues>(() => ({ ...this.initial() }));
+  protected readonly calloutForm = form(this.value, (v) => {
     min(v.act, 0, { message: 'Weight cannot be negative.' });
+    min(v.price, 0, { message: 'Price cannot be negative.' });
   });
 
   /**
@@ -59,25 +62,35 @@ export class WeightCaptureCalloutComponent {
     this.box().nativeElement.focus();
   }
 
-  /**
-   * A tap anywhere on the haze or the card (✕, Done) must not take focus out of the box: stop the mousedown
-   * from moving focus (the tap's click still runs, so ✕ / Done still work).
-   */
-  protected keepFocus(event: MouseEvent) {
-    if (event.target !== this.box().nativeElement) event.preventDefault();
+  /** Enter in the weight box: on to the price box. */
+  protected focusPrice() {
+    this.priceBox().nativeElement.focus();
   }
 
-  /** Focus left the box anyway (Tab, the phone's own UI): put it back while the card is open. */
-  protected refocus() {
+  /**
+   * A tap anywhere on the haze or the card (✕, Done) must not take focus out of the boxes: stop the mousedown
+   * from moving focus (the tap's click still runs, so ✕ / Done still work). A tap on either box moves to it.
+   */
+  protected keepFocus(event: MouseEvent) {
+    if (!this.isBox(event.target)) event.preventDefault();
+  }
+
+  /** Focus left a box, not for the other box (Tab out, the phone's own UI): put it back while the card is open. */
+  protected refocus(event: FocusEvent) {
+    const left = event.target as HTMLInputElement;
     setTimeout(() => {
-      if (!this.destroyed) this.box().nativeElement.focus();
+      if (!this.destroyed && !this.isBox(document.activeElement)) left.focus();
     });
   }
 
   protected submit() {
-    if (this.weightForm.act().invalid()) return;
-    const a = this.value().act;
-    this.done.emit(isAmount(a) ? a : null);
+    if (this.calloutForm().invalid()) return;
+    const { act, price } = this.value();
+    this.done.emit({ act: isAmount(act) ? act : null, price: isAmount(price) ? price : null });
+  }
+
+  private isBox(el: EventTarget | null): boolean {
+    return el === this.box().nativeElement || el === this.priceBox().nativeElement;
   }
 
   /** Stopped here so Escape does not also close the order dialog. */

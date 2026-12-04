@@ -15,18 +15,23 @@
       (click)="openCallout(i, $event)" (keydown.enter)="openCallout(i, $event)"
       (keydown.space)="$event.preventDefault(); openCallout(i, $event)" [class.filled]="act != null">
       <td class="fit">{{ item.name }} <span class="est">{{ item.qty }} {{ item.unit }}</span></td>
-      <td class="num done-cell fit" [class.muted]="act == null">{{ act == null ? '—' : act + ' ' + item.unit }}</td>
+      <td class="num done-cell fit" [class.muted]="act == null">{{ act == null ? '00.000' : act + ' ' + item.unit }}</td>
       @let unitPrice = unitPrices()[i];
-      <td class="num done-cell fit" [class.muted]="unitPrice === null">{{ unitPrice === null ? '—' : (unitPrice | number:
+      <td class="num done-cell fit" [class.muted]="unitPrice === null">{{ unitPrice === null ? '00.00' : (unitPrice | number:
         '1.2-2') }}</td>
       @let calc = calcPrices()[i];
-      <td class="num done-cell" [class.muted]="calc === null">{{ calc === null ? '—' : (calc | number: '1.2-2') }}</td>
+      <td class="num done-cell" [class.muted]="calc === null">{{ calc === null ? '00.00' : (calc | number: '1.2-2') }}</td>
     </tr>
     }
   </tbody>
   @let t = totals();
   <tfoot>
-    <tr>
+    <tr class="labour">
+      <th scope="row">Labour cost</th>
+      <td class="muted" colspan="2">₹{{ labourRate }}/100 kg</td>
+      <td class="num">{{ labourCost() | number: '1.2-2' }}</td>
+    </tr>
+    <tr class="total">
       <th scope="row">Total</th>
       <td class="num" [class.act-total]="t.actWeight.length" [class.muted]="!t.actWeight.length">
         @for (part of t.actWeight; track part.unit; let first = $first) {
@@ -34,7 +39,7 @@
         } @empty { — }
       </td>
       <td></td>
-      <td class="num">{{ t.price === null ? '—' : (t.price | number: '1.2-2') }}</td>
+      <td class="num">{{ t.price | number: '1.2-2' }}</td>
     </tr>
     @let paidId = 'paid-' + order.id;
     <tr class="paid">
@@ -54,6 +59,6 @@
 </table>
 
 @if (callout(); as c) {
-<app-weight-capture-callout [item]="order.items[c.index]" [initial]="c.initial" (done)="saveWeight($event)"
+<app-weight-capture-callout [item]="order.items[c.index]" [initial]="c.initial" (done)="saveCallout($event)"
   (closed)="closeCallout()" />
 }
