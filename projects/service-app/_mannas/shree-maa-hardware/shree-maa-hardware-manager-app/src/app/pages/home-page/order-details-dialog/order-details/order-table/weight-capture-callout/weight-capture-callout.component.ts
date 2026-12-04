@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, ElementRef, inject, input, linkedSignal, output, viewChild } from '@angular/core';
-import { FormField, form, min } from '@angular/forms/signals';
+import { FormField, form, validate } from '@angular/forms/signals';
 import { CalloutValues, OrderItem, OVER_TOLERANCE } from '../../../../home-page';
 
 /**
@@ -9,6 +9,9 @@ import { CalloutValues, OrderItem, OVER_TOLERANCE } from '../../../../home-page'
  * The green Done (or Enter in the price box) emits `done` with both values (null = empty box); the ✕ on the card's
  * corner or Escape emits `closed` (tapping the haze does nothing). The parent removes the card on either.
  * The parent calls `focusBox()` during the tap that opens it, so phones bring up the number pad.
+ * The boxes are text boxes (inputmode="decimal"), not type="number": the form holds exactly what was typed, so it
+ * never rewrites the box mid-edit (a number box reads "12." back as 12, and the rewrite threw the cursor to the
+ * start). Only digits and one "." can be typed; the text becomes a number on Done.
  */
 @Component({
   selector: 'app-weight-capture-callout',
@@ -30,11 +33,15 @@ export class WeightCaptureCalloutComponent {
   private readonly priceBox = viewChild.required<ElementRef<HTMLInputElement>>('priceBox');
   private destroyed = false;
 
-  /** What is in the boxes. */
-  protected readonly value = linkedSignal<CalloutValues>(() => ({ ...this.initial() }));
+  /** What is in the boxes, as typed. */
+  protected readonly value = linkedSignal(() => {
+    const { act, price } = this.initial();
+    return { act: toText(act), price: toText(price) };
+  });
   protected readonly calloutForm = form(this.value, (v) => {
-    min(v.act, 0, { message: 'Weight cannot be negative.' });
-    min(v.price, 0, { message: 'Price cannot be negative.' });
+    // Only digits and "." get in, so the one bad text left is a lone ".".
+    validate(v.act, ({ value }) => (parseAmount(value()) === undefined ? notANumber : undefined));
+    validate(v.price, ({ value }) => (parseAmount(value()) === undefined ? notANumber : undefined));
   });
 
   /**
@@ -44,8 +51,8 @@ export class WeightCaptureCalloutComponent {
    */
   protected readonly check = computed((): 'ok' | 'off' => {
     const qty = this.item().qty;
-    const a = this.value().act;
-    if (!isAmount(a)) return 'off';
+    const a = parseAmount(this.value().act);
+    if (a == null) return 'off';
     // Small epsilon: 40 x 1.1 is 44.000000000000004 in floating point, 44 must still pass.
     return a >= qty && a <= qty * (1 + OVER_TOLERANCE) + 1e-9 ? 'ok' : 'off';
   });
@@ -60,6 +67,20 @@ export class WeightCaptureCalloutComponent {
    */
   focusBox() {
     this.box().nativeElement.focus();
+  }
+
+  /**
+   * Only digits and one "." get into a box: the text it would have after this input is checked, and anything
+   * else ("-", "e", a second ".", a pasted "12,5") is not let in. beforeinput, not keydown: phone keyboards send
+   * keydown without the real key.
+   */
+  protected decimalOnly(event: InputEvent) {
+    if (!event.data) return;
+    const box = event.target as HTMLInputElement;
+    const start = box.selectionStart ?? box.value.length;
+    const end = box.selectionEnd ?? start;
+    const next = box.value.slice(0, start) + event.data + box.value.slice(end);
+    if (!/^\d*\.?\d*$/.test(next)) event.preventDefault();
   }
 
   /** Enter in the weight box: on to the price box. */
@@ -86,7 +107,7 @@ export class WeightCaptureCalloutComponent {
   protected submit() {
     if (this.calloutForm().invalid()) return;
     const { act, price } = this.value();
-    this.done.emit({ act: isAmount(act) ? act : null, price: isAmount(price) ? price : null });
+    this.done.emit({ act: parseAmount(act) ?? null, price: parseAmount(price) ?? null });
   }
 
   private isBox(el: EventTarget | null): boolean {
@@ -100,6 +121,16 @@ export class WeightCaptureCalloutComponent {
   }
 }
 
-function isAmount(n: number | null | undefined): n is number {
-  return typeof n === 'number' && Number.isFinite(n);
+const notANumber = { kind: 'number', message: 'Enter a number.' };
+
+/** A value for a box: "" for none. */
+function toText(n: number | null): string {
+  return n === null ? '' : String(n);
+}
+
+/** A box's text as a number: null = empty, undefined = not a number (a lone "."). */
+function parseAmount(text: string): number | null | undefined {
+  if (text.trim() === '') return null;
+  const n = Number(text);
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
 }
