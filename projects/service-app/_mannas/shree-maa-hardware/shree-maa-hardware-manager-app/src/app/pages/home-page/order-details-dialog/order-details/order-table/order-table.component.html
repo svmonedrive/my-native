@@ -3,7 +3,6 @@
   <thead>
     <tr>
       <th>Item<br />Name</th>
-      <th class="num">Est.<br />Weight</th>
       <th class="num">Act.<br />Weight</th>
       <th class="num">Price<br />₹/Kg</th>
       <th class="num">Cal.<br />Price</th>
@@ -15,8 +14,7 @@
     <tr class="item" tabindex="0" [attr.aria-haspopup]="item.unit === 'pcs' ? null : 'dialog'"
       (click)="openCallout(i, $event)" (keydown.enter)="openCallout(i, $event)"
       (keydown.space)="$event.preventDefault(); openCallout(i, $event)" [class.filled]="act != null">
-      <td>{{ item.name }}</td>
-      <td class="num">{{ item.qty }} {{ item.unit }}</td>
+      <td>{{ item.name }} <span class="est">{{ item.qty }} {{ item.unit }}</span></td>
       <td class="num done-cell" [class.muted]="act == null">{{ act == null ? '—' : act + ' ' + item.unit }}</td>
       @let unitPrice = unitPrices()[i];
       <td class="num done-cell" [class.muted]="unitPrice === null">{{ unitPrice === null ? '—' : (unitPrice | number:
@@ -30,11 +28,6 @@
   <tfoot>
     <tr>
       <th scope="row">Total</th>
-      <td class="num muted">
-        @for (part of t.estWeight; track part.unit; let first = $first) {
-        @if (!first) { · }{{ part.text }}
-        } @empty { — }
-      </td>
       <td class="num" [class.act-total]="t.actWeight.length" [class.muted]="!t.actWeight.length">
         @for (part of t.actWeight; track part.unit; let first = $first) {
         @if (!first) { · }{{ part.text }}
@@ -46,7 +39,6 @@
     @let paidId = 'paid-' + order.id;
     <tr class="paid">
       <th scope="row"><label [for]="paidId">Paid</label></th>
-      <td></td>
       <td></td>
       <td></td>
       <td class="num">

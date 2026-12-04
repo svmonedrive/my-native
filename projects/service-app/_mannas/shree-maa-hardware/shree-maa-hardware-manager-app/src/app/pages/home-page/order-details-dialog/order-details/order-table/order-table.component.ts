@@ -7,8 +7,8 @@ import { TableFontService } from '../../../../../services/table-font';
 import { WeightCaptureCalloutComponent } from './weight-capture-callout';
 
 /**
- * The order's item table: Item, Est. Weight, Act. Weight, Price, Cal. Price.
- * Est. Weight = what the customer ordered. Act. Weight = what the manager weighed.
+ * The order's item table: Item, Act. Weight, Price, Cal. Price.
+ * Est. Weight = what the customer ordered, shown in red after the item name. Act. Weight = what the manager weighed.
  * Price (per kg / per piece): where it comes from is not decided yet, so "—" for now (`unitPrices`).
  * Cal. Price = Price x Act. Weight, or Est. Weight until it is weighed.
  * Tapping an item row calls it out (`app-weight-capture-callout`): its box starts with the row's Act. Weight, or
@@ -80,7 +80,7 @@ export class OrderTableComponent {
 
   /**
    * Table footer. price: sum of the Cal. Prices that are there (null = no prices yet).
-   * estWeight / actWeight: kg and pieces added up apart, e.g. "43 kg · 15 pcs" (shown grey; [] = none).
+   * actWeight: kg and pieces added up apart, e.g. "43 kg · 15 pcs" ([] = none).
    */
   protected readonly totals = computed(() => {
     const items = this.order().items;
@@ -95,7 +95,6 @@ export class OrderTableComponent {
     });
     return {
       price,
-      estWeight: sumByUnit(items.map((item) => [item.unit, item.qty])),
       actWeight: sumByUnit(actEntries),
     };
   });
