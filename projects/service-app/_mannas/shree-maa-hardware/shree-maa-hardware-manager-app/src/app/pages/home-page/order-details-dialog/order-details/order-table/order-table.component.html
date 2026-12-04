@@ -14,10 +14,10 @@
     <tr class="item" tabindex="0" [attr.aria-haspopup]="item.unit === 'pcs' ? null : 'dialog'"
       (click)="openCallout(i, $event)" (keydown.enter)="openCallout(i, $event)"
       (keydown.space)="$event.preventDefault(); openCallout(i, $event)" [class.filled]="act != null">
-      <td>{{ item.name }} <span class="est">{{ item.qty }} {{ item.unit }}</span></td>
-      <td class="num done-cell" [class.muted]="act == null">{{ act == null ? '—' : act + ' ' + item.unit }}</td>
+      <td class="fit">{{ item.name }} <span class="est">{{ item.qty }} {{ item.unit }}</span></td>
+      <td class="num done-cell fit" [class.muted]="act == null">{{ act == null ? '—' : act + ' ' + item.unit }}</td>
       @let unitPrice = unitPrices()[i];
-      <td class="num done-cell" [class.muted]="unitPrice === null">{{ unitPrice === null ? '—' : (unitPrice | number:
+      <td class="num done-cell fit" [class.muted]="unitPrice === null">{{ unitPrice === null ? '—' : (unitPrice | number:
         '1.2-2') }}</td>
       @let calc = calcPrices()[i];
       <td class="num done-cell" [class.muted]="calc === null">{{ calc === null ? '—' : (calc | number: '1.2-2') }}</td>

@@ -45,13 +45,19 @@ table {
     white-space: nowrap;
   }
 
-  /* Est. Weight (what the customer ordered), written after the item name in red. */
+  /* Item, Act. Weight and Price columns only as wide as their content: width 1% shrinks them, nowrap keeps
+     each on one line. Cal. Price takes the rest. */
+  td.fit { width: 1%; white-space: nowrap; }
+
+  /* Est. Weight (what the customer ordered), in red on its own line under the item name, at the right end. */
   /* A gentle, endless zoom in/out so it catches the eye (off for people who turn motion down). */
   .est {
-    display: inline-block;
+    display: block;
+    width: fit-content;
+    margin-left: auto;
     color: #b3261e;
     white-space: nowrap;
-    transform-origin: left center;
+    transform-origin: right center;
     animation: est-pulse 1.6s ease-in-out infinite;
 
     @media (prefers-reduced-motion: reduce) {
