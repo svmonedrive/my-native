@@ -1,6 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { CdkTableModule } from '@angular/cdk/table';
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ConfirmDialogService, ProgressBarComponent } from 'a-common-lib';
 
@@ -10,7 +11,7 @@ import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredI
 
 @Component({
   selector: 'app-item-details-table',
-  imports: [CdkTableModule, CdkDropList, CdkDrag, CdkDragHandle, ProgressBarComponent],
+  imports: [CdkTableModule, CdkDropList, CdkDrag, CdkDragHandle, ProgressBarComponent, DecimalPipe],
   templateUrl: './item-details-table.component.html',
   styleUrl: './item-details-table.component.scss',
 })
@@ -24,7 +25,7 @@ export class ItemDetailsTableComponent {
   private readonly dialog = inject(Dialog);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
-  protected readonly columns = ['index', 'id', 'name_en','tags', 'image', 'actions'];
+  protected readonly columns = ['index', 'id', 'name_en', 'tags', 'image', 'price', 'actions'];
   protected readonly imageSrc = imageSrc;
   protected readonly trackById = (_: number, item: StoredItem) => item.id;
 

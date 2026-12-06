@@ -64,6 +64,13 @@
           }
         </td>
       </ng-container>
+      <ng-container cdkColumnDef="price">
+        <th cdk-header-cell *cdkHeaderCellDef class="num">Price</th>
+        <td cdk-cell *cdkCellDef="let item" class="num">
+          Rs. {{ item.currentPrice | number: '1.2-2' }}/-
+          <s class="previous-price" title="Previous price">Rs. {{ item.previousPrice | number: '1.2-2' }}/-</s>
+        </td>
+      </ng-container>
       <ng-container cdkColumnDef="actions">
         <th cdk-header-cell *cdkHeaderCellDef class="actions">
           <button type="button" class="primary" [disabled]="reordering()" (click)="openAddDialog()">Add item</button>
