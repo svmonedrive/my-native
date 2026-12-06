@@ -78,6 +78,11 @@
       <td cdk-cell *cdkCellDef="let item">{{ item.giAdded ? 'Yes' : 'No' }}</td>
       <td cdk-footer-cell *cdkFooterCellDef></td>
     </ng-container>
+    <ng-container cdkColumnDef="gstAdded">
+      <th cdk-header-cell *cdkHeaderCellDef>GST Added</th>
+      <td cdk-cell *cdkCellDef="let item">{{ item.gstAdded ? 'Yes' : 'No' }}</td>
+      <td cdk-footer-cell *cdkFooterCellDef></td>
+    </ng-container>
     <ng-container cdkColumnDef="actions">
       <th cdk-header-cell *cdkHeaderCellDef class="actions"><button type="button" class="ghost"
           (click)="openAddDialog()" [disabled]="!stock.selectedLot()">Add item</button></th>

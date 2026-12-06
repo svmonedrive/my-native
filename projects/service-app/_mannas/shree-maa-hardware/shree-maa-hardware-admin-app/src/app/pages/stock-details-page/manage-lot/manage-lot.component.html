@@ -26,9 +26,6 @@
       }
     </dl>
     <div class="info-actions">
-      <button type="button" [class.primary]="sellPrice.options().includeGst" [attr.aria-pressed]="sellPrice.options().includeGst" (click)="sellPrice.toggleGst()">
-        GST: {{ sellPrice.options().includeGst ? 'On' : 'Off' }}
-      </button>
       <button type="button" (click)="openEditDialog()">Edit</button>
       <button type="button" class="danger" (click)="deleteLot()" [disabled]="!github.hasToken() || status.saving()">Delete</button>
     </div>

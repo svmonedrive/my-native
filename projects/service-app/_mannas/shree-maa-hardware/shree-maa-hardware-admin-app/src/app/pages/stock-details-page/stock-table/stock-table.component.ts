@@ -31,7 +31,7 @@ export class StockTableComponent {
   private readonly sellPrice = inject(SellPriceService);
   protected readonly details = inject(ItemDetailsService);
 
-  protected readonly columns = ['index', 'giAdded', 'name', 'quantity', 'price', 'sellPrice', 'actions'];
+  protected readonly columns = ['index', 'giAdded', 'gstAdded', 'name', 'quantity', 'price', 'sellPrice', 'actions'];
   /** Quantities are summed per unit (kg and pc cannot be added together). */
   protected readonly totals = computed(() => {
     const byUnit = new Map<string, number>();
@@ -47,12 +47,12 @@ export class StockTableComponent {
   protected readonly sellPrices = computed(() => {
     if (!this.calculated()) return {};
     return Object.fromEntries(
-      this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info(), this.sellPrice.options()).map((b) => [b.itemId, b]),
+      this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info()).map((b) => [b.itemId, b]),
     );
   });
   /** Why the sell prices may be wrong (see SellPriceService.lotWarnings); shown once Sell Price is pressed. */
   protected readonly warnings = computed(() =>
-    this.calculated() ? this.sellPrice.lotWarnings(this.stock.items(), this.stock.info(), this.sellPrice.options()) : [],
+    this.calculated() ? this.sellPrice.lotWarnings(this.stock.items(), this.stock.info()) : [],
   );
   /** Sums of the final sell amounts and of the neutral costs; derived on the fly, never stored. Null until Sell Price is calculated. */
   protected readonly sellTotals = computed(() => {

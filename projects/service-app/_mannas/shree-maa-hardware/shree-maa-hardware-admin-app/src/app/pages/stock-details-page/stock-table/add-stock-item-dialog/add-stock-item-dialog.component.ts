@@ -9,14 +9,14 @@ import { StockService } from '../../../../stock/stock.service';
 import { ItemDetailsService, StoredItem } from '../../../item-details-page/item-details-table/add-item-details-dialog';
 
 /** What the dialog returns: the picked item (id + its English name, kept as a fallback) and the row's figures. */
-export type NewItem = { itemId: string; name: string; quantity: number; unit: StockUnit; price: number; giAdded: boolean };
+export type NewItem = { itemId: string; name: string; quantity: number; unit: StockUnit; price: number; giAdded: boolean; gstAdded: boolean };
 
 const UNITS: { value: StockUnit; label: string }[] = [
   { value: 'kg', label: 'Kgs' },
   { value: 'pc', label: 'Pcs' },
 ];
 
-const emptyItem = (): NewItem => ({ itemId: '', name: '', quantity: 0, unit: 'kg', price: 0, giAdded: true });
+const emptyItem = (): NewItem => ({ itemId: '', name: '', quantity: 0, unit: 'kg', price: 0, giAdded: true, gstAdded: false });
 
 @Component({
   selector: 'app-add-stock-item-dialog',
@@ -45,7 +45,7 @@ export class AddStockItemDialogComponent {
     { value: false, label: 'No' },
   ];
   protected readonly editing = !!this.data;
-  protected readonly model = signal<NewItem>(this.data ? { ...this.data, unit: this.data.unit === 'kg' ? 'kg' : 'pc', giAdded: !!this.data.giAdded } : emptyItem());
+  protected readonly model = signal<NewItem>(this.data ? { ...this.data, unit: this.data.unit === 'kg' ? 'kg' : 'pc', giAdded: !!this.data.giAdded, gstAdded: !!this.data.gstAdded } : emptyItem());
   protected readonly f = form(
     this.model,
     (p) => {
@@ -80,6 +80,14 @@ export class AddStockItemDialogComponent {
 
   protected toggleGiAdded() {
     this.setGiAdded(!this.model().giAdded);
+  }
+
+  protected setGstAdded(gstAdded: boolean) {
+    this.model.update((m) => ({ ...m, gstAdded }));
+  }
+
+  protected toggleGstAdded() {
+    this.setGstAdded(!this.model().gstAdded);
   }
 
   protected toggleUnit() {

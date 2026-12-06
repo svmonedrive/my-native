@@ -1,7 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 
 import { StockItem } from '../../../../stock/stock-item';
-import { AmountById, ItemCostBreakdown, LotInfo, SellPriceOptions } from './sell-price';
+import { AmountById, ItemCostBreakdown, LotInfo } from './sell-price';
 
 /** Rounds to paise. */
 const round2 = (n: number): number => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -30,16 +30,8 @@ const infoNumber = (info: LotInfo, key: string): number => {
  */
 @Injectable({ providedIn: 'root' })
 export class SellPriceService {
-  /** The switches of the calculation; shared, so a button anywhere in the page can flip them. */
-  readonly options = signal<SellPriceOptions>({ includeGst: true });
-
-  /** Turns the GST cost on or off in the item cost. */
-  toggleGst(): void {
-    this.options.update((o) => ({ ...o, includeGst: !o.includeGst }));
-  }
-
   /** Master: runs every step and returns the cost breakdown of each item, in table order. */
-  calculateSellPrices(items: StockItem[], info: LotInfo, options: SellPriceOptions): ItemCostBreakdown[] {
+  calculateSellPrices(items: StockItem[], info: LotInfo): ItemCostBreakdown[] {
     const weights = this.itemWeights(items, info);
     const raw = this.rawItemCosts(items);
     const transport = this.transportCosts(items, info);
@@ -47,7 +39,7 @@ export class SellPriceService {
     const unload = this.unloadCosts(items, info);
     const additional = this.additionalCosts(items, info);
     const gi = this.giCosts(items, info);
-    const gst = options.includeGst ? this.gstCosts(items, info) : {};
+    const gst = this.gstCosts(items, info);
 
     // The neutral cost (everything we paid) of each item; the profit is worked out on top of it.
     const neutral: AmountById = {};
@@ -119,10 +111,10 @@ export class SellPriceService {
    *   over the items' weight, so the per kg rates are off).
    * Lot figures left at 0 are taken as "not entered" and not compared.
    */
-  lotWarnings(items: StockItem[], info: LotInfo, options: SellPriceOptions): string[] {
+  lotWarnings(items: StockItem[], info: LotInfo): string[] {
     if (!items.length) return [];
     const warnings: string[] = [];
-    const out = this.calculateSellPrices(items, info, options);
+    const out = this.calculateSellPrices(items, info);
     const sum = (pick: (b: ItemCostBreakdown) => number) => round2(out.reduce((s, b) => s + pick(b), 0));
     const lotWeight = sum((b) => b.weight);
 
@@ -141,10 +133,15 @@ export class SellPriceService {
           ? 'the items marked "GI added" have no weight.'
           : 'no item is marked "GI added" = Yes.',
       },
+      {
+        key: 'gstCost',
+        label: 'GST cost',
+        share: sum((b) => b.gstCost),
+        reason: items.some((i) => i.gstAdded)
+          ? 'the items marked "GST added" have no buy cost.'
+          : 'no item is marked "GST added" = Yes.',
+      },
     ];
-    if (options.includeGst) {
-      charged.push({ key: 'gstCost', label: 'GST cost', share: sum((b) => b.gstCost), reason: 'the items have no buy cost.' });
-    }
     for (const c of charged) {
       const missing = round2(infoNumber(info, c.key) - c.share);
       if (missing > 0) warnings.push(`${c.label} ${rs(missing)} is not in any sell price: ${c.reason}`);
@@ -218,11 +215,17 @@ export class SellPriceService {
 
   /**
    * Step 7: the GST cost of the lot, added to the item cost. We never charge GST separately to the
-   * customer, so the GST we pay on the purchase has to be recovered through the price. GST is charged on
-   * the value of the goods, so it is split between all the items in proportion to their raw cost.
+   * customer, so the GST we pay on the purchase has to be recovered through the price. Only some items
+   * carry GST: the lot's GST cost is split between the items marked "GST added", in proportion to their
+   * raw cost (GST is charged on the value of the goods). Other items get 0.
    */
   private gstCosts(items: StockItem[], info: LotInfo): AmountById {
-    return this.distributeProportionally(infoNumber(info, 'gstCost'), this.rawItemCosts(items));
+    const raw = this.rawItemCosts(items);
+    const gstRaw: AmountById = {};
+    for (const item of items) {
+      if (item.gstAdded) gstRaw[item.itemId] = raw[item.itemId];
+    }
+    return this.distributeProportionally(infoNumber(info, 'gstCost'), gstRaw);
   }
 
   /**
