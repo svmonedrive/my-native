@@ -3,7 +3,7 @@
       cdkDropList cdkDropListLockAxis="y" [cdkDropListData]="rows()"
       [cdkDropListDisabled]="!reordering()" (cdkDropListDropped)="drop($event)">
       <ng-container cdkColumnDef="index">
-        <th cdk-header-cell *cdkHeaderCellDef class="index">
+        <th cdk-header-cell *cdkHeaderCellDef class="index fit">
           <button type="button" class="icon-btn" [class.active]="reordering()" (click)="toggleReorder()"
             [disabled]="busy()"
             [attr.aria-label]="reordering() ? 'Save row order' : 'Reorder rows'"
@@ -21,7 +21,7 @@
           <lib-progress-bar [active]="busy()" [label]="busyLabel()" />
         </th>
         <!-- The item's color as a bar along the row's left edge. -->
-        <td cdk-cell *cdkCellDef="let item; let i = index" class="index"
+        <td cdk-cell *cdkCellDef="let item; let i = index" class="index fit"
           [style.--item-color]="item.color_code || null" [attr.title]="item.color_code || null">
           @if (reordering()) {
             <span class="drag-handle" cdkDragHandle title="Drag to move this row" aria-hidden="true">
@@ -36,12 +36,12 @@
         </td>
       </ng-container>
       <ng-container cdkColumnDef="id">
-        <th cdk-header-cell *cdkHeaderCellDef>ID</th>
-        <td cdk-cell *cdkCellDef="let item">{{ item.id }}</td>
+        <th cdk-header-cell *cdkHeaderCellDef class="fit">ID</th>
+        <td cdk-cell *cdkCellDef="let item" class="fit">{{ item.id }}</td>
       </ng-container>
       <ng-container cdkColumnDef="name_en">
-        <th cdk-header-cell *cdkHeaderCellDef>Name</th>
-        <td cdk-cell *cdkCellDef="let item">
+        <th cdk-header-cell *cdkHeaderCellDef class="fit">Name</th>
+        <td cdk-cell *cdkCellDef="let item" class="fit">
           {{ item.name_en }}
           @if (item.name_bn) {
             <span class="name-bn" lang="bn">({{ item.name_bn }})</span>
@@ -65,7 +65,7 @@
         </td>
       </ng-container>
       <ng-container cdkColumnDef="price">
-        <th cdk-header-cell *cdkHeaderCellDef class="num">
+        <th cdk-header-cell *cdkHeaderCellDef class="num fit">
           Price
           <!-- Download pulls the latest lot prices; while any differ from the new ones, upload saves them all at once. -->
           @if (lotChangeCount()) {
@@ -96,7 +96,7 @@
           }
         </th>
         <!-- In the latest lot: yellow with the lot's price in green when it changes the price, green when it is the same. -->
-        <td cdk-cell *cdkCellDef="let item" class="num" [class.lot-changed]="lotChanges()[item.id]"
+        <td cdk-cell *cdkCellDef="let item" class="num fit" [class.lot-changed]="lotChanges()[item.id]"
           [class.lot-same]="lotPrice.prices()?.[item.id] && !lotChanges()[item.id]"
           [attr.title]="lotPrice.prices()?.[item.id] ? 'In lot ' + lotPrice.lotName() : null">
           @if (lotChanges()[item.id]; as p) {

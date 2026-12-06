@@ -49,7 +49,7 @@ export class ItemDetailsTableComponent {
   private readonly dialog = inject(Dialog);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
-  protected readonly columns = ['index', 'id', 'name_en', 'tags', 'image', 'price', 'actions'];
+  protected readonly columns = ['index', 'id', 'name_en', 'price', 'tags', 'image', 'actions'];
   protected readonly imageSrc = imageSrc;
   protected readonly trackById = (_: number, item: StoredItem) => item.id;
 

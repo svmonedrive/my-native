@@ -64,16 +64,20 @@ td,
     border-radius: .4rem;
 }
 
+// Column as wide as its widest cell (one line): width 1% takes only what it needs, the table's spare
+// width goes to the other columns.
+.fit {
+    width: 1%;
+    white-space: nowrap;
+}
+
 // Serial numbers centred under the reorder button.
 // The extra left padding (on both, so they stay centred together) is room for the drag grip.
-// width 1%: the column takes only what it needs; the table's spare width goes to the other columns.
 th.index,
 td.index {
-    width: 1%;
     padding-left: 1.4rem;
     padding-right: .4rem;
     text-align: center;
-    white-space: nowrap;
 }
 
 td.index {
@@ -132,7 +136,6 @@ tr.cdk-drag-placeholder {
 th.num,
 td.num {
     text-align: right;
-    white-space: nowrap;
 }
 
 // Opens the last price update's commit (its diff) on GitHub; lined up with the icon buttons beside it.
