@@ -19,6 +19,10 @@ export interface StoredItem {
   color_code: string;
   /** Path of the picture file relative to the shop folder (`images/<id>.jpg`), or empty. */
   image: string;
+  /** The item's price now; 0 until one is set. */
+  currentPrice: number;
+  /** The price before the current one; 0 until there is one. */
+  previousPrice: number;
 }
 
 /** Picture `src` for a stored image path (also accepts a data URL, as picked in the dialog). */
@@ -34,13 +38,16 @@ function readItems(raw: unknown): StoredItem[] {
   return raw as StoredItem[];
 }
 
-const toStored = (d: ItemDetails, image: string): StoredItem => ({
+/** The dialog does not edit prices: a changed item keeps the ones it has, a new item starts at 0. */
+const toStored = (d: ItemDetails, image: string, old: StoredItem | undefined): StoredItem => ({
   id: d.id,
   name_en: d.nameEn,
   name_bn: d.nameBn,
   tags: d.tags,
   color_code: d.colorCode,
   image,
+  currentPrice: old?.currentPrice ?? 0,
+  previousPrice: old?.previousPrice ?? 0,
 });
 
 @Injectable({ providedIn: 'root' })
@@ -167,7 +174,7 @@ export class ItemDetailsService {
       let newImage = '';
       if (next) {
         newImage = next.image.startsWith('data:') ? await this.uploadImage(id, next.image) : next.image;
-        const stored = toStored(next, newImage);
+        const stored = toStored(next, newImage, items[index]);
         if (index < 0) items.push(stored);
         else items[index] = stored;
       } else {
