@@ -9,6 +9,7 @@
   --m-outline: color-mix(in srgb, var(--m-text) 38%, transparent);
   --m-divider: color-mix(in srgb, var(--m-text) 12%, transparent);
   --m-danger: #b3261e;
+  --m-success: #166534;
 }
 
 // Every dialog panel is resizable; the header is the drag handle.
@@ -97,6 +98,7 @@ button {
     &:hover:not(:disabled) { background: var(--m-primary); color: var(--m-on-primary); box-shadow: none; }
   }
   &.danger { color: var(--m-danger); &:hover:not(:disabled) { background: color-mix(in srgb, var(--m-danger) 10%, transparent); } }
+  &.success { color: var(--m-success); &:hover:not(:disabled) { background: color-mix(in srgb, var(--m-success) 10%, transparent); } }
   // An icon in place of a label.
   &.icon-btn { display: inline-flex; align-items: center; vertical-align: middle; padding: .25rem .4rem; }
 }

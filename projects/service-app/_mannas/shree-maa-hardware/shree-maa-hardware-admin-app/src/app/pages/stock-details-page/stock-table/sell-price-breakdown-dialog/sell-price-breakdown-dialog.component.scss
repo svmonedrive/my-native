@@ -18,6 +18,6 @@ dd { margin: 0; text-align: right; white-space: nowrap; }
 .subtotal dt, .subtotal dd { font-weight: 600; }
 .total { border-bottom: 0; }
 .total dt, .total dd { font-weight: 700; }
-.total dd { color: #166534; }
+.total dd { color: var(--m-success); }
 // The final per kg price stands out more than the small calculation lines.
 .total .per-unit { font-size: 1rem; opacity: 1; }
