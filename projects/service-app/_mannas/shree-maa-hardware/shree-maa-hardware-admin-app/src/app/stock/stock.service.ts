@@ -1,9 +1,10 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { EventBroadcastService, toast } from 'a-common-lib';
 
 import { GithubApiService, saveErrorMessage, statusOf } from '../github/github-api.service';
 import { SaveStatusService } from '../github/save-status.service';
 import { ItemDetailsService } from '../pages/item-details-page/item-details-table/add-item-details-dialog/item-details.service';
+import { ItemCostBreakdown, SellPriceService } from '../pages/stock-details-page/stock-table/sell-price';
 import { LotFile, toEntries } from './lot-types';
 import { StockItem } from './stock-item';
 import { LOT_INDEX_NAME, lotApiUrl } from './stock.config';
@@ -29,6 +30,31 @@ export class StockService {
   readonly items = signal<StockItem[]>([]);
   readonly loading = signal(false);
   readonly dirty = signal(false);
+
+  private readonly sellPrice = inject(SellPriceService);
+  /** Sell price breakdown of each item by itemId, recalculated live from the items and the lot info. */
+  readonly sellPrices = computed<Record<string, ItemCostBreakdown>>(() =>
+    Object.fromEntries(this.sellPrice.calculateSellPrices(this.items(), this.info()).map((b) => [b.itemId, b])),
+  );
+  /**
+   * Why the sell prices may not match the lot yet (soft warnings: a lot can be saved half entered). Empty when
+   * the calculation matches the lot, or while there is no lot to check.
+   */
+  readonly warnings = computed(() => {
+    if (this.loading() || !this.selectedLot()) return [];
+    if (!this.items().length) return ['No items in this lot yet.'];
+    return this.sellPrice.lotWarnings(this.items(), this.info());
+  });
+  /** Items whose saved sell price (in the file) differs from the live calculation; Save updates them. */
+  readonly outdatedPrices = computed(() => {
+    const prices = this.sellPrices();
+    return this.items().filter((i) => {
+      const p = prices[i.itemId];
+      return !!p && (i.sellPrice !== p.sellPerUnit || i.neutralPrice !== p.costPerUnit);
+    }).length;
+  });
+  /** Something to save: an edit, or saved sell prices that are out of date. */
+  readonly canSave = computed(() => this.dirty() || this.outdatedPrices() > 0);
 
   /** Reloads the lot index, then the selected lot (the newest one when none is selected). */
   async load() {
@@ -65,25 +91,6 @@ export class StockService {
     this.dirty.set(true);
   }
 
-  /**
-   * Stores the calculated prices (per kg / per piece, by itemId) on the items. Only a real change marks
-   * the stock dirty (enabling Save), so calling this again with the same prices does nothing.
-   */
-  applyPrices(prices: Record<string, { sellPerUnit: number; costPerUnit: number }>) {
-    const items = this.items();
-    const changed = items.some((i) => {
-      const p = prices[i.itemId];
-      return !!p && (i.sellPrice !== p.sellPerUnit || i.neutralPrice !== p.costPerUnit);
-    });
-    if (!changed) return;
-    this.update((all) =>
-      all.map((i) => {
-        const p = prices[i.itemId];
-        return p ? { ...i, sellPrice: p.sellPerUnit, neutralPrice: p.costPerUnit } : i;
-      }),
-    );
-  }
-
   /** Replaces the loaded lot's info (cost figures); nothing is pushed until save(). */
   updateInfo(info: Record<string, unknown>) {
     this.info.set(info);
@@ -100,15 +107,21 @@ export class StockService {
     this.dirty.set(false);
   }
 
-  /** Commits the selected lot (info + itemList) to GitHub. */
+  /** Commits the selected lot (info + itemList, with the live sell prices) to GitHub. */
   async save() {
     const name = this.selectedLot();
     if (!name) return;
     this.status.saving.set(true);
     try {
-      const itemList = this.items().map((i) => ({ ...i, name: this.details.find(i.itemId)?.name_en ?? i.name }));
+      const prices = this.sellPrices();
+      const itemList = this.items().map((i) => {
+        const p = prices[i.itemId];
+        const name = this.details.find(i.itemId)?.name_en ?? i.name;
+        return p ? { ...i, name, sellPrice: p.sellPerUnit, neutralPrice: p.costPerUnit } : { ...i, name };
+      });
       const lot: LotFile = { info: this.info(), itemList };
       this.sha = (await this.github.putJson(lotApiUrl(name), lot, `Update lot ${name}`, this.sha)).sha;
+      this.items.set(itemList);
       this.dirty.set(false);
       this.broadcast.next(toast('success', `Lot "${name}" saved to GitHub.`));
     } catch (e) {

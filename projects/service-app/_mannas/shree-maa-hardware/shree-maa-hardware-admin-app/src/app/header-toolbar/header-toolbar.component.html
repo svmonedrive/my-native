@@ -11,8 +11,8 @@
     </svg>
     Reload
   </button>
-  <button type="button" class="primary" [class.dirty]="stock.dirty()" (click)="stock.save()"
-    [disabled]="!stock.dirty() || !github.hasToken() || status.saving()">
+  <button type="button" class="primary" [class.dirty]="stock.canSave()" (click)="stock.save()"
+    [disabled]="!stock.canSave() || !github.hasToken() || status.saving()">
     {{ status.saving() ? 'Saving...' : 'Save to GitHub' }}
   </button>
   <button type="button" class="token-btn" [class.has-token]="github.hasToken()"

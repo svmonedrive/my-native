@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkTableModule } from '@angular/cdk/table';
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ConfirmDialogService, ProgressBarComponent } from 'a-common-lib';
 
 import { SaveStatusService } from '../../../github/save-status.service';
@@ -9,7 +9,6 @@ import { openDialog } from '../../../dialog-config';
 import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
 import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
-import { SellPriceService } from './sell-price';
 import { ItemDetailsService } from '../../item-details-page/item-details-table/add-item-details-dialog';
 import { SellPriceBreakdownData, SellPriceBreakdownDialogComponent } from './sell-price-breakdown-dialog';
 
@@ -28,7 +27,6 @@ export class StockTableComponent {
 
   private readonly dialog = inject(Dialog);
   private readonly confirmDialog = inject(ConfirmDialogService);
-  private readonly sellPrice = inject(SellPriceService);
   protected readonly details = inject(ItemDetailsService);
 
   protected readonly columns = ['index', 'giAdded', 'gstAdded', 'name', 'quantity', 'price', 'sellPrice', 'actions'];
@@ -42,32 +40,16 @@ export class StockTableComponent {
     }
     return { quantities: [...byUnit].map(([unit, quantity]) => ({ unit, quantity })), price };
   });
-  /** Set once the Sell Price button is pressed; the results then follow the items live. */
-  private readonly calculated = signal(false);
-  protected readonly sellPrices = computed(() => {
-    if (!this.calculated()) return {};
-    return Object.fromEntries(
-      this.sellPrice.calculateSellPrices(this.stock.items(), this.stock.info()).map((b) => [b.itemId, b]),
-    );
-  });
-  /** Why the sell prices may be wrong (see SellPriceService.lotWarnings); shown once Sell Price is pressed. */
-  protected readonly warnings = computed(() =>
-    this.calculated() ? this.sellPrice.lotWarnings(this.stock.items(), this.stock.info()) : [],
-  );
-  /** Sums of the final sell amounts and of the neutral costs; derived on the fly, never stored. Null until Sell Price is calculated. */
+  /** Live sell prices by itemId (recalculated on every change to the items or the lot info). */
+  protected readonly sellPrices = this.stock.sellPrices;
+  /** Sums of the final sell amounts and of the neutral costs; derived on the fly, never stored. Null without items. */
   protected readonly sellTotals = computed(() => {
-    if (!this.calculated()) return null;
     const all = Object.values(this.sellPrices());
+    if (!all.length) return null;
     return {
       sell: all.reduce((sum, b) => sum + b.sellTotal, 0),
       neutral: all.reduce((sum, b) => sum + b.totalCost, 0),
     };
-  });
-  /** Once the sell price is on screen, its per unit prices are written onto the items (enables the Git save). */
-  private readonly storePrices = effect(() => {
-    if (!this.calculated()) return;
-    const prices = this.sellPrices();
-    untracked(() => this.stock.applyPrices(prices));
   });
   protected readonly trackByItemId = (_: number, item: StockItem) => item.itemId;
 
@@ -93,10 +75,6 @@ export class StockTableComponent {
     if (!breakdown) return;
     const data: SellPriceBreakdownData = { name: this.nameOf(item), unit: item.unit, price: item.price, breakdown };
     openDialog(this.dialog, SellPriceBreakdownDialogComponent, '50rem', data);
-  }
-
-  protected calculate() {
-    this.calculated.set(true);
   }
 
   protected openAddDialog() {

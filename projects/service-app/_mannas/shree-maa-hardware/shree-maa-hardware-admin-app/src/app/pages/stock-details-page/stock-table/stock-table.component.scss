@@ -159,18 +159,37 @@ th.actions {
   white-space: nowrap;
 }
 
-// Sell price warnings above the table (it keeps scrolling on its own below them).
-.warnings {
+// The sell price check above the table (it keeps scrolling on its own below): amber while the calculation
+// does not match the lot, green once it does.
+.notice {
+  --notice: var(--m-warning);
   flex: none;
   margin: 0 0 .5rem;
-  padding: .5rem .75rem .5rem 1.75rem;
-  border: 1px solid color-mix(in srgb, var(--m-danger) 45%, transparent);
+  padding: .5rem .75rem;
+  border: 1px solid color-mix(in srgb, var(--notice) 45%, transparent);
   border-radius: .5rem;
-  background: color-mix(in srgb, var(--m-danger) 8%, transparent);
-  color: var(--m-danger);
+  background: color-mix(in srgb, var(--notice) 8%, transparent);
+  color: var(--notice);
   font-size: .85rem;
-}
 
-.warnings li+li {
-  margin-top: .25rem;
+  &.ok {
+    --notice: var(--m-success);
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1rem;
+  }
+
+  li + li {
+    margin-top: .25rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul + p {
+    margin-top: .5rem;
+  }
 }

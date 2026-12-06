@@ -1,9 +1,33 @@
-@if (warnings().length) {
-  <ul class="warnings" role="alert" aria-label="Sell price warnings">
-    @for (w of warnings(); track w) {
-      <li>{{ w }}</li>
+<!--
+  The sell price check, one message at a time: amber while the calculation does not match the lot, green once
+  it does. Both say what Save stores, and how many sell prices differ from the saved ones.
+-->
+@let changed = stock.outdatedPrices() ? ' (' + stock.outdatedPrices() + ' changed)' : '';
+@if (stock.warnings().length) {
+  <div class="notice" role="status">
+    <ul>
+      @for (w of stock.warnings(); track w) {
+        <li>{{ w }}</li>
+      }
+    </ul>
+    @if (stock.items().length) {
+      <p>
+        Save stores the rows, the lot info and these sell prices as they are{{ changed }}. They do not match the
+        lot yet, so do not pull them into Item details.
+      </p>
     }
-  </ul>
+  </div>
+} @else if (!stock.loading() && stock.items().length) {
+  <div class="notice ok" role="status">
+    <p>
+      The calculation matches the lot.
+      @if (stock.canSave()) {
+        Save stores the rows, the lot info and the sell prices{{ changed }}; they are safe to pull into Item details.
+      } @else {
+        The sell prices are saved.
+      }
+    </p>
+  </div>
 }
 <div class="table-wrap">
   <table cdk-table [dataSource]="stock.items()" [trackBy]="trackByItemId">
@@ -57,7 +81,7 @@
       <td cdk-footer-cell *cdkFooterCellDef class="num">Rs. {{ totals().price | number: '1.2-2' }}/-</td>
     </ng-container>
     <ng-container cdkColumnDef="sellPrice">
-      <th cdk-header-cell *cdkHeaderCellDef class="num"><button type="button" (click)="calculate()" [disabled]="!stock.items().length">Sell Price</button></th>
+      <th cdk-header-cell *cdkHeaderCellDef class="num">Sell Price</th>
       <td cdk-cell *cdkCellDef="let item" class="num" [class.clickable]="sellPrices()[item.itemId]"
         [attr.tabindex]="sellPrices()[item.itemId] ? 0 : null" [attr.title]="sellPrices()[item.itemId] ? 'Show the breakdown' : null"
         (click)="openBreakdown(item)" (keydown.enter)="openBreakdown(item)">
