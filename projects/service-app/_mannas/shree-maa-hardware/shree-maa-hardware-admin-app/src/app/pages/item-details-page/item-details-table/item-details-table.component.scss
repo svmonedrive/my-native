@@ -135,6 +135,21 @@ td.num {
     white-space: nowrap;
 }
 
+// Opens the last price update's commit (its diff) on GitHub; lined up with the icon buttons beside it.
+.commit-link {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    padding: .25rem .4rem;
+    color: var(--m-primary);
+}
+
+// The latest lot's sell price, above the current price.
+.lot-price {
+    display: block;
+    color: var(--m-success);
+}
+
 // Under the current price, struck through.
 .previous-price {
     display: block;

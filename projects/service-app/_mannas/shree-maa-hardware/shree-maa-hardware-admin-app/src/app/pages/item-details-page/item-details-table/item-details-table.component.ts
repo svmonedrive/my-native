@@ -3,11 +3,12 @@ import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } fro
 import { CdkTableModule } from '@angular/cdk/table';
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { ConfirmDialogService, ProgressBarComponent } from 'a-common-lib';
+import { ConfirmDialogService, EventBroadcastService, ProgressBarComponent, toast } from 'a-common-lib';
 
 import { openDialog } from '../../../dialog-config';
 import { SaveStatusService } from '../../../github/save-status.service';
-import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredItem, imageSrc } from './add-item-details-dialog';
+import { LotPrice, LatestLotPriceService } from '../../../stock/latest-lot-price.service';
+import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredItem, imageSrc, samePrice } from './add-item-details-dialog';
 
 @Component({
   selector: 'app-item-details-table',
@@ -18,9 +19,32 @@ import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredI
 export class ItemDetailsTableComponent {
   protected readonly details = inject(ItemDetailsService);
   private readonly status = inject(SaveStatusService);
+  /** Sell prices from the latest lot file. */
+  protected readonly lotPrice = inject(LatestLotPriceService);
+  private readonly broadcast = inject(EventBroadcastService);
 
-  /** An API call is running: loading the list or saving a change. */
-  protected readonly busy = computed(() => this.details.loading() || this.status.saving());
+  /**
+   * The pulled lot prices that differ from the item's current price, by item id: shown in green above it, and
+   * saved by the upload button. An item whose current price already is the lot price is left out, so pulling
+   * and uploading again changes nothing (it would otherwise overwrite the previous price with the same price).
+   * A saved price drops out by itself, as the item's current price then matches.
+   */
+  protected readonly lotChanges = computed(() => {
+    const prices = this.lotPrice.prices() ?? {};
+    const changes: Record<string, LotPrice> = {};
+    for (const item of this.details.items()) {
+      const p = prices[item.id];
+      if (p && !samePrice(p.sellPrice, item.currentPrice)) changes[item.id] = p;
+    }
+    return changes;
+  });
+  protected readonly lotChangeCount = computed(() => Object.keys(this.lotChanges()).length);
+
+  /** An API call is running: loading the list, saving a change or pulling the latest lot prices. */
+  protected readonly busy = computed(() => this.details.loading() || this.status.saving() || this.lotPrice.loading());
+  protected readonly busyLabel = computed(() =>
+    this.details.loading() ? 'Loading item details' : this.lotPrice.loading() ? 'Pulling the latest lot prices' : 'Saving item details',
+  );
 
   private readonly dialog = inject(Dialog);
   private readonly confirmDialog = inject(ConfirmDialogService);
@@ -99,6 +123,31 @@ export class ItemDetailsTableComponent {
     ref.closed.subscribe((changed) => {
       if (changed) this.details.update(changed);
     });
+  }
+
+  /** Pulls the latest lot prices and says how many differ from the current prices. */
+  protected async pullLotPrices() {
+    if (!(await this.lotPrice.pull())) return;
+    const count = this.lotChangeCount();
+    const lot = this.lotPrice.lotName();
+    this.broadcast.next(
+      count
+        ? toast('success', `${count} ${count === 1 ? 'price differs' : 'prices differ'} in lot "${lot}".`)
+        : toast('info', `The current prices already match lot "${lot}".`),
+    );
+  }
+
+  /** Saves the changed lot prices (one commit), after asking: each item's current price becomes its previous one. */
+  protected async acceptAllLotPrices() {
+    const prices = Object.fromEntries(Object.entries(this.lotChanges()).map(([id, p]) => [id, p.sellPrice]));
+    const count = Object.keys(prices).length;
+    if (!count) return;
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Save lot prices',
+      message: `Save ${count} green ${count === 1 ? 'price' : 'prices'} as the current ${count === 1 ? 'price' : 'prices'}? Each item's current price becomes its previous price.`,
+      confirmText: 'Save',
+    });
+    if (confirmed) await this.details.setCurrentPrices(prices);
   }
 
   protected async remove(item: StoredItem) {

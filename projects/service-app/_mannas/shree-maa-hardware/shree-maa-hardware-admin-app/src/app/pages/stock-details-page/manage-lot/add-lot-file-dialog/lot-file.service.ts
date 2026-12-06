@@ -28,7 +28,7 @@ export class LotFileService {
       const lot: LotFile = { info: { ...costs }, itemList: [] };
       let sha: string;
       try {
-        sha = await this.github.putJson(lotApiUrl(name), lot, `Add lot file ${name}`, null);
+        sha = (await this.github.putJson(lotApiUrl(name), lot, `Add lot file ${name}`, null)).sha;
       } catch (e) {
         if (statusOf(e) === 422) {
           this.broadcast.next(toast('error', `A lot file named "${name}.json" already exists.`));

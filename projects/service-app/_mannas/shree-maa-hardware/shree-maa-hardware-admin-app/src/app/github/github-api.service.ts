@@ -9,6 +9,12 @@ interface ContentsResponse {
   content: string;
 }
 
+/** Result of a file write: the file's new sha and the GitHub page of the commit (shows its diff). */
+export interface PutResult {
+  sha: string;
+  commitUrl: string;
+}
+
 export interface RateLimit {
   limit: number;
   remaining: number;
@@ -87,23 +93,23 @@ export class GithubApiService {
     }
   }
 
-  /** Writes (creates or updates) a JSON file by its Contents API url; returns the new sha. */
-  putJson(url: string, data: unknown, message: string, sha: string | null): Promise<string> {
+  /** Writes (creates or updates) a JSON file by its Contents API url; returns the new sha and the commit's page. */
+  putJson(url: string, data: unknown, message: string, sha: string | null): Promise<PutResult> {
     return this.putBase64(url, toBase64(JSON.stringify(data, null, 2) + '\n'), message, sha);
   }
 
-  /** Writes (creates or updates) any file, given as base64, by its Contents API url; returns the new sha. */
-  async putBase64(url: string, content: string, message: string, sha: string | null): Promise<string> {
+  /** Writes (creates or updates) any file, given as base64, by its Contents API url; returns the new sha and the commit's page. */
+  async putBase64(url: string, content: string, message: string, sha: string | null): Promise<PutResult> {
     try {
       const res = await firstValueFrom(
-        this.http.put<{ content: { sha: string } }>(
+        this.http.put<{ content: { sha: string }; commit: { html_url: string } }>(
           url,
           { message, branch: STOCK_BRANCH, content, ...(sha ? { sha } : {}) },
           { headers: this.headers(), observe: 'response' },
         ),
       );
       this.trackRateLimit(res);
-      return res.body!.content.sha;
+      return { sha: res.body!.content.sha, commitUrl: res.body!.commit.html_url };
     } catch (e) {
       if (e instanceof HttpErrorResponse) this.trackRateLimit(e);
       throw e;

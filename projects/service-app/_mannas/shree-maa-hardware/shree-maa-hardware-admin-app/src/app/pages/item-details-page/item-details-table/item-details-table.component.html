@@ -18,7 +18,7 @@
             </svg>
           </button>
           <!-- Anchored to the sticky <thead>: runs along the header's bottom border while loading or saving. -->
-          <lib-progress-bar [active]="busy()" [label]="details.loading() ? 'Loading item details' : 'Saving item details'" />
+          <lib-progress-bar [active]="busy()" [label]="busyLabel()" />
         </th>
         <!-- The item's color as a bar along the row's left edge. -->
         <td cdk-cell *cdkCellDef="let item; let i = index" class="index"
@@ -65,8 +65,42 @@
         </td>
       </ng-container>
       <ng-container cdkColumnDef="price">
-        <th cdk-header-cell *cdkHeaderCellDef class="num">Price</th>
+        <th cdk-header-cell *cdkHeaderCellDef class="num">
+          Price
+          <!-- Download pulls the latest lot prices; while any differ from the current ones, upload saves them all at once. -->
+          @if (lotChangeCount()) {
+            <button type="button" class="icon-btn success" aria-label="Save all lot prices as current prices"
+              title="Save all lot prices as current prices" [disabled]="reordering() || busy()" (click)="acceptAllLotPrices()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+              </svg>
+            </button>
+          } @else {
+            <button type="button" class="icon-btn" aria-label="Pull the latest lot price" title="Pull the latest lot price"
+              [disabled]="reordering() || busy()" (click)="pullLotPrices()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+              </svg>
+            </button>
+          }
+          @if (details.priceCommitUrl(); as url) {
+            <a class="commit-link" [href]="url" target="_blank" rel="noopener"
+              aria-label="See the last price update on GitHub" title="See the last price update on GitHub">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
+              </svg>
+            </a>
+          }
+        </th>
         <td cdk-cell *cdkCellDef="let item" class="num">
+          @if (lotChanges()[item.id]; as p) {
+            <span class="lot-price" [title]="'Sell price in lot ' + lotPrice.lotName()">
+              Rs. {{ p.sellPrice | number: '1.2-2' }}/{{ p.unit }}
+            </span>
+          }
           Rs. {{ item.currentPrice | number: '1.2-2' }}/-
           <s class="previous-price" title="Previous price">Rs. {{ item.previousPrice | number: '1.2-2' }}/-</s>
         </td>

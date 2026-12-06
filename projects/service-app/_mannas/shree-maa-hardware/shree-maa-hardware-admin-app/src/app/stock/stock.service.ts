@@ -108,7 +108,7 @@ export class StockService {
     try {
       const itemList = this.items().map((i) => ({ ...i, name: this.details.find(i.itemId)?.name_en ?? i.name }));
       const lot: LotFile = { info: this.info(), itemList };
-      this.sha = await this.github.putJson(lotApiUrl(name), lot, `Update lot ${name}`, this.sha);
+      this.sha = (await this.github.putJson(lotApiUrl(name), lot, `Update lot ${name}`, this.sha)).sha;
       this.dirty.set(false);
       this.broadcast.next(toast('success', `Lot "${name}" saved to GitHub.`));
     } catch (e) {

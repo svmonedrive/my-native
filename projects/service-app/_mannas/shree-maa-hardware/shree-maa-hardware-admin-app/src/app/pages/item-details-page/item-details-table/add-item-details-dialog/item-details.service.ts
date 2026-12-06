@@ -25,6 +25,9 @@ export interface StoredItem {
   previousPrice: number;
 }
 
+/** Prices equal to the paisa (a lot's sell price can carry more decimals than are shown). */
+export const samePrice = (a: number, b: number) => Math.round(a * 100) === Math.round(b * 100);
+
 /** Picture `src` for a stored image path (also accepts a data URL, as picked in the dialog). */
 export const imageSrc = (image: string) => (!image || image.startsWith('data:') ? image : dataRawUrl(image));
 
@@ -62,6 +65,8 @@ export class ItemDetailsService {
   readonly loading = signal(false);
   /** The last load failed (the error itself is shown as a toast); hides the "no items yet" text. */
   readonly loadFailed = signal(false);
+  /** GitHub page (with the diff) of the last price update saved in this session; empty until there is one. */
+  readonly priceCommitUrl = signal('');
 
   /** Reads items/item-index.json into `items` (empty when the file does not exist yet). */
   load(): Promise<void> {
@@ -102,6 +107,39 @@ export class ItemDetailsService {
     return this.write(id, `Remove item details ${id}`, `Item details "${id}" deleted from GitHub.`, (items) =>
       items.some((i) => i.id === id) ? null : `Item details "${id}" no longer exist.`,
     );
+  }
+
+  /**
+   * Makes each given price (by item id) that item's current price, its current price becoming the previous one,
+   * in one commit. Skipped: ids no longer in the file, and items whose current price already is the given one
+   * (saving it again would wipe the previous price).
+   */
+  async setCurrentPrices(prices: Record<string, number>): Promise<boolean> {
+    const { status, github } = this;
+    status.saving.set(true);
+    try {
+      const file = await github.getJson<unknown>(ITEM_INDEX_URL);
+      const items = readItems(file?.data);
+      const changes = (i: StoredItem) => i.id in prices && !samePrice(i.currentPrice, prices[i.id]);
+      const ids = items.filter(changes).map((i) => i.id);
+      if (!ids.length) {
+        this.broadcast.next(toast('info', 'The prices are already up to date.'));
+        this.items.set(items);
+        return true;
+      }
+      const next = items.map((i) => (changes(i) ? { ...i, previousPrice: i.currentPrice, currentPrice: prices[i.id] } : i));
+      const message = ids.length === 1 ? `Update price of ${ids[0]}` : `Update prices of ${ids.length} items`;
+      const { commitUrl } = await github.putJson(ITEM_INDEX_URL, next, message, file?.sha ?? null);
+      this.items.set(next);
+      this.priceCommitUrl.set(commitUrl);
+      this.broadcast.next(toast('success', `${ids.length} ${ids.length === 1 ? 'price' : 'prices'} saved to GitHub.`));
+      return true;
+    } catch (e) {
+      this.broadcast.next(toast('error', saveErrorMessage(e, 'Could not save the prices.')));
+      return false;
+    } finally {
+      status.saving.set(false);
+    }
   }
 
   /**
