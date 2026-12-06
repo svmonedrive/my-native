@@ -108,6 +108,14 @@
           <s class="old-price" title="Old price">Rs. {{ item.oldPrice | number: '1.2-2' }}/-</s>
         </td>
       </ng-container>
+      <ng-container cdkColumnDef="retailPrice">
+        <th cdk-header-cell *cdkHeaderCellDef class="num fit">Retail Price</th>
+        <td cdk-cell *cdkCellDef="let item" class="num fit">Rs. {{ item.retailPrice | number: '1.2-2' }}/-</td>
+      </ng-container>
+      <ng-container cdkColumnDef="wholesalePrice">
+        <th cdk-header-cell *cdkHeaderCellDef class="num fit">Wholesale Price</th>
+        <td cdk-cell *cdkCellDef="let item" class="num fit">Rs. {{ item.wholesalePrice | number: '1.2-2' }}/-</td>
+      </ng-container>
       <ng-container cdkColumnDef="actions">
         <th cdk-header-cell *cdkHeaderCellDef class="actions">
           <button type="button" class="primary" [disabled]="reordering()" (click)="openAddDialog()">Add item</button>

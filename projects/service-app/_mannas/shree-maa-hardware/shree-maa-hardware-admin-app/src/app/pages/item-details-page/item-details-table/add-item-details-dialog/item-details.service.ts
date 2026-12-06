@@ -23,6 +23,10 @@ export interface StoredItem {
   newPrice: number;
   /** The price before the new one; 0 until there is one. */
   oldPrice: number;
+  /** Price for retail customers; 0 until one is set. */
+  retailPrice: number;
+  /** Price for wholesale customers; 0 until one is set. */
+  wholesalePrice: number;
 }
 
 /** Prices equal to the paisa (a lot's sell price can carry more decimals than are shown). */
@@ -51,6 +55,8 @@ const toStored = (d: ItemDetails, image: string, old: StoredItem | undefined): S
   image,
   newPrice: old?.newPrice ?? 0,
   oldPrice: old?.oldPrice ?? 0,
+  retailPrice: old?.retailPrice ?? 0,
+  wholesalePrice: old?.wholesalePrice ?? 0,
 });
 
 @Injectable({ providedIn: 'root' })
