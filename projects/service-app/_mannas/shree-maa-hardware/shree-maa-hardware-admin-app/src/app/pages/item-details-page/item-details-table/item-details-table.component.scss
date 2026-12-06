@@ -144,14 +144,14 @@ td.num {
     color: var(--m-primary);
 }
 
-// The latest lot's sell price, above the current price.
+// The latest lot's sell price, above the new price.
 .lot-price {
     display: block;
     color: var(--m-success);
 }
 
-// Under the current price, struck through.
-.previous-price {
+// Under the new price, struck through.
+.old-price {
     display: block;
     font-size: .75rem;
     opacity: .75;

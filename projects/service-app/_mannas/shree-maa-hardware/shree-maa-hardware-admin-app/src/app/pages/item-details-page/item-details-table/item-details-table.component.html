@@ -67,10 +67,10 @@
       <ng-container cdkColumnDef="price">
         <th cdk-header-cell *cdkHeaderCellDef class="num">
           Price
-          <!-- Download pulls the latest lot prices; while any differ from the current ones, upload saves them all at once. -->
+          <!-- Download pulls the latest lot prices; while any differ from the new ones, upload saves them all at once. -->
           @if (lotChangeCount()) {
-            <button type="button" class="icon-btn success" aria-label="Save all lot prices as current prices"
-              title="Save all lot prices as current prices" [disabled]="reordering() || busy()" (click)="acceptAllLotPrices()">
+            <button type="button" class="icon-btn success" aria-label="Save all lot prices as new prices"
+              title="Save all lot prices as new prices" [disabled]="reordering() || busy()" (click)="acceptAllLotPrices()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
@@ -101,8 +101,8 @@
               Rs. {{ p.sellPrice | number: '1.2-2' }}/{{ p.unit }}
             </span>
           }
-          Rs. {{ item.currentPrice | number: '1.2-2' }}/-
-          <s class="previous-price" title="Previous price">Rs. {{ item.previousPrice | number: '1.2-2' }}/-</s>
+          Rs. {{ item.newPrice | number: '1.2-2' }}/-
+          <s class="old-price" title="Old price">Rs. {{ item.oldPrice | number: '1.2-2' }}/-</s>
         </td>
       </ng-container>
       <ng-container cdkColumnDef="actions">

@@ -5,7 +5,7 @@ import { dataApiUrl } from '../../../stock/stock.config';
 import { StoredItem } from '../../item-details-page/item-details-table/add-item-details-dialog';
 
 /** An item's own file, items/<id>.json. For now it holds the item's items/item-index.json fields, without the prices. */
-export type ItemFile = Omit<StoredItem, 'currentPrice' | 'previousPrice'>;
+export type ItemFile = Omit<StoredItem, 'newPrice' | 'oldPrice'>;
 
 /**
  * Reads an item's own file when its card is opened: one API call per item, kept in memory, so opening the

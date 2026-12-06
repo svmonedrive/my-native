@@ -24,17 +24,17 @@ export class ItemDetailsTableComponent {
   private readonly broadcast = inject(EventBroadcastService);
 
   /**
-   * The pulled lot prices that differ from the item's current price, by item id: shown in green above it, and
-   * saved by the upload button. An item whose current price already is the lot price is left out, so pulling
-   * and uploading again changes nothing (it would otherwise overwrite the previous price with the same price).
-   * A saved price drops out by itself, as the item's current price then matches.
+   * The pulled lot prices that differ from the item's new price, by item id: shown in green above it, and
+   * saved by the upload button. An item whose new price already is the lot price is left out, so pulling
+   * and uploading again changes nothing (it would otherwise overwrite the old price with the same price).
+   * A saved price drops out by itself, as the item's new price then matches.
    */
   protected readonly lotChanges = computed(() => {
     const prices = this.lotPrice.prices() ?? {};
     const changes: Record<string, LotPrice> = {};
     for (const item of this.details.items()) {
       const p = prices[item.id];
-      if (p && !samePrice(p.sellPrice, item.currentPrice)) changes[item.id] = p;
+      if (p && !samePrice(p.sellPrice, item.newPrice)) changes[item.id] = p;
     }
     return changes;
   });
@@ -125,7 +125,7 @@ export class ItemDetailsTableComponent {
     });
   }
 
-  /** Pulls the latest lot prices and says how many differ from the current prices. */
+  /** Pulls the latest lot prices and says how many differ from the new prices. */
   protected async pullLotPrices() {
     if (!(await this.lotPrice.pull())) return;
     const count = this.lotChangeCount();
@@ -133,18 +133,18 @@ export class ItemDetailsTableComponent {
     this.broadcast.next(
       count
         ? toast('success', `${count} ${count === 1 ? 'price differs' : 'prices differ'} in lot "${lot}".`)
-        : toast('info', `The current prices already match lot "${lot}".`),
+        : toast('info', `The new prices already match lot "${lot}".`),
     );
   }
 
-  /** Saves the changed lot prices (one commit), after asking: each item's current price becomes its previous one. */
+  /** Saves the changed lot prices (one commit), after asking: each item's new price becomes its old one. */
   protected async acceptAllLotPrices() {
     const prices = Object.fromEntries(Object.entries(this.lotChanges()).map(([id, p]) => [id, p.sellPrice]));
     const count = Object.keys(prices).length;
     if (!count) return;
     const confirmed = await this.confirmDialog.confirm({
       title: 'Save lot prices',
-      message: `Save ${count} green ${count === 1 ? 'price' : 'prices'} as the current ${count === 1 ? 'price' : 'prices'}? Each item's current price becomes its previous price.`,
+      message: `Save ${count} green ${count === 1 ? 'price' : 'prices'} as the new ${count === 1 ? 'price' : 'prices'}? Each item's new price becomes its old price.`,
       confirmText: 'Save',
     });
     if (confirmed) await this.details.setCurrentPrices(prices);

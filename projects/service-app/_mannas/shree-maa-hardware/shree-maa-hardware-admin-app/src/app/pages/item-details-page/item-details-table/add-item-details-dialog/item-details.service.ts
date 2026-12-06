@@ -20,9 +20,9 @@ export interface StoredItem {
   /** Path of the picture file relative to the shop folder (`images/<id>.jpg`), or empty. */
   image: string;
   /** The item's price now; 0 until one is set. */
-  currentPrice: number;
-  /** The price before the current one; 0 until there is one. */
-  previousPrice: number;
+  newPrice: number;
+  /** The price before the new one; 0 until there is one. */
+  oldPrice: number;
 }
 
 /** Prices equal to the paisa (a lot's sell price can carry more decimals than are shown). */
@@ -49,8 +49,8 @@ const toStored = (d: ItemDetails, image: string, old: StoredItem | undefined): S
   tags: d.tags,
   color_code: d.colorCode,
   image,
-  currentPrice: old?.currentPrice ?? 0,
-  previousPrice: old?.previousPrice ?? 0,
+  newPrice: old?.newPrice ?? 0,
+  oldPrice: old?.oldPrice ?? 0,
 });
 
 @Injectable({ providedIn: 'root' })
@@ -110,9 +110,9 @@ export class ItemDetailsService {
   }
 
   /**
-   * Makes each given price (by item id) that item's current price, its current price becoming the previous one,
-   * in one commit. Skipped: ids no longer in the file, and items whose current price already is the given one
-   * (saving it again would wipe the previous price).
+   * Makes each given price (by item id) that item's new price, its new price becoming the old one,
+   * in one commit. Skipped: ids no longer in the file, and items whose new price already is the given one
+   * (saving it again would wipe the old price).
    */
   async setCurrentPrices(prices: Record<string, number>): Promise<boolean> {
     const { status, github } = this;
@@ -120,14 +120,14 @@ export class ItemDetailsService {
     try {
       const file = await github.getJson<unknown>(ITEM_INDEX_URL);
       const items = readItems(file?.data);
-      const changes = (i: StoredItem) => i.id in prices && !samePrice(i.currentPrice, prices[i.id]);
+      const changes = (i: StoredItem) => i.id in prices && !samePrice(i.newPrice, prices[i.id]);
       const ids = items.filter(changes).map((i) => i.id);
       if (!ids.length) {
         this.broadcast.next(toast('info', 'The prices are already up to date.'));
         this.items.set(items);
         return true;
       }
-      const next = items.map((i) => (changes(i) ? { ...i, previousPrice: i.currentPrice, currentPrice: prices[i.id] } : i));
+      const next = items.map((i) => (changes(i) ? { ...i, oldPrice: i.newPrice, newPrice: prices[i.id] } : i));
       const message = ids.length === 1 ? `Update price of ${ids[0]}` : `Update prices of ${ids.length} items`;
       const { commitUrl } = await github.putJson(ITEM_INDEX_URL, next, message, file?.sha ?? null);
       this.items.set(next);
