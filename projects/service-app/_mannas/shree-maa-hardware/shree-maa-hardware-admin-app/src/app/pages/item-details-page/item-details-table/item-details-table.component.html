@@ -95,8 +95,9 @@
             </a>
           }
         </th>
-        <!-- Yellow: the item is in the latest lot; with a green price above, that lot changes its price. -->
-        <td cdk-cell *cdkCellDef="let item" class="num" [class.in-lot]="lotPrice.prices()?.[item.id]"
+        <!-- In the latest lot: yellow with the lot's price in green when it changes the price, green when it is the same. -->
+        <td cdk-cell *cdkCellDef="let item" class="num" [class.lot-changed]="lotChanges()[item.id]"
+          [class.lot-same]="lotPrice.prices()?.[item.id] && !lotChanges()[item.id]"
           [attr.title]="lotPrice.prices()?.[item.id] ? 'In lot ' + lotPrice.lotName() : null">
           @if (lotChanges()[item.id]; as p) {
             <span class="lot-price" [title]="'Sell price in lot ' + lotPrice.lotName()">

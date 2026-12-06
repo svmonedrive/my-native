@@ -144,9 +144,14 @@ td.num {
     color: var(--m-primary);
 }
 
-// Price cell of an item that is in the latest lot (after a pull); without a green price, its price is unchanged.
-td.in-lot {
+// Price cell of an item in the latest lot (after a pull): yellow when the lot changes its price (the new one in
+// green above it), green when the price is the same.
+td.lot-changed {
     background: color-mix(in srgb, #facc15 25%, transparent);
+}
+
+td.lot-same {
+    background: color-mix(in srgb, var(--m-success) 15%, transparent);
 }
 
 // The latest lot's sell price, above the new price.
