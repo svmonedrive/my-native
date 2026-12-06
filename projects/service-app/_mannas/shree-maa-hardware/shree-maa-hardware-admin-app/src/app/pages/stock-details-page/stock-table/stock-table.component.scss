@@ -125,9 +125,12 @@ $line: color-mix(in srgb, currentColor 20%, transparent);
   left: 0;
 }
 
-// Right after #, which is 4rem wide.
+// Right after #, which is 4rem wide. As wide as the longest name: width 1% keeps the table's spare width off
+// this column (it goes to the others), and the name stays on one line.
 .cdk-column-name {
   left: 4rem;
+  width: 1%;
+  white-space: nowrap;
 }
 
 .cdk-column-actions {
@@ -285,7 +288,12 @@ th.actions {
   }
 }
 
-// Gray body cells mark the breakdown columns (header and footer cells are gray already).
+// Gray body cells mark the breakdown columns, and Buy Price and Sell Price around them while the breakdown is on
+// (header and footer cells are gray already). A clickable Sell Price cell darkens a bit more on hover.
 .cdk-cell.breakdown {
   background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.cdk-cell.breakdown.clickable:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
