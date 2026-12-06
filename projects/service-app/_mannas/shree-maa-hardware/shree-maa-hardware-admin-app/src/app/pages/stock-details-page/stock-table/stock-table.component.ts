@@ -29,7 +29,7 @@ export class StockTableComponent {
   private readonly confirmDialog = inject(ConfirmDialogService);
   protected readonly details = inject(ItemDetailsService);
 
-  protected readonly columns = ['index', 'giAdded', 'gstAdded', 'name', 'quantity', 'price', 'sellPrice', 'actions'];
+  protected readonly columns = ['index', 'name', 'giAdded', 'gstAdded', 'quantity', 'price', 'sellPrice', 'actions'];
   /** Quantities are summed per unit (kg and pc cannot be added together). */
   protected readonly totals = computed(() => {
     const byUnit = new Map<string, number>();

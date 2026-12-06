@@ -98,12 +98,12 @@
       </td>
     </ng-container>
     <ng-container cdkColumnDef="giAdded">
-      <th cdk-header-cell *cdkHeaderCellDef>GI Added</th>
+      <th cdk-header-cell *cdkHeaderCellDef title="GI added">GI</th>
       <td cdk-cell *cdkCellDef="let item">{{ item.giAdded ? 'Yes' : 'No' }}</td>
       <td cdk-footer-cell *cdkFooterCellDef></td>
     </ng-container>
     <ng-container cdkColumnDef="gstAdded">
-      <th cdk-header-cell *cdkHeaderCellDef>GST Added</th>
+      <th cdk-header-cell *cdkHeaderCellDef title="GST added">GST</th>
       <td cdk-cell *cdkCellDef="let item">{{ item.gstAdded ? 'Yes' : 'No' }}</td>
       <td cdk-footer-cell *cdkFooterCellDef></td>
     </ng-container>

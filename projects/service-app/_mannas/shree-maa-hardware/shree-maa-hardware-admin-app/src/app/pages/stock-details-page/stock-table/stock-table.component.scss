@@ -34,6 +34,12 @@ table {
   width: 4rem;
 }
 
+// Fit to their content: the "GST" header with the cell padding needs 3.3rem.
+.cdk-column-giAdded,
+.cdk-column-gstAdded {
+  width: 3.5rem;
+}
+
 th.cdk-column-index,
 td.cdk-column-index {
   text-align: center;
