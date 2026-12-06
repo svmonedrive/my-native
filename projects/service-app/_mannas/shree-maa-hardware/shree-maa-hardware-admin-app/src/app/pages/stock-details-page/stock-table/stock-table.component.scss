@@ -31,17 +31,34 @@
   overflow: auto;
 }
 
+// Columns size to their content: rather than squeezing a column (its text then spills over its neighbours), the
+// table grows past the visible width and scrolls sideways, with # and Name, and the actions, staying in place.
+// At least the visible width, so a narrow table still fills it.
 table {
-  width: 100%;
-  min-width: 40rem;
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
+}
+
+// A column width below includes the cell padding (Name sticks exactly 4rem from the left, after #).
+th,
+td {
+  box-sizing: border-box;
 }
 
 // Centred so the full screen button and the serial numbers share one vertical axis.
 // (th/td prefix so it outranks the later generic text-align: left.)
 .cdk-column-index {
   width: 4rem;
+}
+
+.cdk-column-transportCost,
+.cdk-column-loadingCost,
+.cdk-column-unloadCost,
+.cdk-column-additionalCost,
+.cdk-column-giCost,
+.cdk-column-gstCost {
+  width: 8rem;
 }
 
 // Fit to their content: the "GST" header with the cell padding needs 3.3rem.
@@ -55,7 +72,7 @@ td.cdk-column-index {
   text-align: center;
 }
 
-// Fixed table layout would otherwise split the width evenly; this fits the Edit, Update and Delete icons.
+// Fits the Edit, Update and Delete icons.
 .cdk-column-actions {
   width: 8rem;
 }
@@ -69,7 +86,9 @@ tr[cdk-header-row] {
 
 // Opaque so rows don't show through; the line as a shadow because a collapsed border does not move with a sticky row.
 // Very light gray, mixed into the surface colour so it stays opaque.
-$head-bg: color-mix(in srgb, currentColor 5%, var(--color-surface, Canvas));
+// Mixed from the text colour variable, not currentColor: th and footer text is half transparent, and that would
+// make the background slightly see-through too.
+$head-bg: color-mix(in srgb, var(--m-text) 5%, var(--color-surface, Canvas));
 
 th {
   font-weight: 600;
@@ -264,4 +283,9 @@ th.actions {
   ul + p {
     margin-top: .5rem;
   }
+}
+
+// Gray body cells mark the breakdown columns (header and footer cells are gray already).
+.cdk-cell.breakdown {
+  background: color-mix(in srgb, currentColor 6%, transparent);
 }

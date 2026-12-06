@@ -11,6 +11,21 @@ import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
 import { ItemDetailsService } from '../../item-details-page/item-details-table/add-item-details-dialog';
 import { SellPriceBreakdownData, SellPriceBreakdownDialogComponent } from './sell-price-breakdown-dialog';
+import { ItemCostBreakdown } from './sell-price';
+
+/** The lot info costs behind the sell price: each item's share of them, as columns shown with Breakdown. */
+type BreakdownKey = keyof Pick<
+  ItemCostBreakdown,
+  'transportCost' | 'loadingCost' | 'unloadCost' | 'additionalCost' | 'giCost' | 'gstCost'
+>;
+const BREAKDOWN_COLUMNS: { key: BreakdownKey; label: string }[] = [
+  { key: 'transportCost', label: 'Transport' },
+  { key: 'loadingCost', label: 'Loading' },
+  { key: 'unloadCost', label: 'Unload' },
+  { key: 'additionalCost', label: 'Additional' },
+  { key: 'giCost', label: 'GI' },
+  { key: 'gstCost', label: 'GST' },
+];
 
 @Component({
   selector: 'app-stock-table',
@@ -29,7 +44,20 @@ export class StockTableComponent {
   private readonly confirmDialog = inject(ConfirmDialogService);
   protected readonly details = inject(ItemDetailsService);
 
-  protected readonly columns = ['index', 'name', 'giAdded', 'gstAdded', 'quantity', 'price', 'sellPrice', 'actions'];
+  protected readonly breakdownColumns = BREAKDOWN_COLUMNS;
+  /** The breakdown columns are shown (between Buy Price and Sell Price); toggled by the Breakdown button. */
+  protected readonly showBreakdown = signal(false);
+  protected readonly columns = computed(() => [
+    'index',
+    'name',
+    'giAdded',
+    'gstAdded',
+    'quantity',
+    'price',
+    ...(this.showBreakdown() ? BREAKDOWN_COLUMNS.map((c) => c.key) : []),
+    'sellPrice',
+    'actions',
+  ]);
   /** Quantities are summed per unit (kg and pc cannot be added together). */
   protected readonly totals = computed(() => {
     const byUnit = new Map<string, number>();
@@ -50,6 +78,11 @@ export class StockTableComponent {
       sell: all.reduce((sum, b) => sum + b.sellTotal, 0),
       neutral: all.reduce((sum, b) => sum + b.totalCost, 0),
     };
+  });
+  /** Sum of each breakdown column over the items. */
+  protected readonly breakdownTotals = computed(() => {
+    const all = Object.values(this.sellPrices());
+    return Object.fromEntries(BREAKDOWN_COLUMNS.map((c) => [c.key, all.reduce((sum, b) => sum + b[c.key], 0)]));
   });
   protected readonly trackByItemId = (_: number, item: StockItem) => item.itemId;
 
