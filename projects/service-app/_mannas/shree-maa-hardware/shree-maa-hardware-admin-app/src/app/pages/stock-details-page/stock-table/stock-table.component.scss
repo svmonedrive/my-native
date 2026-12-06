@@ -1,40 +1,153 @@
 // Takes the rest of the page's height; only .table-wrap scrolls, so the header row can stick to its top.
-:host { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
 // Below the CDK overlay (z-index 1000) so dialogs opened from full screen stay visible.
-:host(.fullscreen) { position: fixed; inset: 0; z-index: 100; padding: 1rem; background: var(--color-surface, Canvas); }
-.icon-btn { display: inline-flex; align-items: center; vertical-align: middle; padding: .25rem .4rem; }
-.table-wrap { flex: 1; min-height: 0; overflow: auto; }
-table { width: 100%; min-width: 40rem; border-collapse: collapse; table-layout: fixed; }
+:host(.fullscreen) {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  padding: 1rem;
+  background: var(--color-surface, Canvas);
+}
+
+.table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
 // Centred so the full screen button and the serial numbers share one vertical axis.
 // (th/td prefix so it outranks the later generic text-align: left.)
-.cdk-column-index { width: 4rem; }
-th.cdk-column-index, td.cdk-column-index { text-align: center; }
-// Fixed table layout would otherwise split the width evenly; this fits Add item / Edit + Delete.
-.cdk-column-actions { width: 9.5rem; }
+.cdk-column-index {
+  width: 4rem;
+}
+
+th.cdk-column-index,
+td.cdk-column-index {
+  text-align: center;
+}
+
+// Fixed table layout would otherwise split the width evenly; this fits the Add item button (wider than the icons).
+.cdk-column-actions {
+  width: 7.5rem;
+}
+
 // Sticky on the header row (in this template), not on <thead> (CDK's own template, unreachable by scoped styles).
-tr[cdk-header-row] { position: sticky; top: 0; z-index: 1; }
+tr[cdk-header-row] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
 // Opaque so rows don't show through; the line as a shadow because a collapsed border does not move with a sticky row.
 // Very light gray, mixed into the surface colour so it stays opaque.
 $head-bg: color-mix(in srgb, currentColor 5%, var(--color-surface, Canvas));
-th { font-weight: 600; background: $head-bg; box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 20%, transparent); }
+
+th {
+  font-weight: 600;
+  background: $head-bg;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 20%, transparent);
+}
+
 // Footer sticks to the bottom the same way; opaque, with its top line as a shadow.
-tr[cdk-footer-row] { position: sticky; bottom: 0; z-index: 1; }
-.cdk-footer-cell { background: $head-bg; box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 20%, transparent); }
-th, .cdk-footer-cell { color: color-mix(in srgb, currentColor 50%, transparent); }
-.empty { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 1.5rem .75rem; text-align: center; }
-.empty p { margin: 0; }
-.empty-img { opacity: .7; }
-.cdk-footer-cell { font-weight: 700; }
-th, td, .cdk-header-cell, .cdk-cell, .cdk-footer-cell { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
-.unit { opacity: .75; }
-.sell { color: #166534; }
-.clickable { cursor: pointer; }
-.clickable:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
-.per-unit { display: block; font-size: .7rem; opacity: .75; }
-.num { text-align: right; white-space: nowrap; }
-.actions { text-align: right; white-space: nowrap; }
-th.actions { text-align: center; }
-.actions button + button { margin-left: .5rem; }
+tr[cdk-footer-row] {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
+.cdk-footer-cell {
+  background: $head-bg;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 20%, transparent);
+}
+
+th,
+.cdk-footer-cell {
+  color: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: 1.5rem .75rem;
+  text-align: center;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.empty-img {
+  opacity: .7;
+}
+
+.cdk-footer-cell {
+  font-weight: 700;
+}
+
+th,
+td,
+.cdk-header-cell,
+.cdk-cell,
+.cdk-footer-cell {
+  padding: .5rem .75rem;
+  text-align: left;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.unit {
+  opacity: .75;
+}
+
+.sell {
+  color: #166534;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.per-unit {
+  display: block;
+  font-size: .7rem;
+  opacity: .75;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+th.actions {
+  text-align: center;
+}
+
+.actions button+button {
+  margin-left: .5rem;
+}
 
 .unlinked {
   margin-left: .35rem;
@@ -57,4 +170,7 @@ th.actions { text-align: center; }
   color: var(--m-danger);
   font-size: .85rem;
 }
-.warnings li + li { margin-top: .25rem; }
+
+.warnings li+li {
+  margin-top: .25rem;
+}

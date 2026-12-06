@@ -97,6 +97,8 @@ button {
     &:hover:not(:disabled) { background: var(--m-primary); color: var(--m-on-primary); box-shadow: none; }
   }
   &.danger { color: var(--m-danger); &:hover:not(:disabled) { background: color-mix(in srgb, var(--m-danger) 10%, transparent); } }
+  // An icon in place of a label.
+  &.icon-btn { display: inline-flex; align-items: center; vertical-align: middle; padding: .25rem .4rem; }
 }
 
 // Outlined text fields.

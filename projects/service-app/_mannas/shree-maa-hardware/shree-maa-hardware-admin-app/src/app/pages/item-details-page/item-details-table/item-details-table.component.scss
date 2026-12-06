@@ -91,15 +91,8 @@ td.index {
     }
 }
 
-.icon-btn {
-    display: inline-flex;
-    align-items: center;
-    vertical-align: middle;
-    padding: .25rem .4rem;
-
-    &.active {
-        background: color-mix(in srgb, currentColor 15%, transparent);
-    }
+.icon-btn.active {
+    background: color-mix(in srgb, currentColor 15%, transparent);
 }
 
 // Out of the text flow, in the cell's left padding: showing it does not move the number.
