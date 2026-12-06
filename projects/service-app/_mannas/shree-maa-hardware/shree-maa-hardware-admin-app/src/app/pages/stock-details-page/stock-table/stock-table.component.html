@@ -85,7 +85,16 @@
     <!-- The item's share of each lot info cost behind the sell price, with the share per unit below. -->
     @for (c of breakdownColumns; track c.key) {
       <ng-container [cdkColumnDef]="c.key">
-        <th cdk-header-cell *cdkHeaderCellDef class="num breakdown">{{ c.label }}</th>
+        <th cdk-header-cell *cdkHeaderCellDef class="num breakdown">
+          {{ c.label }}
+          <button type="button" class="icon-btn" [attr.aria-label]="'Remove the ' + c.label + ' column'"
+            [attr.title]="'Remove the ' + c.label + ' column'" (click)="removeBreakdownColumn(c.key)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </th>
         <td cdk-cell *cdkCellDef="let item" class="num breakdown">
           @if (sellPrices()[item.itemId]; as s) {
             @let share = s[c.key];
@@ -104,7 +113,7 @@
         <button type="button" class="icon-btn" [attr.aria-pressed]="showBreakdown()"
           [attr.aria-label]="showBreakdown() ? 'Hide the breakdown columns' : 'Show the breakdown columns'"
           [attr.title]="showBreakdown() ? 'Hide the breakdown columns' : 'Show the breakdown columns'"
-          (click)="showBreakdown.set(!showBreakdown())">
+          (click)="toggleBreakdown()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             @if (showBreakdown()) {

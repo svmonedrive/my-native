@@ -47,6 +47,12 @@ export class StockTableComponent {
   protected readonly breakdownColumns = BREAKDOWN_COLUMNS;
   /** The breakdown columns are shown (between Buy Price and Sell Price); toggled by the Breakdown button. */
   protected readonly showBreakdown = signal(false);
+  /** Breakdown columns removed with their × button; all come back when the breakdown is shown again. */
+  private readonly removedBreakdown = signal<ReadonlySet<BreakdownKey>>(new Set());
+  /** The breakdown columns on screen. */
+  private readonly visibleBreakdown = computed(() =>
+    this.showBreakdown() ? BREAKDOWN_COLUMNS.filter((c) => !this.removedBreakdown().has(c.key)).map((c) => c.key) : [],
+  );
   protected readonly columns = computed(() => [
     'index',
     'name',
@@ -54,7 +60,7 @@ export class StockTableComponent {
     'gstAdded',
     'quantity',
     'price',
-    ...(this.showBreakdown() ? BREAKDOWN_COLUMNS.map((c) => c.key) : []),
+    ...this.visibleBreakdown(),
     'sellPrice',
     'actions',
   ]);
@@ -108,6 +114,17 @@ export class StockTableComponent {
     if (!breakdown) return;
     const data: SellPriceBreakdownData = { name: this.nameOf(item), unit: item.unit, price: item.price, breakdown };
     openDialog(this.dialog, SellPriceBreakdownDialogComponent, '50rem', data);
+  }
+
+  protected toggleBreakdown() {
+    this.removedBreakdown.set(new Set());
+    this.showBreakdown.update((v) => !v);
+  }
+
+  /** Takes one breakdown column off the table; removing the last one turns the breakdown off. */
+  protected removeBreakdownColumn(key: BreakdownKey) {
+    this.removedBreakdown.update((s) => new Set(s).add(key));
+    if (!this.visibleBreakdown().length) this.toggleBreakdown();
   }
 
   protected openAddDialog() {
