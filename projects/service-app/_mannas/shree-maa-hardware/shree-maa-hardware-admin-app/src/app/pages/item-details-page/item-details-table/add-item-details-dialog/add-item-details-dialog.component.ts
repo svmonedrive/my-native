@@ -1,7 +1,7 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, FormRoot, form, readonly, required } from '@angular/forms/signals';
+import { FormField, FormRoot, form, min, readonly, required } from '@angular/forms/signals';
 
 import { imageSrc } from './item-details.service';
 
@@ -13,6 +13,8 @@ export interface ItemDetails {
   id: string;
   nameEn: string;
   nameBn: string;
+  wholesalePrice: number;
+  retailPrice: number;
   /** Other names of the item, without the leading #. */
   tags: string[];
   colorCode: string;
@@ -39,7 +41,7 @@ export class AddItemDetailsDialogComponent {
   private readonly data = inject<ItemDetails | null>(DIALOG_DATA, { optional: true });
 
   protected readonly editing = !!this.data;
-  protected readonly model = signal<ItemDetails>(this.data ?? { id: '', nameEn: '', nameBn: '', tags: [], colorCode: '', image: '' });
+  protected readonly model = signal<ItemDetails>(this.data ?? { id: '', nameEn: '', nameBn: '', wholesalePrice: 0, retailPrice: 0, tags: [], colorCode: '', image: '' });
   /** Text typed in the tag box, not yet added as a tag. */
   protected readonly tagDraft = signal('');
   protected readonly preview = computed(() => imageSrc(this.model().image));
@@ -60,6 +62,10 @@ export class AddItemDetailsDialogComponent {
       readonly(p.id, () => this.editing);
       required(p.nameEn, { message: 'English name is required.' });
       required(p.nameBn, { message: 'Bengali name is required.' });
+      required(p.wholesalePrice, { message: 'Wholesale price is required.' });
+      min(p.wholesalePrice, 0, { message: 'Wholesale price cannot be negative.' });
+      required(p.retailPrice, { message: 'Retail price is required.' });
+      min(p.retailPrice, 0, { message: 'Retail price cannot be negative.' });
     },
     {
       submission: {

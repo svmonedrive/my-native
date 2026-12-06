@@ -115,6 +115,8 @@ export class ItemDetailsTableComponent {
       id: item.id,
       nameEn: item.name_en,
       nameBn: item.name_bn,
+      wholesalePrice: item.wholesalePrice,
+      retailPrice: item.retailPrice,
       tags: item.tags,
       colorCode: item.color_code,
       image: item.image,

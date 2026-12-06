@@ -17,6 +17,14 @@
       <label for="detail-name-bn">Name (Bengali)</label>
       <input id="detail-name-bn" lang="bn" [formField]="f.nameBn" />
     </div>
+    <div class="field">
+      <label for="detail-wholesale-price">Wholesale price (Rs.)</label>
+      <input id="detail-wholesale-price" type="number" step="0.01" inputmode="decimal" [formField]="f.wholesalePrice" />
+    </div>
+    <div class="field">
+      <label for="detail-retail-price">Retail price (Rs.)</label>
+      <input id="detail-retail-price" type="number" step="0.01" inputmode="decimal" [formField]="f.retailPrice" />
+    </div>
     <div class="field wide">
       <label for="detail-tags">Tags (other names people use)</label>
       <div class="tags-box">

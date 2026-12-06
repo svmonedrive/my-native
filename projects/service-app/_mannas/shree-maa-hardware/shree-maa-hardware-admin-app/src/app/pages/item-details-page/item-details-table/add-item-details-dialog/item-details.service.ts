@@ -45,7 +45,7 @@ function readItems(raw: unknown): StoredItem[] {
   return raw as StoredItem[];
 }
 
-/** The dialog does not edit prices: a changed item keeps the ones it has, a new item starts at 0. */
+/** The dialog sets the wholesale and retail prices; the new and old prices it leaves alone (a new item starts at 0). */
 const toStored = (d: ItemDetails, image: string, old: StoredItem | undefined): StoredItem => ({
   id: d.id,
   name_en: d.nameEn,
@@ -55,8 +55,8 @@ const toStored = (d: ItemDetails, image: string, old: StoredItem | undefined): S
   image,
   newPrice: old?.newPrice ?? 0,
   oldPrice: old?.oldPrice ?? 0,
-  retailPrice: old?.retailPrice ?? 0,
-  wholesalePrice: old?.wholesalePrice ?? 0,
+  retailPrice: d.retailPrice,
+  wholesalePrice: d.wholesalePrice,
 });
 
 @Injectable({ providedIn: 'root' })
