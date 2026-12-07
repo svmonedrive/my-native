@@ -3,8 +3,8 @@ import { Component, inject } from '@angular/core';
 import { openOrderCreateDialog } from './order-create-dialog';
 
 /**
- * The "Create order" button: a blue pill floating at the top-right of the screen, just left of the round menu
- * button. Part of the home page (signed-in only, via its route guard). Tapping it opens the full-screen
+ * The "Create order" button: a blue floating action button at the bottom-right of the screen.
+ * Part of the home page (signed-in only, via its route guard). Tapping it opens the full-screen
  * create-order dialog.
  */
 @Component({
