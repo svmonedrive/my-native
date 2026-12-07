@@ -58,8 +58,9 @@
   --prefs-color: var(--color-text, CanvasText);
 }
 
-/* Who is signed in: name, then email in grey; a line under it. */
-.menu-user {
+/* Who is signed in (name, then email in grey) and the GitHub API calls left this hour (label in grey, then
+   "58/60, reset at 12:30 PM"): a line under each. */
+.menu-block {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
@@ -73,7 +74,7 @@
   overflow-wrap: anywhere;
 }
 
-.menu-email {
+.menu-muted {
   color: var(--color-muted, #777);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
@@ -91,4 +92,12 @@
   -webkit-tap-highlight-color: transparent;
 
   &:active { background: color-mix(in srgb, currentColor 18%, transparent); }
+
+  /* Sign out: red, with a light red tint behind it, like the order's Cancel button. */
+  &.sign-out {
+    color: #b3261e;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+
+    &:active { background: color-mix(in srgb, currentColor 24%, transparent); }
+  }
 }

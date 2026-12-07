@@ -1,14 +1,31 @@
 import { Injectable, computed, signal, untracked } from '@angular/core';
-import type { Order, OrderDraft } from '../../pages/home-page/home-page';
+import type { Order, OrderDraft, PriceType } from '../../pages/home-page/home-page';
 
 /**
- * The actual weights, prices and paid amount the manager types in the order table, kept per order IN MEMORY ONLY: they survive switching
- * between orders, not a reload. Not saved to Firestore yet (that needs the update rule widened).
+ * The actual weights, prices and paid amount the manager types in the order table, and each order's price type
+ * (wholesale / retail switch), kept per order IN MEMORY ONLY: they survive switching between orders, not a reload.
+ * Not saved to Firestore yet (that needs the update rule widened).
  */
 @Injectable({ providedIn: 'root' })
 export class PriceDraftsService {
   /** A signal, so the order dialog's footer button follows what is typed in the table. */
   private readonly drafts = signal<ReadonlyMap<string, OrderDraft>>(new Map());
+
+  /** Orders switched to retail; the rest are wholesale. */
+  private readonly retailIds = signal<ReadonlySet<string>>(new Set());
+
+  /** Tracked: the order's price type; wholesale until its switch is tapped. */
+  priceType(orderId: string): PriceType {
+    return this.retailIds().has(orderId) ? 'retail' : 'wholesale';
+  }
+
+  togglePriceType(orderId: string) {
+    this.retailIds.update((ids) => {
+      const next = new Set(ids);
+      if (!next.delete(orderId)) next.add(orderId);
+      return next;
+    });
+  }
 
   /** Tracked: something is typed for some order (a weight, a price or Paid). A reload would lose it. */
   readonly anyTyped = computed(() =>

@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, computed, effect, inject, input, linkedSignal, untracked, viewChild } from '@angular/core';
 import { FormField, form, min, validate } from '@angular/forms/signals';
 import { Callout, CalloutValues, LABOUR_RATE_PER_100KG, Order, OrderDraft, OrderItem, UnitTotal } from '../../../home-page';
+import { ItemsService } from '../../../../../services/items';
 import { PriceDraftsService } from '../../../../../services/price-drafts';
 import { TableFontService } from '../../../../../services/table-font';
 import { WeightCaptureCalloutComponent } from './weight-capture-callout';
@@ -9,14 +10,15 @@ import { WeightCaptureCalloutComponent } from './weight-capture-callout';
 /**
  * The order's item table: Item, Act. Weight, Price, Cal. Price.
  * Est. Weight = what the customer ordered, shown in red after the item name. Act. Weight = what the manager weighed.
- * Price (per kg / per piece): typed in the callout for now (`unitPrices`).
+ * Price (per kg / per piece): the item's wholesale or retail price from items/item-index.json, as the order's
+ * switch (order details) says, unless another price was typed in the callout (`unitPrices`).
  * Cells not filled yet show grey zeros: 00.000 for Act. Weight, 00.00 for Price and Cal. Price.
  * Cal. Price = Price x Act. Weight, or Est. Weight until it is weighed.
  * Tapping an item row calls it out (`app-weight-capture-callout`): its weight box starts with the row's Act. Weight,
  * or the ordered count for pieces, its price box with the row's Price; Done puts both values in the table,
  * ✕ / Escape leave the table as it was.
  * Footer rows: Labour (₹14 per 100 kg of the kg items weighed so far); Total (weights per unit, Labour + sum of Cal. Price);
- * Paid (money received). Act. weights, prices and Paid are
+ * Paid (money received). Act. weights, typed prices and Paid are
  * kept in memory per order by PriceDraftsService, not saved (the dialog's "Mark as done" waits for Paid).
  */
 @Component({
@@ -27,6 +29,8 @@ import { WeightCaptureCalloutComponent } from './weight-capture-callout';
 })
 export class OrderTableComponent {
   private readonly drafts = inject(PriceDraftsService);
+  /** Item list with the wholesale / retail prices; "Try again" when it did not load. */
+  protected readonly itemsService = inject(ItemsService);
   private readonly cdr = inject(ChangeDetectorRef);
   /** Text size of the table rows (A− / A+ in the order dialog), kept on the device. */
   protected readonly tableFont = inject(TableFontService);
@@ -51,15 +55,19 @@ export class OrderTableComponent {
     computation: () => this.drafts.get(untracked(this.order)),
   });
 
-  /**
-   * Price per kg / per piece, one per item (same order as `Order.items`); null = not known.
-   * Typed in the callout for now (the lot-file source is not decided yet).
-   */
+  /** Today's wholesale or retail price per item (as the order's switch says); null = not loaded or not set. */
+  private readonly listPrices = computed(() => {
+    const type = this.drafts.priceType(this.orderId());
+    return this.order().items.map((item) => this.itemsService.priceOf(item.id, type));
+  });
+
+  /** Price per kg / per piece, one per item (same order as `Order.items`): typed in the callout, else the list price; null = none. */
   protected readonly unitPrices = computed(() => {
     const typed = this.draft().prices;
+    const list = this.listPrices();
     return this.order().items.map((_, i) => {
       const p = typed[i];
-      return isAmount(p) ? p : null;
+      return isAmount(p) ? p : list[i];
     });
   });
 
@@ -135,6 +143,8 @@ export class OrderTableComponent {
   });
 
   constructor() {
+    this.itemsService.load();
+
     // Keep what was typed, so it is still there after looking at another order.
     effect(() => {
       const id = this.orderId();
@@ -169,7 +179,8 @@ export class OrderTableComponent {
 
   /**
    * Done: weight and price go into the table, then the card closes. An emptied weight box clears the price too
-   * (item left out of the order: no Price or Cal. Price left on the row).
+   * (item left out of the order: no Price or Cal. Price left on the row). A price equal to the list price is not
+   * kept as typed, so the row keeps following the wholesale / retail switch.
    */
   protected saveCallout(value: CalloutValues) {
     const c = this.callout();
@@ -178,7 +189,7 @@ export class OrderTableComponent {
       const actWeights = [...d.actWeights];
       const prices = [...d.prices];
       actWeights[c.index] = value.act;
-      prices[c.index] = value.act === null ? null : value.price;
+      prices[c.index] = value.act === null || value.price === this.listPrices()[c.index] ? null : value.price;
       return { ...d, actWeights, prices };
     });
     this.closeCallout();

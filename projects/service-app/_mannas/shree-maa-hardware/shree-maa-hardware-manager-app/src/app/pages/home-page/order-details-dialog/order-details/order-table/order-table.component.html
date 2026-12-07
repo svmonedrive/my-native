@@ -1,4 +1,10 @@
 @let order = this.order();
+@if (itemsService.error(); as err) {
+<p class="price-error" role="alert">
+  Prices not loaded: {{ err }}
+  <button type="button" class="retry" (click)="itemsService.load(true)">Try again</button>
+</p>
+}
 <table [style.font-size.px]="tableFont.sizePx()">
   <thead>
     <tr>

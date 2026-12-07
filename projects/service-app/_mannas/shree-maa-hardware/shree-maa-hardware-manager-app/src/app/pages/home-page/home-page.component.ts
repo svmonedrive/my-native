@@ -8,6 +8,7 @@ import { openOrderDetailsDialog } from './order-details-dialog';
 import { Order } from './home-page';
 import { AppUpdateService } from '../../services/app-update';
 import { OrdersService } from '../../services/orders';
+import { ItemsService } from '../../services/items';
 import { PriceDraftsService } from '../../services/price-drafts';
 
 /** One timeline of all orders; a tapped order opens in a full-screen dialog. */
@@ -45,6 +46,10 @@ export class HomePageComponent {
       merge(this.dialog.afterOpened.pipe(map(() => true)), this.dialog.afterAllClosed.pipe(map(() => false))),
       { initialValue: false },
     );
+    // The item list (names, wholesale / retail prices) right away: the order table needs it, and the ⋮ menu
+    // shows the GitHub API calls left, which only the first load tells.
+    inject(ItemsService).load();
+
     const drafts = inject(PriceDraftsService);
     inject(AppUpdateService).holdWhile(
       computed(() => dialogOpen() || drafts.anyTyped()),

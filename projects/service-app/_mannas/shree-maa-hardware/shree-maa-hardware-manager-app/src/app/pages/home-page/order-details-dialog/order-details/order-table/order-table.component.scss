@@ -166,6 +166,18 @@ table {
   color: var(--color-muted, #777);
 }
 
+/* The item list (wholesale / retail prices) did not load. */
+.price-error {
+  margin: 0 0 0.75rem;
+  color: #b3261e;
+}
+
+.retry {
+  min-height: 44px;
+  margin-left: 0.5rem;
+  padding: 0 1rem;
+}
+
 /* Item rows are tappable: tap = call the row out (weight-capture-callout). */
 tr.item {
   cursor: pointer;

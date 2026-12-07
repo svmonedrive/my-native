@@ -14,7 +14,6 @@ export class OrderCartService {
   readonly lines = signal<CartLine[]>([]);
 
   readonly count = computed(() => this.lines().length);
-  private readonly catalog = computed(() => new Map(this.items.items().map((i) => [i.id, i])));
 
   has(id: string): boolean {
     return this.lines().some((l) => l.id === id);
@@ -22,7 +21,7 @@ export class OrderCartService {
 
   /** Catalog entry of a picked item (for its name). */
   itemOf(id: string): CatalogItem | undefined {
-    return this.catalog().get(id);
+    return this.items.byId().get(id);
   }
 
   toggle(id: string) {

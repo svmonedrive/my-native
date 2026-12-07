@@ -8,37 +8,22 @@
   gap: 0.5rem 0.75rem;
 }
 
-/* Calling the customer is the main action on a phone: a real tap target. */
-.call {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 1px solid var(--color-primary, #2563eb);
-  border-radius: 999px;
-  color: var(--color-primary, #2563eb);
-  font-weight: 600;
-  text-decoration: none;
-  /* Pushes the round buttons after it to the right end. */
-  margin-right: auto;
-}
-
-/* Add new item (+) / Cancel order (⊘, not ✕ so it is not taken for the dialog's close) /
-   Mark as New (↺): round icon buttons on the call button's row, at the right end; same height as it. Cancel is
-   red, so it is not tapped for Call by mistake; Add and Mark as New are blue. Each has a light tint of its colour
-   behind it. */
-.status-btn {
+/* The row's buttons, each with a light tint of its colour behind it:
+   - Call (phone icon only; a tap shows the number with Cancel / Call), green, at the left end;
+   - Wholesale / Retail switch, Add new item (+), Cancel order (⊘, not ✕ so it is not taken for the dialog's
+     close), Mark as New (↺), at the right end. Cancel is red, so it is not tapped by mistake for something else;
+     Add and Mark as New are blue. */
+.status-btn,
+.price-type {
   --btn: #b3261e;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 44px;
   height: 44px;
   padding: 0;
   border: 1px solid var(--btn);
-  border-radius: 50%;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--btn) 12%, transparent);
   color: var(--btn);
   font: inherit;
@@ -53,6 +38,12 @@
 
   &.add-item, &.mark-new { --btn: var(--color-primary, #2563eb); }
 
+  &.call {
+    --btn: #15803d;
+    /* Pushes the buttons after it to the right end. */
+    margin-right: auto;
+  }
+
   /* Drawn, not a font glyph, so it sits exactly in the middle whatever the font. */
   .icon {
     display: block;
@@ -64,6 +55,21 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+}
+
+/* Round icon buttons. */
+.status-btn { width: 44px; }
+
+/* The switch: a pill with the price type in words, wide enough for either word so it does not jump when tapped.
+   Wholesale teal, Retail orange, so the two cannot be mixed up at a glance. */
+.price-type {
+  --btn: #0f766e;
+  min-width: 6.5rem;
+  padding: 0 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+
+  &.retail { --btn: #c2410c; }
 }
 
 .error { color: #b3261e; }

@@ -100,11 +100,12 @@ export interface OrderDetailsDialogData {
 // ---- Items (catalog)
 
 /**
- * Public raw file, so no GitHub token and no API rate limit. GitHub caches it for about 5 minutes,
- * so a change saved in the admin app can take that long to show here.
+ * GitHub contents API (public repo, so no token), not the raw file: raw files are cached for about 5 minutes, the
+ * API gives a price saved in the admin app at once. Without a token the API allows 60 calls an hour per IP;
+ * the list is loaded once per app start (ItemsService), so that is plenty.
  */
 export const ITEM_INDEX_URL =
-  'https://raw.githubusercontent.com/svmonedrive/mannas-one-app-data/main/shree-maa-hardware/items/item-index.json';
+  'https://api.github.com/repos/svmonedrive/mannas-one-app-data/contents/shree-maa-hardware/items/item-index.json';
 
 /**
  * One entry of `shree-maa-hardware/items/item-index.json` in the public data repo (maintained by the admin app).
@@ -119,7 +120,14 @@ export interface CatalogItem {
   color_code: string;
   /** Picture path relative to the shop folder of the data repo (`images/<id>.jpg`), or empty. */
   image: string;
+  /** Price per kg / per piece for wholesale customers, set in the admin app; 0 = not set yet. */
+  wholesalePrice: number;
+  /** Price per kg / per piece for retail customers, set in the admin app; 0 = not set yet. */
+  retailPrice: number;
 }
+
+/** Which of an item's two prices an order is served at: the order details' switch, wholesale at first. */
+export type PriceType = 'wholesale' | 'retail';
 
 // ---- Create order (full-screen dialog, 3 steps swapped in place)
 
@@ -155,7 +163,10 @@ export const ORDER_UNITS: { value: OrderUnit; label: string }[] = [
 export interface OrderDraft {
   /** Actual weight per item (same order as `Order.items`, in the item's unit); null = not weighed yet. */
   actWeights: (number | null)[];
-  /** Price per kg / per piece per item (same order as `Order.items`), typed in the callout; null = not given. */
+  /**
+   * Price per kg / per piece per item (same order as `Order.items`) typed in the callout when it differs from
+   * the item's wholesale / retail price; null = use that price.
+   */
   prices: (number | null)[];
   /** Rupees received, whole rupees only (no paise). */
   paid: number | null;

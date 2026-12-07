@@ -12,16 +12,20 @@
 <div class="menu-backdrop" aria-hidden="true" (click)="open.set(false)"></div>
 <div class="menu-panel" role="menu">
   @if (name() || email()) {
-  <div class="menu-user">
+  <div class="menu-block">
     @if (name()) {
     <span class="menu-name">{{ name() }}</span>
     }
     @if (email()) {
-    <span class="menu-email">{{ email() }}</span>
+    <span class="menu-muted">{{ email() }}</span>
     }
   </div>
   }
+  <div class="menu-block">
+    <span class="menu-muted">GitHub API</span>
+    <span>{{ apiLimitText() }}</span>
+  </div>
   <lib-preferences />
-  <button type="button" class="menu-item" role="menuitem" (click)="onSignOut()">Sign out</button>
+  <button type="button" class="menu-item sign-out" role="menuitem" (click)="onSignOut()">Sign out</button>
 </div>
 }

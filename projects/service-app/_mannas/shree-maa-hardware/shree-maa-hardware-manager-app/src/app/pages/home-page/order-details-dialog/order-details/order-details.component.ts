@@ -3,13 +3,19 @@ import { Component, computed, inject, input, linkedSignal, output, signal } from
 import { ConfirmDialogService } from 'a-common-lib';
 import { Order, OrderStatus } from '../../home-page';
 import { isOpenOrder, OrdersService } from '../../../../services/orders';
+import { PriceDraftsService } from '../../../../services/price-drafts';
 import { openAddItemDialog } from './add-item-dialog';
 import { OrderTableComponent } from './order-table';
 
 /**
  * The order the manager is working on (inside the order dialog, which shows the name, status, date-time and
- * "Mark as done"): call button, then the item table (`app-order-table`).
- * Right end of the phone number row (only the status label changes, nothing is deleted):
+ * "Mark as done"): round call button (phone icon), then the item table (`app-order-table`).
+ * The call button first shows the number in a small dialog (it can be dialled from another phone); only its
+ * Call button opens the phone's call app.
+ * Right end of the phone number row:
+ * - Wholesale / Retail switch (every order, wholesale at first): which price the table's Price column shows;
+ *   kept per order in memory (PriceDraftsService);
+ * Status buttons (only the status label changes, nothing is deleted):
  * - "+" (icon button, new orders): opens the full-screen "Add new item" dialog on top of the order dialog
  *   (pick items, set amounts, saved into this order);
  * - "Cancel order" (⊘ icon button, new orders): after a small confirm dialog, sets status cancelled, then emits
@@ -27,6 +33,7 @@ export class OrderDetailsComponent {
   private readonly ordersService = inject(OrdersService);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly dialog = inject(Dialog);
+  private readonly drafts = inject(PriceDraftsService);
 
   readonly order = input.required<Order>();
   /** The order was cancelled (saved). */
@@ -37,6 +44,13 @@ export class OrderDetailsComponent {
 
   /** Still to be served (new): Cancel order shows only then. */
   protected readonly isOpen = computed(() => isOpenOrder(this.order()));
+
+  /** The order's price type: the switch's label and colour. */
+  protected readonly priceType = computed(() => this.drafts.priceType(this.orderId()));
+
+  protected togglePriceType() {
+    this.drafts.togglePriceType(this.orderId());
+  }
 
   /** Cancel order / Mark as New being saved. */
   protected readonly changingStatus = signal(false);
@@ -49,6 +63,17 @@ export class OrderDetailsComponent {
   /** "+": the full-screen "Add new item" dialog over this order's dialog. */
   protected addItem() {
     openAddItemDialog(this.dialog, { order: this.order() });
+  }
+
+  /** Phone icon: shows the number with Cancel / Call; Call opens the phone's call app. */
+  protected async call(order: Order) {
+    const confirmed = await this.confirmDialog.confirm({
+      title: `Call ${order.customerName}`,
+      message: order.customerPhone,
+      confirmText: 'Call',
+      cancelText: 'Cancel',
+    });
+    if (confirmed) window.location.href = `tel:${order.customerPhone}`;
   }
 
   /** Cancel order, once confirmed: the ⊘ sits next to "+", so a slip of the thumb must not cancel. */
