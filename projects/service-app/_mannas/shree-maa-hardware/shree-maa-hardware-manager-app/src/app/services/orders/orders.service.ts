@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService, FirestoreService } from 'a-common-lib';
 import {
-  addDoc, collection, doc, limit, onSnapshot, orderBy, Query, query, serverTimestamp, Unsubscribe, updateDoc, where,
+  addDoc, arrayUnion, collection, doc, limit, onSnapshot, orderBy, Query, query, serverTimestamp, Unsubscribe, updateDoc, where,
 } from 'firebase/firestore';
 import { COMPLETED_LIMIT, Customer, NewOrderDoc, Order, OrderDoc, OrderItem, OrderStatus } from '../../pages/home-page/home-page';
 import { DUMMY_COMPLETED_ORDERS, DUMMY_NEW_ORDERS, SHOW_DUMMY_ORDERS } from './orders.dummy';
@@ -65,9 +65,17 @@ export class OrdersService {
     this.error.set(null);
   }
 
-  /** Needs the Firestore rule that lets a Google-signed-in manager change `status` only. */
+  /** Needs the Firestore update rule that lets a Google-signed-in manager change `status` and `items`. */
   setStatus(id: string, status: OrderStatus): Promise<void> {
     return updateDoc(doc(this.orders, id), { status });
+  }
+
+  /**
+   * Appends items to an order (add-item dialog); the listeners then show them in its table. arrayUnion, so an
+   * item the client adds at the same moment is not overwritten. Same update rule as setStatus.
+   */
+  addItems(id: string, items: OrderItem[]): Promise<void> {
+    return updateDoc(doc(this.orders, id), { items: arrayUnion(...items) });
   }
 
   /**

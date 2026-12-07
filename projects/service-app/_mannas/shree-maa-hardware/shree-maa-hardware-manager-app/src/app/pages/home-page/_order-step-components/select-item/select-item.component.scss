@@ -40,6 +40,27 @@
     background: var(--color-primary, #2563eb);
     color: var(--color-on-primary, #fff);
   }
+
+  /* Already in the order (add-item dialog): a deeper shade of the picked blue with a ✓, fixed (no tap). */
+  &.in-order {
+    --deep: color-mix(in srgb, var(--color-primary, #2563eb) 55%, #000);
+    border-color: var(--deep);
+    background: var(--deep);
+    color: #fff;
+    cursor: default;
+  }
+
+  .check {
+    width: 1em;
+    height: 1em;
+    margin-right: 0.3em;
+    vertical-align: -0.125em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 }
 
 .retry {

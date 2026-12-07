@@ -1,10 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { CartLine, CatalogItem } from '../../pages/home-page/home-page';
+import { CartLine, CatalogItem, OrderItem } from '../../pages/home-page/home-page';
 import { ItemsService } from '../items';
 
 /**
- * The items picked in the create-order dialog, shared by its 3 steps (amounts survive going back and forth).
- * Not root: the dialog provides it, so every opened dialog starts empty and closing it forgets the picks.
+ * The items picked in the create-order or add-item dialog, shared by its steps (amounts survive going back and
+ * forth). Not root: each dialog provides it, so every opened dialog starts empty and closing it forgets the picks.
  */
 @Injectable()
 export class OrderCartService {
@@ -29,6 +29,16 @@ export class OrderCartService {
     this.lines.update((lines) =>
       lines.some((l) => l.id === id) ? lines.filter((l) => l.id !== id) : [...lines, { id, qty: null, unit: 'kg' }],
     );
+  }
+
+  /** The picks as order items; call once the order-place step let them through (every amount valid). */
+  toOrderItems(): OrderItem[] {
+    return this.lines().map((l) => ({
+      id: l.id,
+      name: this.itemOf(l.id)?.name_en ?? l.id,
+      qty: l.qty ?? 0,
+      unit: l.unit,
+    }));
   }
 
   clear() {

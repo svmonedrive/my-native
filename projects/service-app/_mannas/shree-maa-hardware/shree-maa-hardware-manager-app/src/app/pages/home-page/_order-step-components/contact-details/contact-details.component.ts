@@ -1,9 +1,9 @@
 import { Component, inject, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, pattern, required } from '@angular/forms/signals';
-import { OrderCartService } from '../../../../../services/order-cart';
-import { OrdersService } from '../../../../../services/orders';
+import { OrderCartService } from '../../../../services/order-cart';
+import { OrdersService } from '../../../../services/orders';
 
-/** Step 3 of 3: the customer's name + mobile, then the order is saved (status new, shows in the timeline). */
+/** Create-order dialog only, step 3 of 3: the customer's name + mobile, then the order is saved (status new, shows in the timeline). */
 @Component({
   selector: 'app-contact-details',
   imports: [FormField, FormRoot],
@@ -40,12 +40,7 @@ export class ContactDetailsComponent {
           this.error.set(null);
           const m = this.model();
           // The order-place step only lets the manager through once every amount is valid.
-          const items = this.cart.lines().map((l) => ({
-            id: l.id,
-            name: this.cart.itemOf(l.id)?.name_en ?? l.id,
-            qty: l.qty ?? 0,
-            unit: l.unit,
-          }));
+          const items = this.cart.toOrderItems();
           try {
             this.sentId.set(await this.orders.create({ name: m.name.trim(), phone: m.phone.trim() }, items));
             this.cart.clear();

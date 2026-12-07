@@ -126,6 +126,15 @@ export interface CatalogItem {
 /** The create-order dialog's steps, in order. */
 export type OrderCreateStep = 'select-item' | 'order-place' | 'contact-details';
 
+/** Steps of the add-item dialog: the create-order steps without the contact details. */
+export type AddItemStep = Exclude<OrderCreateStep, 'contact-details'>;
+
+/** Data of the add-item dialog. */
+export interface AddItemDialogData {
+  /** The order the new items go into (its items show as already picked). */
+  order: Order;
+}
+
 /** One picked item with what the manager types in the order-place step. */
 export interface CartLine {
   id: string;

@@ -6,14 +6,23 @@
 } @else {
   <div class="chips" role="group" aria-label="Items">
     @for (item of itemsService.items(); track item.id) {
+      @let locked = inOrder().has(item.id);
       <button
         type="button"
         class="chip"
         [class.selected]="cart.has(item.id)"
-        [attr.aria-pressed]="cart.has(item.id)"
-        (click)="cart.toggle(item.id)"
+        [class.in-order]="locked"
+        [attr.aria-pressed]="locked || cart.has(item.id)"
+        [attr.aria-disabled]="locked || null"
+        [attr.title]="locked ? 'Already in the order' : null"
+        (click)="locked || cart.toggle(item.id)"
       >
-        <span>{{ itemsService.nameOf(item) }}</span>
+        <span>
+          @if (locked) {
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          }
+          {{ itemsService.nameOf(item) }}
+        </span>
         @if (item.tags?.length) {
           <span class="tags">
             @for (t of item.tags; track t) {
@@ -31,7 +40,10 @@
 @if (cart.count() > 0) {
   <div class="bottom-bar">
     <button type="button" class="bottom-action" (click)="next.emit()">
-      <span>{{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }} selected, place order</span>
+      <span>
+        {{ cart.count() }} {{ inOrder().size ? 'new ' : '' }}{{ cart.count() === 1 ? 'item' : 'items' }} selected,
+        {{ nextText() }}
+      </span>
       <span class="arrow" aria-hidden="true">›</span>
     </button>
   </div>

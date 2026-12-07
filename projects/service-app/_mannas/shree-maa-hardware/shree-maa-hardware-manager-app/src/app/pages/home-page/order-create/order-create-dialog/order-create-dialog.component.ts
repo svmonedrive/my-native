@@ -3,9 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { OrderCreateStep } from '../../home-page';
 import { openFullScreenDialog } from '../../full-screen-dialog';
 import { OrderCartService } from '../../../../services/order-cart';
-import { ContactDetailsComponent } from './contact-details';
-import { OrderPlaceComponent } from './order-place';
-import { SelectItemComponent } from './select-item';
+import { ContactDetailsComponent, OrderPlaceComponent, SelectItemComponent } from '../../_order-step-components';
 
 /**
  * Full-screen dialog for creating an order (phone/tablet), the client app's 3 pages as 3 steps swapped in

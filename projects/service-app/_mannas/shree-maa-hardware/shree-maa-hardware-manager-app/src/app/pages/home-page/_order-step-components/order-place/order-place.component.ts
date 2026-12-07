@@ -1,10 +1,13 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, applyEach, form, min, required, validate } from '@angular/forms/signals';
-import { ORDER_UNITS } from '../../../home-page';
-import { ItemsService } from '../../../../../services/items';
-import { OrderCartService } from '../../../../../services/order-cart';
+import { ORDER_UNITS } from '../../home-page';
+import { ItemsService } from '../../../../services/items';
+import { OrderCartService } from '../../../../services/order-cart';
 
-/** Step 2 of 3: an amount and a unit (kg / pieces) for every picked item. */
+/**
+ * An amount and a unit (kg / pieces) for every picked item. Used by the create-order dialog (step 2 of 3, then
+ * contact details) and the add-item dialog (step 2 of 2, saves into the order), each with its own cart.
+ */
 @Component({
   selector: 'app-order-place',
   imports: [FormField, FormRoot],
@@ -12,7 +15,14 @@ import { OrderCartService } from '../../../../../services/order-cart';
   styleUrl: './order-place.component.scss',
 })
 export class OrderPlaceComponent {
-  /** Every amount is valid: on to the contact details. */
+  /** Text of the submit button. */
+  readonly submitText = input('Next: contact details');
+  /**
+   * Run on submit once every amount is valid, before `next`; the button shows "Saving…" meanwhile. A throw
+   * keeps the step open and shows the error above the button.
+   */
+  readonly save = input<() => Promise<void>>();
+  /** Every amount is valid (and `save`, if given, is done): on to the next step. */
   readonly next = output<void>();
   /** "‹ Back to items", or the last item was removed: back to the item chips. */
   readonly back = output<void>();
@@ -20,6 +30,7 @@ export class OrderPlaceComponent {
   protected readonly itemsService = inject(ItemsService);
   protected readonly cart = inject(OrderCartService);
   protected readonly units = ORDER_UNITS;
+  protected readonly saveError = signal<string | null>(null);
 
   /** Bound straight to the cart, so amounts are kept when the manager goes back and forth. */
   protected readonly f = form(
@@ -39,7 +50,16 @@ export class OrderPlaceComponent {
     },
     {
       submission: {
-        action: async () => this.next.emit(),
+        action: async () => {
+          this.saveError.set(null);
+          try {
+            await this.save()?.();
+          } catch (e) {
+            this.saveError.set(`Could not save: ${e instanceof Error ? e.message : String(e)}`);
+            return;
+          }
+          this.next.emit();
+        },
       },
     },
   );
