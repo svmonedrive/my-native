@@ -93,11 +93,13 @@
 
   &:active { background: color-mix(in srgb, currentColor 18%, transparent); }
 
-  /* Sign out: red, with a light red tint behind it, like the order's Cancel button. */
-  &.sign-out {
-    color: #b3261e;
+  /* Token (green) and Sign out (red, like the order's Cancel button): their colour with a light tint behind. */
+  &.tinted {
     background: color-mix(in srgb, currentColor 12%, transparent);
 
     &:active { background: color-mix(in srgb, currentColor 24%, transparent); }
   }
+
+  &.token { color: #15803d; }
+  &.sign-out { color: #b3261e; }
 }

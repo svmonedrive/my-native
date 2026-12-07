@@ -1,4 +1,4 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, Injector, computed, inject, output, signal } from '@angular/core';
 import { AuthService, PreferencesComponent } from 'a-common-lib';
 import { ItemsService } from '../services/items';
 
@@ -6,7 +6,7 @@ import { ItemsService } from '../services/items';
  * The app has no header bar: a round 44px button floats at the top-right of the screen showing the signed-in
  * Google user's photo (their name's first letter if there is no photo or it fails to load, ⋮ if there is no
  * name either). Tapping it opens a little menu: the user's name and email, the GitHub API calls left this hour
- * (item list / prices), the light/dark + language picker and Sign out. Tapping outside, the button again or Escape closes it.
+ * (item list / prices), the light/dark + language picker, Token (GitHub token dialog) and Sign out. Tapping outside, the button again or Escape closes it.
  */
 @Component({
   selector: 'app-menu',
@@ -21,6 +21,7 @@ export class AppMenuComponent {
 
   private readonly auth = inject(AuthService);
   private readonly items = inject(ItemsService);
+  private readonly injector = inject(Injector);
 
   protected readonly open = signal(false);
   /** The photo did not load (e.g. offline): fall back to the initial. */
@@ -41,6 +42,19 @@ export class AppMenuComponent {
     if (Date.now() >= l.resetAt.getTime()) return `${l.limit}/${l.limit}`;
     const time = l.resetAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     return `${l.remaining}/${l.limit}, reset at ${time}`;
+  }
+
+  /**
+   * Token: the menu closes, the token dialog opens; a saved or removed token loads the item list again with it.
+   * The dialog (and the CDK dialog and form code it needs) is fetched on the first tap, so it is not in the
+   * app's first download.
+   */
+  protected async onToken() {
+    this.open.set(false);
+    const { openTokenDialog } = await import('./token-dialog');
+    openTokenDialog(this.injector).closed.subscribe((changed) => {
+      if (changed) this.items.load(true);
+    });
   }
 
   protected onSignOut() {

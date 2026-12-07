@@ -1,8 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { I18nService } from 'a-common-lib';
+import { GithubTokenService } from '../github-token';
 import { CatalogItem, ITEM_INDEX_URL, PriceType } from '../../pages/home-page/home-page';
 
-/** GitHub API calls left this hour (no token: 60 an hour per IP), as the last answer said. */
+/** GitHub API calls left this hour (no token: 60 an hour per IP; with one: 5,000), as the last answer said. */
 export interface ApiLimit {
   remaining: number;
   limit: number;
@@ -17,6 +18,7 @@ export interface ApiLimit {
 @Injectable({ providedIn: 'root' })
 export class ItemsService {
   private readonly i18n = inject(I18nService);
+  private readonly github = inject(GithubTokenService);
 
   /** Items in file order. */
   readonly items = signal<CatalogItem[]>([]);
@@ -35,14 +37,17 @@ export class ItemsService {
     this.error.set(null);
     try {
       // raw: the file itself, not the JSON wrapper with base64 content. no-store: the API's answer may be cached
-      // for 60 s, and a reload must get the newest prices.
-      const res = await fetch(ITEM_INDEX_URL, {
-        headers: { Accept: 'application/vnd.github.raw+json' },
-        cache: 'no-store',
-      });
+      // for 60 s, and a reload must get the newest prices. The token (⋮ → Token), when saved, raises the limit.
+      const headers: Record<string, string> = { Accept: 'application/vnd.github.raw+json' };
+      const token = this.github.token();
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(ITEM_INDEX_URL, { headers, cache: 'no-store' });
       const limit = readApiLimit(res.headers);
       if (limit) this.apiLimit.set(limit);
-      if (limit?.remaining === 0 || res.status === 429) throw new Error('GitHub limit reached (60 an hour), try again later');
+      if (res.status === 401) throw new Error('GitHub refused the token: change or remove it in ⋮ → Token');
+      if (limit?.remaining === 0 || res.status === 429) {
+        throw new Error(`GitHub limit reached (${limit?.limit ?? 60} an hour), try again later`);
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const raw: unknown = await res.json();
       this.items.set(Array.isArray(raw) ? (raw as CatalogItem[]) : []);

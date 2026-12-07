@@ -1,0 +1,28 @@
+<header class="head">
+  <h3 id="token-dialog-title">GitHub token</h3>
+  <button type="button" class="close" aria-label="Close" (click)="cancel()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+</header>
+
+<p class="message">
+  Optional. A fine-grained token for the data repo only, with Contents: read-only. With it GitHub allows
+  5,000 calls an hour instead of 60. It is kept on this device only.
+  <strong>{{ github.hasToken() ? 'A token is saved.' : 'No token saved yet.' }}</strong>
+</p>
+
+<form class="field" (submit)="$event.preventDefault(); save()">
+  <label for="token-input">Token</label>
+  <input id="token-input" type="password" autocomplete="off" placeholder="github_pat_..."
+    [formField]="tokenForm.token" />
+</form>
+
+<div class="actions">
+  @if (github.hasToken()) {
+  <button type="button" class="btn danger" (click)="remove()">Remove token</button>
+  }
+  <button type="button" class="btn" (click)="cancel()">Cancel</button>
+  <button type="button" class="btn filled" [disabled]="!tokenForm.token().value().trim()" (click)="save()">
+    Save token
+  </button>
+</div>
