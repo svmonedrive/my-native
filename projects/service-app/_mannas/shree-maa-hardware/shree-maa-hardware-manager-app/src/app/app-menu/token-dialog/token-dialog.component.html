@@ -11,11 +11,14 @@
   <strong>{{ github.hasToken() ? 'A token is saved.' : 'No token saved yet.' }}</strong>
 </p>
 
-<form class="field" (submit)="$event.preventDefault(); save()">
+<!-- Not a <form> and not type="password": browsers take those for a login and offer to save the token as a
+     password. A text box with its letters drawn as dots (see the .scss) does not trigger that. -->
+<div class="field">
   <label for="token-input">Token</label>
-  <input id="token-input" type="password" autocomplete="off" placeholder="github_pat_..."
-    [formField]="tokenForm.token" />
-</form>
+  <input id="token-input" class="secret" type="text" autocomplete="off" autocapitalize="off" autocorrect="off"
+    spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="github_pat_..."
+    [formField]="tokenForm.token" (keydown.enter)="save()" />
+</div>
 
 <div class="actions">
   @if (github.hasToken()) {

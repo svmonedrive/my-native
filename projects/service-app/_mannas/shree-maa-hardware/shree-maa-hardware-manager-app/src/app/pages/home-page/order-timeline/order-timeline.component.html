@@ -1,5 +1,8 @@
 @if (groups(); as groups) {
   @for (group of groups; track group.key) {
+    <!-- One section per day: its sticky header only sticks while the day's orders are on screen, then the next
+         day's header pushes it away (headers in one list would all stick and pile up). -->
+    <section class="day-group">
     <h3 class="day">{{ group.label }}</h3>
     <ol class="timeline">
       @for (order of group.orders; track order.id) {
@@ -17,6 +20,7 @@
         </li>
       }
     </ol>
+    </section>
   } @empty {
     <p class="muted">No orders yet.</p>
   }

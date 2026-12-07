@@ -15,10 +15,13 @@
 }
 
 /* Phone width at most: on a wide screen the column sits in the middle, while the scrolling area (and its
-   scrollbar) stays full width. Room at the bottom so the last order is never hidden behind the create-order button. */
+   scrollbar) stays full width. Room at the bottom so the last order is never hidden behind the create-order button.
+   Room at the top too, so at first the first order is not under the ⋮ profile button; it scrolls away with the list,
+   so the button only floats over the list once it is scrolled. */
 .column {
   max-width: 720px;
   margin: 0 auto;
+  padding-top: 2.5rem;
   padding-bottom: calc(env(safe-area-inset-bottom) + 6rem);
 }
 

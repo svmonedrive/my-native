@@ -1,5 +1,6 @@
 import { Component, Injector, computed, inject, output, signal } from '@angular/core';
 import { AuthService, PreferencesComponent } from 'a-common-lib';
+import { GithubTokenService } from '../services/github-token';
 import { ItemsService } from '../services/items';
 
 /**
@@ -22,6 +23,8 @@ export class AppMenuComponent {
   private readonly auth = inject(AuthService);
   private readonly items = inject(ItemsService);
   private readonly injector = inject(Injector);
+  /** Token button: green with a saved token, red without. */
+  protected readonly github = inject(GithubTokenService);
 
   protected readonly open = signal(false);
   /** The photo did not load (e.g. offline): fall back to the initial. */

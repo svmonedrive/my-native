@@ -82,6 +82,11 @@ h3 {
 
     &:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   }
+
+  /* The token shown as dots like a password box, without being one (no "save password?" from the browser). */
+  .secret {
+    -webkit-text-security: disc;
+  }
 }
 
 .actions {

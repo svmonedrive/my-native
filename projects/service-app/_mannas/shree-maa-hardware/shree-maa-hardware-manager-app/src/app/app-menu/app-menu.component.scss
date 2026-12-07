@@ -1,9 +1,9 @@
-/* Top-right corner, over the page (below the order dialog, which is a CDK overlay). */
+/* Top-right corner, over the page (below the order dialog, which is a CDK overlay); 1rem in from both edges. */
 .menu-button {
   position: fixed;
   z-index: 6;
-  top: calc(env(safe-area-inset-top) + 0.5rem);
-  right: calc(env(safe-area-inset-right) + 0.5rem);
+  top: calc(env(safe-area-inset-top) + 1rem);
+  right: calc(env(safe-area-inset-right) + 1rem);
   width: 44px;
   height: 44px;
   padding: 0;
@@ -41,8 +41,8 @@
 .menu-panel {
   position: fixed;
   z-index: 8;
-  top: calc(env(safe-area-inset-top) + 3.25rem);
-  right: calc(env(safe-area-inset-right) + 0.5rem);
+  top: calc(env(safe-area-inset-top) + 3.75rem);
+  right: calc(env(safe-area-inset-right) + 1rem);
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -93,13 +93,15 @@
 
   &:active { background: color-mix(in srgb, currentColor 18%, transparent); }
 
-  /* Token (green) and Sign out (red, like the order's Cancel button): their colour with a light tint behind. */
+  /* Token (green with a saved token, red without, like the admin app's) and Sign out (red, like the order's
+     Cancel button): their colour with a light tint behind. */
   &.tinted {
     background: color-mix(in srgb, currentColor 12%, transparent);
 
     &:active { background: color-mix(in srgb, currentColor 24%, transparent); }
   }
 
-  &.token { color: #15803d; }
+  &.token { color: #b3261e; }
+  &.token.has-token { color: #15803d; }
   &.sign-out { color: #b3261e; }
 }
