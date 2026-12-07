@@ -49,9 +49,10 @@
       <td class="num">{{ t.price | number: '1.2-2' }}</td>
     </tr>
     @let paidId = 'paid-' + order.id;
+    @let b = balance();
     <tr class="paid">
       <th scope="row"><label [for]="paidId">Paid</label></th>
-      <!-- Spans the other 3 columns, so the box runs from the Paid label to the right edge. -->
+      <!-- Spans the other 3 columns, so the box runs from the Paid label to the right edge; the balance under it. -->
       <td class="num" colspan="3">
         <input class="money" [id]="paidId" type="number" inputmode="numeric" step="1" placeholder="₹"
           [formField]="draftForm.paid" (beforeinput)="digitsOnly($event)" />
@@ -60,8 +61,33 @@
         <span class="field-error">{{ err.message }}</span>
         }
         }
+        <span class="balance" [class.muted]="b === null" [class.due]="b !== null && b > 0" [class.settled]="b === 0"
+          [class.extra]="b !== null && b < 0" aria-live="polite">
+          @if (b === null) { — }
+          @else if (b > 0) { ₹{{ b | number }} to pay }
+          @else if (b < 0) { ₹{{ -b | number }} to give back }
+          @else { Fully paid }
+        </span>
       </td>
     </tr>
+    <!-- Unpaid: let go unless Keep record is tapped (green = on record; tap again to remove). Also shown while a
+         record is left on the order after the balance was paid, so it can be removed. -->
+    @if ((b !== null && b > 0) || order.remainingBalance != null) {
+    <tr class="record">
+      <td colspan="4">
+        <button type="button" class="keep-record" [class.on]="recorded()" [attr.aria-pressed]="recorded()"
+          [disabled]="keepingRecord()" (click)="toggleRecord()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          <!-- The balance to record; while only an old record is left (balance paid), that record's amount. -->
+          @let recordAmount = b !== null && b > 0 ? b : order.remainingBalance;
+          {{ keepingRecord() ? 'Saving…' : 'Keep record of ₹' + (recordAmount | number) }}
+        </button>
+        @if (recordError(); as err) {
+        <span class="field-error" role="alert">Could not keep the record: {{ err }}</span>
+        }
+      </td>
+    </tr>
+    }
   </tfoot>
 </table>
 

@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService, FirestoreService } from 'a-common-lib';
 import {
-  addDoc, arrayUnion, collection, doc, limit, onSnapshot, orderBy, Query, query, serverTimestamp, Unsubscribe, updateDoc, where,
+  addDoc, arrayUnion, collection, deleteField, doc, limit, onSnapshot, orderBy, Query, query, serverTimestamp, Unsubscribe, updateDoc, where,
 } from 'firebase/firestore';
 import { COMPLETED_LIMIT, Customer, NewOrderDoc, Order, OrderDoc, OrderItem, OrderStatus } from '../../pages/home-page/home-page';
 import { DUMMY_COMPLETED_ORDERS, DUMMY_NEW_ORDERS, SHOW_DUMMY_ORDERS } from './orders.dummy';
@@ -65,7 +65,10 @@ export class OrdersService {
     this.error.set(null);
   }
 
-  /** Needs the Firestore update rule that lets a Google-signed-in manager change `status` and `items`. */
+  /**
+   * Needs the Firestore update rule that lets a Google-signed-in manager change `status`, `items` and
+   * `remainingBalance`.
+   */
   setStatus(id: string, status: OrderStatus): Promise<void> {
     return updateDoc(doc(this.orders, id), { status });
   }
@@ -76,6 +79,14 @@ export class OrdersService {
    */
   addItems(id: string, items: OrderItem[]): Promise<void> {
     return updateDoc(doc(this.orders, id), { items: arrayUnion(...items) });
+  }
+
+  /**
+   * "Keep record" in the order table: the whole rupees the customer still owes; null removes the record.
+   * Same update rule as setStatus.
+   */
+  setRemainingBalance(id: string, remainingBalance: number | null): Promise<void> {
+    return updateDoc(doc(this.orders, id), { remainingBalance: remainingBalance ?? deleteField() });
   }
 
   /**

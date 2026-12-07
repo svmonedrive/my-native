@@ -27,6 +27,8 @@ export interface OrderDoc {
   items: OrderItem[];
   status: OrderStatus;
   createdAt: Timestamp;
+  /** Whole rupees still owed, set only by the manager app ("Keep record"); never written here. Missing = none. */
+  remainingBalance?: number;
 }
 
 export type NewOrderDoc = Omit<OrderDoc, 'createdAt'> & { createdAt: FieldValue };

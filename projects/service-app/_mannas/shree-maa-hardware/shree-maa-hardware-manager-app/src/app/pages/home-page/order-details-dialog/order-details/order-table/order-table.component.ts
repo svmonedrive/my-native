@@ -1,8 +1,9 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectorRef, Component, computed, effect, inject, input, linkedSignal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { FormField, form, min, validate } from '@angular/forms/signals';
 import { Callout, CalloutValues, LABOUR_RATE_PER_100KG, Order, OrderDraft, OrderItem, UnitTotal } from '../../../home-page';
 import { ItemsService } from '../../../../../services/items';
+import { OrdersService } from '../../../../../services/orders';
 import { PriceDraftsService } from '../../../../../services/price-drafts';
 import { TableFontService } from '../../../../../services/table-font';
 import { WeightCaptureCalloutComponent } from './weight-capture-callout';
@@ -18,7 +19,9 @@ import { WeightCaptureCalloutComponent } from './weight-capture-callout';
  * or the ordered count for pieces, its price box with the row's Price; Done puts both values in the table,
  * ✕ / Escape leave the table as it was.
  * Footer rows: Labour (₹14 per 100 kg of the kg items weighed so far); Total (weights per unit, Labour + sum of Cal. Price);
- * Paid (money received). Act. weights, typed prices and Paid are
+ * Paid (money received); Balance (what is still to pay, or to give back). An unpaid balance is let go by default;
+ * "Keep record" saves it on the order in Firestore (`remainingBalance`, button goes green); tapping it again
+ * removes the record. Act. weights, typed prices and Paid are
  * kept in memory per order by PriceDraftsService, not saved (the dialog's "Mark as done" waits for Paid).
  */
 @Component({
@@ -29,6 +32,7 @@ import { WeightCaptureCalloutComponent } from './weight-capture-callout';
 })
 export class OrderTableComponent {
   private readonly drafts = inject(PriceDraftsService);
+  private readonly ordersService = inject(OrdersService);
   /** Item list with the wholesale / retail prices; "Try again" when it did not load. */
   protected readonly itemsService = inject(ItemsService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -132,6 +136,32 @@ export class OrderTableComponent {
     };
   });
 
+  /**
+   * Total minus Paid, in whole rupees (Paid has no paise, so the Total is rounded to the rupee first).
+   * Positive = still to pay, negative = paid too much (to give back), 0 = settled. An empty or invalid Paid
+   * counts as nothing paid yet. null while the Total is still 0 (nothing priced yet): no Balance to show.
+   */
+  protected readonly balance = computed(() => {
+    if (this.totals().price === 0) return null;
+    const paid = this.draft().paid;
+    const paidSoFar = Number.isInteger(paid) && (paid as number) >= 0 ? (paid as number) : 0;
+    return Math.round(this.totals().price) - paidSoFar;
+  });
+
+  /** The order has a record and it is the current balance: "Keep record" shows green (pressed). */
+  protected readonly recorded = computed(() => {
+    const b = this.balance();
+    return b !== null && b > 0 && this.order().remainingBalance === b;
+  });
+
+  /** "Keep record" being saved or removed. */
+  protected readonly keepingRecord = signal(false);
+  /** "Keep record" failed (e.g. the Firestore rule does not allow it yet). Cleared whenever another order is shown. */
+  protected readonly recordError = linkedSignal<string, string | null>({
+    source: this.orderId,
+    computation: () => null,
+  });
+
   protected readonly draftForm = form(this.draft, (d) => {
     min(d.paid, 0, { message: 'Paid cannot be negative.' });
     // Whole rupees only (no paise): a number box then never holds a half-typed "12.", which made the form
@@ -151,6 +181,24 @@ export class OrderTableComponent {
       const draft = this.draft();
       untracked(() => this.drafts.set(id, draft));
     });
+  }
+
+  /**
+   * "Keep record" on the Balance row. Not recorded (or the record holds another amount): the unpaid balance is
+   * saved on the order. Recorded (green), or a record left after the balance was paid: the record is removed.
+   */
+  protected async toggleRecord() {
+    const amount = this.balance();
+    const save = !this.recorded() && amount !== null && amount > 0;
+    this.keepingRecord.set(true);
+    this.recordError.set(null);
+    try {
+      await this.ordersService.setRemainingBalance(this.orderId(), save ? amount : null);
+    } catch (e) {
+      this.recordError.set(e instanceof Error ? e.message : String(e));
+    } finally {
+      this.keepingRecord.set(false);
+    }
   }
 
   /**

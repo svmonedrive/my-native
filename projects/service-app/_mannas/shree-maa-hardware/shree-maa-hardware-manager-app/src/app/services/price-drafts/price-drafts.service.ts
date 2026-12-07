@@ -34,7 +34,11 @@ export class PriceDraftsService {
 
   /** What was typed for this order, or nothing weighed, priced or paid. Not tracked: a starting value for the form. */
   get(order: Order): OrderDraft {
-    return untracked(this.drafts).get(order.id) ?? { actWeights: order.items.map(() => null), prices: order.items.map(() => null), paid: null };
+    return untracked(this.drafts).get(order.id) ?? {
+        actWeights: order.items.map(() => null),
+        prices: order.items.map(() => null),
+        paid: null,
+      };
   }
 
   set(orderId: string, draft: OrderDraft) {

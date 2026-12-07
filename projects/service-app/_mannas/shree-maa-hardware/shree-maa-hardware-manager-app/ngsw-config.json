@@ -21,7 +21,10 @@
   "dataGroups": [
     {
       "name": "item-list",
-      "urls": ["https://raw.githubusercontent.com/svmonedrive/mannas-one-app-data/**"],
+      "urls": [
+        "https://api.github.com/repos/svmonedrive/mannas-one-app-data/contents/**",
+        "https://raw.githubusercontent.com/svmonedrive/mannas-one-app-data/**"
+      ],
       "cacheConfig": {
         "strategy": "freshness",
         "timeout": "5s",

@@ -32,6 +32,11 @@ export interface OrderDoc {
   items: OrderItem[];
   status: OrderStatus;
   createdAt: Timestamp;
+  /**
+   * Whole rupees the customer still owes, saved by the order table's "Keep record" (manager only). Missing = no
+   * record: an unpaid balance is let go by default.
+   */
+  remainingBalance?: number;
 }
 
 export type Order = OrderDoc & { id: string };
