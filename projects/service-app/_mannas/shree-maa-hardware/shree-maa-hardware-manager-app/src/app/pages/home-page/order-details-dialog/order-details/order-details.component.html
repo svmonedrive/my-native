@@ -4,8 +4,7 @@
     📞 {{ order.customerPhone }}
   </a>
   @if (isOpen()) {
-  <!-- Placeholder: no action yet. -->
-  <button type="button" class="status-btn add-item" aria-label="Add" title="Add">
+  <button type="button" class="status-btn add-item" aria-label="Add new item" title="Add new item" (click)="addItem()">
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
   </button>
   <button type="button" class="status-btn cancel-order" [disabled]="changingStatus()" (click)="cancelOrder(order)"

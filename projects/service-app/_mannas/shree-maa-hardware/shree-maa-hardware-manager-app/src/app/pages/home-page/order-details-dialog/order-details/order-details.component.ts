@@ -1,14 +1,16 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { ConfirmDialogService } from 'a-common-lib';
 import { Order, OrderStatus } from '../../home-page';
 import { isOpenOrder, OrdersService } from '../../../../services/orders';
+import { openAddItemDialog } from './add-item-dialog';
 import { OrderTableComponent } from './order-table';
 
 /**
  * The order the manager is working on (inside the order dialog, which shows the name, status, date-time and
  * "Mark as done"): call button, then the item table (`app-order-table`).
  * Right end of the phone number row (only the status label changes, nothing is deleted):
- * - "+" (icon button, new orders): placeholder, no action yet;
+ * - "+" (icon button, new orders): opens the full-screen "Add new item" dialog on top of the order dialog;
  * - "Cancel order" (⊘ icon button, new orders): after a small confirm dialog, sets status cancelled, then emits
  *   `cancelled` (the order dialog closes on it);
  * - "Mark as New" (↺ icon button, cancelled orders, the customer asked again): no question asked, sets status new;
@@ -23,6 +25,7 @@ import { OrderTableComponent } from './order-table';
 export class OrderDetailsComponent {
   private readonly ordersService = inject(OrdersService);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly dialog = inject(Dialog);
 
   readonly order = input.required<Order>();
   /** The order was cancelled (saved). */
@@ -41,6 +44,11 @@ export class OrderDetailsComponent {
     source: this.orderId,
     computation: () => null,
   });
+
+  /** "+": the full-screen "Add new item" dialog, over this order's dialog. */
+  protected addItem() {
+    openAddItemDialog(this.dialog);
+  }
 
   /** Cancel order, once confirmed: the ⊘ sits next to "+", so a slip of the thumb must not cancel. */
   protected async cancelOrder(order: Order) {
