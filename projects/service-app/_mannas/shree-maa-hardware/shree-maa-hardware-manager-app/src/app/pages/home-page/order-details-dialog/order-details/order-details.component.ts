@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { ConfirmDialogService } from 'a-common-lib';
 import { Order, OrderStatus } from '../../home-page';
 import { isOpenOrder, OrdersService } from '../../../../services/orders';
 import { OrderTableComponent } from './order-table';
@@ -6,9 +7,12 @@ import { OrderTableComponent } from './order-table';
 /**
  * The order the manager is working on (inside the order dialog, which shows the name, status, date-time and
  * "Mark as done"): call button, then the item table (`app-order-table`).
- * Right end of the phone number row, no question asked (only the status label changes):
- * - "Cancel order" (new orders): sets status cancelled, then emits `cancelled` (the dialog closes on it);
- * - "Mark as New" (cancelled orders, the customer asked again): sets status new; the order stays open here.
+ * Right end of the phone number row (only the status label changes, nothing is deleted):
+ * - "+" (icon button, new orders): placeholder, no action yet;
+ * - "Cancel order" (⊘ icon button, new orders): after a small confirm dialog, sets status cancelled, then emits
+ *   `cancelled` (the order dialog closes on it);
+ * - "Mark as New" (↺ icon button, cancelled orders, the customer asked again): no question asked, sets status new;
+ *   the order stays open here.
  */
 @Component({
   selector: 'app-order-details',
@@ -18,6 +22,7 @@ import { OrderTableComponent } from './order-table';
 })
 export class OrderDetailsComponent {
   private readonly ordersService = inject(OrdersService);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   readonly order = input.required<Order>();
   /** The order was cancelled (saved). */
@@ -37,8 +42,16 @@ export class OrderDetailsComponent {
     computation: () => null,
   });
 
-  /** Cancel order. No confirmation: only the status (label) changes, nothing is deleted. */
+  /** Cancel order, once confirmed: the ⊘ sits next to "+", so a slip of the thumb must not cancel. */
   protected async cancelOrder(order: Order) {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Cancel order',
+      message: `Cancel ${order.customerName}'s order? It can be marked as New again later.`,
+      confirmText: 'Cancel order',
+      cancelText: 'Keep order',
+      danger: true,
+    });
+    if (!confirmed) return;
     if (await this.changeStatus(order, 'cancelled')) this.cancelled.emit();
   }
 

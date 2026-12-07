@@ -20,31 +20,50 @@
   color: var(--color-primary, #2563eb);
   font-weight: 600;
   text-decoration: none;
+  /* Pushes the round buttons after it to the right end. */
+  margin-right: auto;
 }
 
-/* Cancel order / Mark as New: same row as the call button, pushed to the right end; same pill shape and
-   height. Cancel is red, so it is not tapped for Call by mistake; Mark as New is blue. */
+/* Add (+, placeholder, no action yet) / Cancel order (⊘, not ✕ so it is not taken for the dialog's close) /
+   Mark as New (↺): round icon buttons on the call button's row, at the right end; same height as it. Cancel is
+   red, so it is not tapped for Call by mistake; Add and Mark as New are blue. Each has a light tint of its colour
+   behind it. */
 .status-btn {
   --btn: #b3261e;
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 1rem;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid var(--btn);
-  border-radius: 999px;
-  background: transparent;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--btn) 12%, transparent);
   color: var(--btn);
   font: inherit;
-  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:active:not(:disabled) { background: color-mix(in srgb, var(--btn) 12%, transparent); }
+  &:active:not(:disabled) { background: color-mix(in srgb, var(--btn) 24%, transparent); }
   &:disabled { opacity: 0.6; cursor: default; }
   &:focus-visible { outline: 2px solid var(--btn); outline-offset: 2px; }
 
-  &.mark-new { --btn: var(--color-primary, #2563eb); }
+  &.add-item, &.mark-new { --btn: var(--color-primary, #2563eb); }
+
+  /* Drawn, not a font glyph, so it sits exactly in the middle whatever the font. */
+  .icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 }
 
 .error { color: #b3261e; }
