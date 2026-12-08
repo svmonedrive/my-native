@@ -17,7 +17,7 @@ export interface PriceChip {
 /**
  * Called-out item row, for its Act. Weight and Price: the screen goes dark and hazy and a card near the top of the
  * screen (clear of a phone's keyboard) shows the item and its Est. Weight, then the Act. Weight box and, under it,
- * the price chips (per kg / per piece): round chips in one row, the list price (`listPrice`, wholesale or retail)
+ * the price chips (per kg / per piece; Clear, left of the weight box, empties it): round chips in one row, the list price (`listPrice`, wholesale or retail)
  * in the middle, 1–5% less on its left, 1–5% more on its right. The row scrolls sideways and opens with the
  * picked chip in its middle. Prices can only be picked, not typed; an item without a list price shows no chips.
  * The green Done (or Enter in the weight box) emits `done` with the weight (null = empty box) and the picked
@@ -114,6 +114,12 @@ export class WeightCaptureCalloutComponent {
     if (!/^\d*\.?\d*$/.test(next)) event.preventDefault();
   }
 
+  /** Clear (left of the weight box): empties the box; focus stays in it, so the number pad stays open. */
+  protected clearWeight() {
+    this.value.set({ act: '' });
+    this.focusBox();
+  }
+
   /**
    * A tap anywhere on the haze or the card (✕, Done, a price chip) must not take focus out of the weight box, or
    * the phone's number pad would close: stop the mousedown from moving focus (the tap's click still runs, so the
@@ -142,7 +148,7 @@ export class WeightCaptureCalloutComponent {
   /** Scroll the chip row so the picked chip (the list price at first) sits in its middle. */
   private centrePicked() {
     const row = this.chipRow()?.nativeElement;
-    const chip = row?.querySelector<HTMLElement>('.selected');
+    const chip = row?.querySelector<HTMLElement>('.picked');
     if (!row || !chip) return;
     const r = row.getBoundingClientRect();
     const c = chip.getBoundingClientRect();

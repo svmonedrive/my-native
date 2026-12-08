@@ -9,6 +9,8 @@
     <span class="callout-est" [class.ok]="check() === 'ok'">{{ it.qty }} {{ it.unit }}</span>
   </div>
   <div class="callout-inputs">
+    <button type="button" class="callout-clear" aria-label="Clear weight" [disabled]="!w().value()"
+      (click)="clearWeight()">Clear</button>
     <span class="callout-field">
       <input #box class="callout-box" aria-label="Weight" type="text" inputmode="decimal" autocomplete="off"
         [formField]="w" (beforeinput)="decimalOnly($event)" (keydown.enter)="submit()"
@@ -25,7 +27,7 @@
       @for (c of chips(); track c.percent) {
       <button type="button" class="chip price-chip" role="radio" [class.base]="c.percent === 0"
         [class.up]="c.percent > 0" [class.down]="c.percent < 0" [class.deep]="c.percent >= 4 || c.percent <= -4"
-        [style.--step]="c.percent < 0 ? -c.percent : c.percent" [class.selected]="c.value === picked" [attr.aria-checked]="c.value === picked"
+        [style.--step]="c.percent < 0 ? -c.percent : c.percent" [class.picked]="c.value === picked" [attr.aria-checked]="c.value === picked"
         [attr.aria-label]="(c.value | number: '1.2-2') + (c.percent ? ' (' + (c.percent > 0 ? '+' : '') + c.percent + '%)' : ' (list price)')"
         (click)="price.set(c.value)">{{ c.value | number: '1.2-2' }}</button>
       }
