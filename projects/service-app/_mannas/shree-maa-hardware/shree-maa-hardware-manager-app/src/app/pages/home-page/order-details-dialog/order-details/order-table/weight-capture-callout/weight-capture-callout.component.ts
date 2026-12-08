@@ -1,47 +1,77 @@
-import { Component, computed, DestroyRef, ElementRef, inject, input, linkedSignal, output, viewChild } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import {
+  afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, linkedSignal, output, viewChild,
+} from '@angular/core';
 import { FormField, form, validate } from '@angular/forms/signals';
 import { CalloutValues, OrderItem, OVER_TOLERANCE } from '../../../../home-page';
 
+/** The price chips: the list price, then 1–5% less on its left and 1–5% more on its right. */
+const PRICE_STEPS = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+
+/** One price chip: `percent` off the list price (0 = the list price itself), `value` in rupees with paise. */
+export interface PriceChip {
+  percent: number;
+  value: number;
+}
+
 /**
- * Called-out item row, for typing its Act. Weight and Price: the screen goes dark and hazy and a card near the top
- * of the screen (clear of a phone's keyboard) shows the item and its Est. Weight, then the Act. Weight box and,
- * under it, the Price box (per kg / per piece). Enter in the weight box moves to the price box.
- * The green Done (or Enter in the price box) emits `done` with both values (null = empty box); the ✕ on the card's
- * corner or Escape emits `closed` (tapping the haze does nothing). The parent removes the card on either.
- * The parent calls `focusBox()` during the tap that opens it, so phones bring up the number pad.
- * The boxes are text boxes (inputmode="decimal"), not type="number": the form holds exactly what was typed, so it
- * never rewrites the box mid-edit (a number box reads "12." back as 12, and the rewrite threw the cursor to the
+ * Called-out item row, for its Act. Weight and Price: the screen goes dark and hazy and a card near the top of the
+ * screen (clear of a phone's keyboard) shows the item and its Est. Weight, then the Act. Weight box and, under it,
+ * the price chips (per kg / per piece): round chips in one row, the list price (`listPrice`, wholesale or retail)
+ * in the middle, 1–5% less on its left, 1–5% more on its right. The row scrolls sideways and opens with the
+ * picked chip in its middle. Prices can only be picked, not typed; an item without a list price shows no chips.
+ * The green Done (or Enter in the weight box) emits `done` with the weight (null = empty box) and the picked
+ * price; the ✕ on the card's corner or Escape emits `closed` (tapping the haze does nothing). The parent removes
+ * the card on either. The parent calls `focusBox()` during the tap that opens it, so phones bring up the number pad.
+ * The weight box is a text box (inputmode="decimal"), not type="number": the form holds exactly what was typed, so
+ * it never rewrites the box mid-edit (a number box reads "12." back as 12, and the rewrite threw the cursor to the
  * start). Only digits and one "." can be typed; the text becomes a number on Done.
  */
 @Component({
   selector: 'app-weight-capture-callout',
   host: { '(keydown.escape)': 'onEscape($event)' },
-  imports: [FormField],
+  imports: [DecimalPipe, FormField],
   templateUrl: './weight-capture-callout.component.html',
   styleUrl: './weight-capture-callout.component.scss',
 })
 export class WeightCaptureCalloutComponent {
   readonly item = input.required<OrderItem>();
-  /** What the boxes start with (null = empty). */
+  /** Today's wholesale or retail price of the item, the middle chip; null = not loaded or not set (no chips). */
+  readonly listPrice = input<number | null>(null);
+  /** What the weight box and the price chips start with (null = empty box / the list price). */
   readonly initial = input<CalloutValues>({ act: null, price: null });
-  /** Done / Enter in the price box: both boxes' values (null = empty box). */
+  /** Done / Enter in the weight box: the weight (null = empty box) and the picked price. */
   readonly done = output<CalloutValues>();
   /** ✕ / Escape: nothing changes. */
   readonly closed = output<void>();
 
+  private readonly card = viewChild.required<ElementRef<HTMLElement>>('card');
   private readonly box = viewChild.required<ElementRef<HTMLInputElement>>('box');
-  private readonly priceBox = viewChild.required<ElementRef<HTMLInputElement>>('priceBox');
+  private readonly chipRow = viewChild<ElementRef<HTMLElement>>('chipRow');
   private destroyed = false;
 
-  /** What is in the boxes, as typed. */
-  protected readonly value = linkedSignal(() => {
-    const { act, price } = this.initial();
-    return { act: toText(act), price: toText(price) };
+  /** The list price and 1–5% either side, rounded to the paisa; none without a list price. */
+  protected readonly chips = computed((): PriceChip[] => {
+    const base = this.listPrice();
+    if (base == null || !(base > 0)) return [];
+    return PRICE_STEPS.map((percent) => ({ percent, value: Math.round(base * (100 + percent)) / 100 }));
   });
+
+  /**
+   * The picked chip's price: the starting price when it is one of the chips, else the list price (a price picked
+   * against an older list falls back to today's); null without chips.
+   */
+  protected readonly price = linkedSignal(() => {
+    const chips = this.chips();
+    const start = this.initial().price;
+    return (chips.find((c) => c.value === start) ?? chips.find((c) => c.percent === 0))?.value ?? null;
+  });
+
+  /** What is in the weight box, as typed. */
+  protected readonly value = linkedSignal(() => ({ act: toText(this.initial().act) }));
   protected readonly calloutForm = form(this.value, (v) => {
     // Only digits and "." get in, so the one bad text left is a lone ".".
     validate(v.act, ({ value }) => (parseAmount(value()) === undefined ? notANumber : undefined));
-    validate(v.price, ({ value }) => (parseAmount(value()) === undefined ? notANumber : undefined));
   });
 
   /**
@@ -59,6 +89,7 @@ export class WeightCaptureCalloutComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+    afterNextRender(() => this.centrePicked());
   }
 
   /**
@@ -70,7 +101,7 @@ export class WeightCaptureCalloutComponent {
   }
 
   /**
-   * Only digits and one "." get into a box: the text it would have after this input is checked, and anything
+   * Only digits and one "." get into the box: the text it would have after this input is checked, and anything
    * else ("-", "e", a second ".", a pasted "12,5") is not let in. beforeinput, not keydown: phone keyboards send
    * keydown without the real key.
    */
@@ -83,35 +114,39 @@ export class WeightCaptureCalloutComponent {
     if (!/^\d*\.?\d*$/.test(next)) event.preventDefault();
   }
 
-  /** Enter in the weight box: on to the price box. */
-  protected focusPrice() {
-    this.priceBox().nativeElement.focus();
+  /**
+   * A tap anywhere on the haze or the card (✕, Done, a price chip) must not take focus out of the weight box, or
+   * the phone's number pad would close: stop the mousedown from moving focus (the tap's click still runs, so the
+   * buttons still work, and swiping the chip row still scrolls it).
+   */
+  protected keepFocus(event: MouseEvent) {
+    if (event.target !== this.box().nativeElement) event.preventDefault();
   }
 
   /**
-   * A tap anywhere on the haze or the card (✕, Done) must not take focus out of the boxes: stop the mousedown
-   * from moving focus (the tap's click still runs, so ✕ / Done still work). A tap on either box moves to it.
+   * Focus left the weight box, not for something else on the card (Tab to a chip, ✕ or Done; the phone's own UI):
+   * put it back while the card is open.
    */
-  protected keepFocus(event: MouseEvent) {
-    if (!this.isBox(event.target)) event.preventDefault();
-  }
-
-  /** Focus left a box, not for the other box (Tab out, the phone's own UI): put it back while the card is open. */
   protected refocus(event: FocusEvent) {
     const left = event.target as HTMLInputElement;
     setTimeout(() => {
-      if (!this.destroyed && !this.isBox(document.activeElement)) left.focus();
+      if (!this.destroyed && !this.card().nativeElement.contains(document.activeElement)) left.focus();
     });
   }
 
   protected submit() {
     if (this.calloutForm().invalid()) return;
-    const { act, price } = this.value();
-    this.done.emit({ act: parseAmount(act) ?? null, price: parseAmount(price) ?? null });
+    this.done.emit({ act: parseAmount(this.value().act) ?? null, price: this.price() });
   }
 
-  private isBox(el: EventTarget | null): boolean {
-    return el === this.box().nativeElement || el === this.priceBox().nativeElement;
+  /** Scroll the chip row so the picked chip (the list price at first) sits in its middle. */
+  private centrePicked() {
+    const row = this.chipRow()?.nativeElement;
+    const chip = row?.querySelector<HTMLElement>('.selected');
+    if (!row || !chip) return;
+    const r = row.getBoundingClientRect();
+    const c = chip.getBoundingClientRect();
+    row.scrollLeft += c.left + c.width / 2 - (r.left + r.width / 2);
   }
 
   /** Stopped here so Escape does not also close the order dialog. */
@@ -123,12 +158,12 @@ export class WeightCaptureCalloutComponent {
 
 const notANumber = { kind: 'number', message: 'Enter a number.' };
 
-/** A value for a box: "" for none. */
+/** A value for the box: "" for none. */
 function toText(n: number | null): string {
   return n === null ? '' : String(n);
 }
 
-/** A box's text as a number: null = empty, undefined = not a number (a lone "."). */
+/** The box's text as a number: null = empty, undefined = not a number (a lone "."). */
 function parseAmount(text: string): number | null | undefined {
   if (text.trim() === '') return null;
   const n = Number(text);

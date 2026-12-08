@@ -169,7 +169,7 @@ export interface OrderDraft {
   /** Actual weight per item (same order as `Order.items`, in the item's unit); null = not weighed yet. */
   actWeights: (number | null)[];
   /**
-   * Price per kg / per piece per item (same order as `Order.items`) typed in the callout when it differs from
+   * Price per kg / per piece per item (same order as `Order.items`) picked in the callout (a price chip) when it differs from
    * the item's wholesale / retail price; null = use that price.
    */
   prices: (number | null)[];
@@ -182,11 +182,11 @@ export interface Callout {
   index: number;
   /** Row that was tapped: focus goes back to it when the card closes. */
   row: HTMLElement;
-  /** What the card's boxes start with. */
+  /** What the card's weight box and price chips start with. */
   initial: CalloutValues;
 }
 
-/** The weight-capture-callout's two boxes: Act. Weight and Price (null = empty box). */
+/** The weight-capture-callout's values: Act. Weight (null = empty box) and the picked Price (null = none). */
 export interface CalloutValues {
   act: number | null;
   price: number | null;

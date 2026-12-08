@@ -12,16 +12,17 @@ import { WeightCaptureCalloutComponent } from './weight-capture-callout';
  * The order's item table: Item, Act. Weight, Price, Cal. Price.
  * Est. Weight = what the customer ordered, shown in red after the item name. Act. Weight = what the manager weighed.
  * Price (per kg / per piece): the item's wholesale or retail price from items/item-index.json, as the order's
- * switch (order details) says, unless another price was typed in the callout (`unitPrices`).
+ * switch (order details) says, unless another price chip (±1–5%) was picked in the callout (`unitPrices`).
  * Cells not filled yet show grey zeros: 00.000 for Act. Weight, 00.00 for Price and Cal. Price.
  * Cal. Price = Price x Act. Weight, or Est. Weight until it is weighed.
  * Tapping an item row calls it out (`app-weight-capture-callout`): its weight box starts with the row's Act. Weight,
- * or the ordered count for pieces, its price box with the row's Price; Done puts both values in the table,
+ * or the ordered count for pieces, its price chips (the list price ±1–5%) with the row's Price picked; Done puts both
+ * values in the table,
  * ✕ / Escape leave the table as it was.
  * Footer rows: Labour (₹14 per 100 kg of the kg items weighed so far); Total (weights per unit, Labour + sum of Cal. Price);
  * Paid (money received); Balance (what is still to pay, or to give back). An unpaid balance is let go by default;
  * "Keep record" saves it on the order in Firestore (`remainingBalance`, button goes green); tapping it again
- * removes the record. Act. weights, typed prices and Paid are
+ * removes the record. Act. weights, picked prices and Paid are
  * kept in memory per order by PriceDraftsService, not saved (the dialog's "Mark as done" waits for Paid).
  */
 @Component({
@@ -60,12 +61,12 @@ export class OrderTableComponent {
   });
 
   /** Today's wholesale or retail price per item (as the order's switch says); null = not loaded or not set. */
-  private readonly listPrices = computed(() => {
+  protected readonly listPrices = computed(() => {
     const type = this.drafts.priceType(this.orderId());
     return this.order().items.map((item) => this.itemsService.priceOf(item.id, type));
   });
 
-  /** Price per kg / per piece, one per item (same order as `Order.items`): typed in the callout, else the list price; null = none. */
+  /** Price per kg / per piece, one per item (same order as `Order.items`): picked in the callout, else the list price; null = none. */
   protected readonly unitPrices = computed(() => {
     const typed = this.draft().prices;
     const list = this.listPrices();
@@ -228,7 +229,7 @@ export class OrderTableComponent {
   /**
    * Done: weight and price go into the table, then the card closes. An emptied weight box clears the price too
    * (item left out of the order: no Price or Cal. Price left on the row). A price equal to the list price is not
-   * kept as typed, so the row keeps following the wholesale / retail switch.
+   * kept as picked, so the row keeps following the wholesale / retail switch.
    */
   protected saveCallout(value: CalloutValues) {
     const c = this.callout();

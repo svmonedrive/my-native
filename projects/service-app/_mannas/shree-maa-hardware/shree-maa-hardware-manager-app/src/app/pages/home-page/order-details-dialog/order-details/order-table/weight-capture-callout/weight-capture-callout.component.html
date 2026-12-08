@@ -1,18 +1,17 @@
 @let it = item();
 @let w = calloutForm.act;
-@let p = calloutForm.price;
+@let picked = price();
 <div class="haze" aria-hidden="true" (mousedown)="keepFocus($event)"></div>
-<div class="callout-card" role="dialog" [attr.aria-label]="it.name" (mousedown)="keepFocus($event)">
+<div #card class="callout-card" role="dialog" [attr.aria-label]="it.name" (mousedown)="keepFocus($event)">
   <button type="button" class="callout-close" aria-label="Close" (click)="closed.emit()">✕</button>
   <div class="callout-row">
     <span class="callout-name">{{ it.name }}</span>
     <span class="callout-est" [class.ok]="check() === 'ok'">{{ it.qty }} {{ it.unit }}</span>
   </div>
   <div class="callout-inputs">
-    <label class="callout-label" for="callout-act">Weight</label>
     <span class="callout-field">
-      <input #box id="callout-act" class="callout-box" type="text" inputmode="decimal" autocomplete="off"
-        [formField]="w" (beforeinput)="decimalOnly($event)" (keydown.enter)="focusPrice()"
+      <input #box class="callout-box" aria-label="Weight" type="text" inputmode="decimal" autocomplete="off"
+        [formField]="w" (beforeinput)="decimalOnly($event)" (keydown.enter)="submit()"
         (blur)="refocus($event)" />
       @if (w().invalid()) {
       @for (err of w().errors(); track err.kind) {
@@ -21,16 +20,18 @@
       }
     </span>
     <button type="button" class="callout-done" (click)="submit()">✓ Done</button>
-    <label class="callout-label" for="callout-price">Price</label>
-    <span class="callout-field">
-      <input #priceBox id="callout-price" class="callout-box" type="text" inputmode="decimal" autocomplete="off"
-        [formField]="p" (beforeinput)="decimalOnly($event)"
-        (keydown.enter)="submit()" (blur)="refocus($event)" />
-      @if (p().invalid()) {
-      @for (err of p().errors(); track err.kind) {
-      <span class="field-error">{{ err.message }}</span>
+    @if (chips().length) {
+    <div #chipRow class="price-chips" role="radiogroup" aria-label="Price">
+      @for (c of chips(); track c.percent) {
+      <button type="button" class="chip price-chip" role="radio" [class.base]="c.percent === 0"
+        [class.up]="c.percent > 0" [class.down]="c.percent < 0" [class.deep]="c.percent >= 4 || c.percent <= -4"
+        [style.--step]="c.percent < 0 ? -c.percent : c.percent" [class.selected]="c.value === picked" [attr.aria-checked]="c.value === picked"
+        [attr.aria-label]="(c.value | number: '1.2-2') + (c.percent ? ' (' + (c.percent > 0 ? '+' : '') + c.percent + '%)' : ' (list price)')"
+        (click)="price.set(c.value)">{{ c.value | number: '1.2-2' }}</button>
       }
-      }
-    </span>
+    </div>
+    } @else {
+    <span class="no-price">No price for this item</span>
+    }
   </div>
 </div>

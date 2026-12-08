@@ -10,7 +10,7 @@
 }
 
 /* Fixed a little below the top of the screen, centred, rounded: always clear of a phone's keyboard.
-   Name | est. weight, then the Weight and Price boxes with Done beside them. */
+   Name | est. weight, then the Weight box and the price chips with Done beside them. */
 .callout-card {
   position: fixed;
   z-index: 11;
@@ -102,20 +102,13 @@
   50% { transform: scale(1.15); }
 }
 
-/* Label | box | Done: the Weight row, the Price row under it; Done spans both rows, the boxes take the width
-   the labels and Done leave. */
+/* Weight box | Done, then the price chips under the box; Done spans both rows, big for a thumb (no labels: they
+   speak for themselves; screen readers get aria-labels). */
 .callout-inputs {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 0.5rem;
-}
-
-.callout-label {
-  /* Clear of the ✕ on the card's top-left corner, lined up with the name. */
-  margin-left: 0.75rem;
-  font-size: 1rem;
-  font-weight: 600;
 }
 
 /* A box with its error (negative value) under it. */
@@ -123,7 +116,7 @@
   min-width: 0;
 }
 
-/* Act. Weight and Price boxes: big enough for a finger, big digits (easy to check what was just typed); at least
+/* Act. Weight box: big enough for a finger, big digits (easy to check what was just typed); at least
    16px so phones do not zoom in on focus. */
 .callout-box {
   width: 100%;
@@ -151,24 +144,79 @@
   white-space: normal;
 }
 
-/* Green, big enough for a thumb, beside both boxes. */
+/* Green, beside the weight box and the chips (both rows), big for a thumb. */
 .callout-done {
-  grid-row: span 2;
   align-self: stretch;
-  min-height: 48px;
-  padding: 0 1rem;
+  grid-row: span 2;
+  min-height: 52px;
+  padding: 0 1.5rem;
   border: 0;
   border-radius: 10px;
   background: #16a34a;
   color: #fff;
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
   &:active { background: #15803d; }
   &:focus-visible { outline: 2px solid #15803d; outline-offset: 2px; }
+}
+
+/* One row of round price chips that scrolls sideways (swipe); its edges fade out, so chips cut off there show
+   there is more to swipe to. */
+.price-chips {
+  display: flex;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.25rem 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - 0.75rem), transparent);
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Round (a long price makes it a pill), 3.5rem: easy to hit with a thumb. Colour says the change: the list price
+   (middle) yellow and bold, so it is found again after swiping; +1…+5% blue and -1…-5% red, light to deep
+   (--step = 1…5, set per chip), with white digits on the two deepest. Picked: a double border (deep green, a white ring inside it), the colour kept
+   (not the global .chip.selected fill). border-box, so the thicker border does not resize the chip. */
+.price-chip {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 3.5rem;
+  height: 3.5rem;
+  padding: 0 0.375rem;
+  border-color: transparent;
+  color: #1f2937;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &.base {
+    background: #fde047;
+    font-weight: 800;
+  }
+
+  &.up { background: color-mix(in srgb, #1d4ed8 calc(var(--step) * 18%), #fff); }
+  &.down { background: color-mix(in srgb, #b91c1c calc(var(--step) * 18%), #fff); }
+  &.deep { color: #fff; }
+
+  &.selected {
+    border: 4px solid #14532d;
+    box-shadow: inset 0 0 0 2px #fff;
+    color: #1f2937;
+    &.deep { color: #fff; }
+  }
+
+  &:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; }
+}
+
+.no-price {
+  color: #b3261e;
+  font-size: 0.875rem;
 }
 
 @keyframes haze-in {

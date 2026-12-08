@@ -92,6 +92,7 @@
 </table>
 
 @if (callout(); as c) {
-<app-weight-capture-callout [item]="order.items[c.index]" [initial]="c.initial" (done)="saveCallout($event)"
+<app-weight-capture-callout [item]="order.items[c.index]" [listPrice]="listPrices()[c.index]" [initial]="c.initial"
+  (done)="saveCallout($event)"
   (closed)="closeCallout()" />
 }
