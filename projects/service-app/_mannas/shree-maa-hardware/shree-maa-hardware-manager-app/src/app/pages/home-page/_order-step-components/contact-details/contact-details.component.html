@@ -8,6 +8,9 @@
     </div>
     <h2>Order created</h2>
     <p class="order-id">Order ID: <strong>{{ id }}</strong></p>
+    @if (savedFor(); as day) {
+      <p class="saved-for">Saved under <strong>{{ day | date: formats.day }}</strong></p>
+    }
     <div class="actions">
       <button type="button" class="btn primary" (click)="another.emit()">Create another order</button>
       <button type="button" class="btn secondary" (click)="finished.emit()">Close</button>
@@ -58,10 +61,14 @@
       }
     </div>
 
-    <!-- Set apart from the contact fields above. Not saved with the order yet (its use is still to come). -->
+    <!-- Set apart from the contact fields above. Optional: a past day for an order taken earlier; empty = now. -->
     <div class="field date">
       <label for="order-date">Date</label>
-      <input class="field-input" id="order-date" type="date" [formField]="f.date" />
+      <input class="field-input" id="order-date" type="date" [attr.max]="today"
+        [class.invalid]="f.date().touched() && f.date().invalid()" [formField]="f.date" />
+      @if (f.date().touched() && f.date().errors()[0]; as err) {
+        <p class="field-error">{{ err.message }}</p>
+      }
     </div>
 
     @if (error(); as err) {

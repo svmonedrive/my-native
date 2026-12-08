@@ -15,6 +15,12 @@ export class OrderCartService {
 
   readonly count = computed(() => this.lines().length);
 
+  /**
+   * The create-order dialog's Date box (yyyy-mm-dd, '' = now). Kept here, not in the contact step, so it stays for
+   * "Create another order" (several old orders of one day in a row) and goes when the dialog closes. `clear` keeps it.
+   */
+  readonly date = signal('');
+
   has(id: string): boolean {
     return this.lines().some((l) => l.id === id);
   }

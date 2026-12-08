@@ -8,7 +8,8 @@ import { PriceDraftsService } from '../../../services/price-drafts';
  * Every order, pending and completed, as one timeline by the time it was
  * placed, newest on top, grouped by day. new = blue (blue label), done = grey (green label),
  * cancelled = grey (red label). A new order paused with the order dialog's Draft button also gets an amber
- * "Draft" label and a light yellow card.
+ * "Draft" label and a light yellow card. A backdated order (the manager entered it later, with a past date) shows an
+ * "Added <day>" pill in place of its time.
  * Tapping an order emits `picked` (the home page opens it in the full-screen order dialog).
  */
 @Component({

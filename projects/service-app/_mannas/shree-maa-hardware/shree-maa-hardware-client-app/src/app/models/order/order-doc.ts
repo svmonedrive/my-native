@@ -34,6 +34,8 @@ export interface OrderDoc {
    * the manager app; never written or read here, so its shape lives in the manager app.
    */
   bill?: Record<string, unknown>;
+  /** Only on orders the manager entered later with a past date: when it was really entered. Never set here. */
+  enteredAt?: Timestamp;
 }
 
 export type NewOrderDoc = Omit<OrderDoc, 'createdAt'> & { createdAt: FieldValue };

@@ -90,6 +90,21 @@
   font-weight: 600;
 }
 
+/* Backdated order: a purple "Added / 8 Dec" pill where the time goes. */
+.added {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: 8px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+
+  small { font-size: 0.6875rem; font-weight: 500; }
+}
+
 .text {
   display: flex;
   flex-direction: column;

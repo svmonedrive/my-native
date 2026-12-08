@@ -10,7 +10,14 @@
         <li class="entry" [class]="order.status" [class.draft]="paused">
           <div class="card">
             <button type="button" class="summary" aria-haspopup="dialog" (click)="picked.emit(order)">
-              <span class="time">{{ order.createdAt.toDate() | date: formats.time }}</span>
+              <!-- A backdated order (entered later by the manager): the day it was entered instead of a time. -->
+              @if (order.enteredAt; as entered) {
+                <span class="time added" [attr.aria-label]="'Added ' + (entered.toDate() | date: formats.fullDateTime)">
+                  <small>Added</small>{{ entered.toDate() | date: formats.dayMonth }}
+                </span>
+              } @else {
+                <span class="time">{{ order.createdAt.toDate() | date: formats.time }}</span>
+              }
               <span class="text">
                 <span class="name">{{ order.customerName }}</span>
                 <span class="sub">{{ order.items.length }} items · <span class="status-label">{{ statusLabel[order.status] }}</span>@if (paused) { <span class="status-label draft">Draft</span> }</span>

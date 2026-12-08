@@ -1,7 +1,8 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService, FirestoreService } from 'a-common-lib';
 import {
-  addDoc, arrayUnion, collection, deleteField, doc, limit, onSnapshot, orderBy, Query, query, serverTimestamp, Unsubscribe, updateDoc, where,
+  addDoc, arrayUnion, collection, deleteField, doc, limit, onSnapshot, orderBy, Query, query, serverTimestamp, Timestamp, Unsubscribe, updateDoc,
+  where,
 } from 'firebase/firestore';
 import { COMPLETED_LIMIT, Customer, NewOrderDoc, Order, OrderBill, OrderDoc, OrderItem, OrderStatus } from '../../pages/home-page/home-page';
 import { DUMMY_COMPLETED_ORDERS, DUMMY_NEW_ORDERS, SHOW_DUMMY_ORDERS } from './orders.dummy';
@@ -100,8 +101,10 @@ export class OrdersService {
   /**
    * Saves an order the manager takes for a customer (create-order dialog), as status new; the pending listener
    * shows it at once. The rules want `clientUid` to be the signer's uid: here the manager's. Returns its id.
+   * `createdAt`: the server's time, or `date` for an order of a past day (the timeline shows it on that day); a
+   * backdated order also gets `enteredAt`, the server's time it was really entered.
    */
-  async create(customer: Customer, items: OrderItem[]): Promise<string> {
+  async create(customer: Customer, items: OrderItem[], date: Date | null = null): Promise<string> {
     const uid = this.auth.user()?.uid;
     if (!uid) throw new Error('Not signed in.');
     const order: NewOrderDoc = {
@@ -110,7 +113,8 @@ export class OrdersService {
       customerPhone: customer.phone,
       items,
       status: 'new',
-      createdAt: serverTimestamp(),
+      createdAt: date ? Timestamp.fromDate(date) : serverTimestamp(),
+      ...(date ? { enteredAt: serverTimestamp() } : {}),
     };
     return (await addDoc(this.orders, order)).id;
   }
@@ -119,7 +123,8 @@ export class OrdersService {
     return onSnapshot(
       q,
       (snap) => {
-        apply(snap.docs.map((d) => ({ id: d.id, ...(d.data() as OrderDoc) })));
+        // 'estimate': a server time not confirmed yet (an order just saved) reads as this device's time, not null.
+        apply(snap.docs.map((d) => ({ id: d.id, ...(d.data({ serverTimestamps: 'estimate' }) as OrderDoc) })));
         this.error.set(null);
       },
       (e) => this.error.set(e.message),

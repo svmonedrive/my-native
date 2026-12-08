@@ -36,6 +36,12 @@ h3 { margin: 0.25rem 0 0.75rem; }
 /* The date sits apart from the name and mobile above it. */
 .field.date { margin-top: 1.75rem; }
 
+/* Backdated order: the day it was saved under, in the timeline's "Added" purple. */
+.saved-for {
+  margin: 0 0 1.5rem;
+  color: #6d28d9;
+}
+
 /* Shown after the order is saved. */
 .success-card {
   margin-top: 1.5rem;
@@ -68,6 +74,9 @@ h3 { margin: 0.25rem 0 0.75rem; }
   color: var(--color-muted, #777);
   font-size: 0.95rem;
   word-break: break-all;
+
+  /* A backdated order's day, right under the id (which keeps its gap to the buttons below). */
+  &:has(+ .saved-for) { margin-bottom: 0.5rem; }
 
   strong {
     color: var(--color-text, CanvasText);

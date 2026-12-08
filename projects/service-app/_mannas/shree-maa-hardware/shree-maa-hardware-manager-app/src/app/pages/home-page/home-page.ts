@@ -31,7 +31,13 @@ export interface OrderDoc {
   customerPhone: string;
   items: OrderItem[];
   status: OrderStatus;
+  /** When the order was placed; for a backdated order (manager, create-order's Date box) the picked day. */
   createdAt: Timestamp;
+  /**
+   * Backdated orders only (manager): when the order was really entered. The timeline shows an "Added <day>" pill in
+   * place of the time. Missing on every other order.
+   */
+  enteredAt?: Timestamp;
   /**
    * Whole rupees the customer still owes, saved by the order table's "Keep record" (manager only). Missing = no
    * record: an unpaid balance is let go by default.
@@ -83,8 +89,14 @@ export interface OrderBill {
 
 export type Order = OrderDoc & { id: string };
 
-/** An order as written by `OrdersService.create` (the server fills in the time). */
-export type NewOrderDoc = Omit<OrderDoc, 'createdAt'> & { createdAt: FieldValue };
+/**
+ * An order as written by `OrdersService.create`: the server fills in the time, or a past date the manager picked
+ * (create-order's Date box) is written as it is.
+ */
+export type NewOrderDoc = Omit<OrderDoc, 'createdAt' | 'enteredAt'> & {
+  createdAt: FieldValue | Timestamp;
+  enteredAt?: FieldValue;
+};
 
 /** Who the order is for (typed by the manager in create-order's contact step). */
 export interface Customer {
@@ -124,6 +136,8 @@ export const DATE_FORMATS = {
   fullDateTime: 'dd MMM yyyy, h:mm a',
   /** Thu, 3 Dec 2026 (day headers, no time) */
   day: 'EEE, d MMM yyyy',
+  /** 8 Dec (the timeline's "Added" pill of a backdated order) */
+  dayMonth: 'd MMM',
 } as const;
 
 // ---- Device storage
