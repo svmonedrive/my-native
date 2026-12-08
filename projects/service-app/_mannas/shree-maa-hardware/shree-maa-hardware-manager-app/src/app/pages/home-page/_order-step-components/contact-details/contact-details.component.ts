@@ -32,7 +32,7 @@ export class ContactDetailsComponent {
   protected readonly error = signal<string | null>(null);
 
   protected readonly unknown = UNKNOWN_CUSTOMER;
-  protected readonly model = signal({ anonymous: false, name: '', phone: '' });
+  protected readonly model = signal({ anonymous: false, name: '', phone: '', date: '' });
   protected readonly f = form(
     this.model,
     (p) => {
@@ -69,8 +69,8 @@ export class ContactDetailsComponent {
     const unfill = (v: string) => (v.trim() === UNKNOWN_CUSTOMER ? '' : v);
     this.model.update((m) =>
       on
-        ? { anonymous: true, name: fill(m.name), phone: fill(m.phone) }
-        : { anonymous: false, name: unfill(m.name), phone: unfill(m.phone) },
+        ? { ...m, anonymous: true, name: fill(m.name), phone: fill(m.phone) }
+        : { ...m, anonymous: false, name: unfill(m.name), phone: unfill(m.phone) },
     );
   }
 }

@@ -33,6 +33,9 @@ h3 { margin: 0.25rem 0 0.75rem; }
   label { font-weight: 600; }
 }
 
+/* The date sits apart from the name and mobile above it. */
+.field.date { margin-top: 1.75rem; }
+
 /* Shown after the order is saved. */
 .success-card {
   margin-top: 1.5rem;

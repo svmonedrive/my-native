@@ -58,6 +58,12 @@
       }
     </div>
 
+    <!-- Set apart from the contact fields above. Not saved with the order yet (its use is still to come). -->
+    <div class="field date">
+      <label for="order-date">Date</label>
+      <input class="field-input" id="order-date" type="date" [formField]="f.date" />
+    </div>
+
     @if (error(); as err) {
       <p class="field-error" role="alert">{{ err }}</p>
     }
