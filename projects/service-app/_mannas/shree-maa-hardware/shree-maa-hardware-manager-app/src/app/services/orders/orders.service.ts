@@ -5,7 +5,6 @@ import {
   where,
 } from 'firebase/firestore';
 import { COMPLETED_LIMIT, Customer, NewOrderDoc, Order, OrderBill, OrderDoc, OrderItem, OrderStatus } from '../../pages/home-page/home-page';
-import { DUMMY_COMPLETED_ORDERS, DUMMY_NEW_ORDERS, SHOW_DUMMY_ORDERS } from './orders.dummy';
 
 /**
  * Live order lists for the manager. Two listeners, both without a composite index:
@@ -46,13 +45,10 @@ export class OrdersService {
     this.stop();
     this.stops = [
       this.listen(query(this.orders, where('status', '==', 'new')), (list) =>
-        this.pending.set([...list, ...(SHOW_DUMMY_ORDERS ? DUMMY_NEW_ORDERS : [])].sort((a, b) => millis(a) - millis(b))),
+        this.pending.set(list.sort((a, b) => millis(a) - millis(b))),
       ),
       this.listen(query(this.orders, orderBy('createdAt', 'desc'), limit(COMPLETED_LIMIT)), (list) =>
-        this.completed.set([
-          ...list.filter((o) => o.status === 'done' || o.status === 'cancelled'),
-          ...(SHOW_DUMMY_ORDERS ? DUMMY_COMPLETED_ORDERS : []),
-        ]),
+        this.completed.set(list.filter((o) => o.status === 'done' || o.status === 'cancelled')),
       ),
     ];
   }

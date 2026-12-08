@@ -28,7 +28,7 @@ export class HomePageComponent {
   private readonly picked = signal<Order | null>(null);
   /**
    * The live copy from the lists, so it follows status changes (new -> done / cancelled);
-   * falls back to the tapped copy when the lists no longer hold it (or it is a dummy test order).
+   * falls back to the tapped copy when the lists no longer hold it.
    */
   private readonly selected = computed<Order | null>(() => {
     const picked = this.picked();
