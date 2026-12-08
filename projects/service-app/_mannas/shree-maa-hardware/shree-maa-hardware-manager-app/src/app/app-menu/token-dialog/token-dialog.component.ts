@@ -10,6 +10,7 @@ import { GithubTokenService } from '../../services/github-token';
  */
 @Component({
   selector: 'app-token-dialog',
+  host: { class: 'small-dialog' },
   imports: [FormField],
   templateUrl: './token-dialog.component.html',
   styleUrl: './token-dialog.component.scss',

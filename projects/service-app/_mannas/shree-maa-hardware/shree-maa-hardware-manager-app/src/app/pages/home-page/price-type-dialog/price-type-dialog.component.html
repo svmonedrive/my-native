@@ -1,0 +1,15 @@
+<header class="head">
+  <h3 id="price-type-dialog-title">{{ data.customerName }}</h3>
+  <button type="button" class="close" aria-label="Close" (click)="pick()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+</header>
+
+<p class="message">Serve this order at which price?</p>
+
+<div class="types">
+  <button type="button" class="btn filled wholesale" [attr.data-current]="data.current === 'wholesale' || null"
+    (click)="pick('wholesale')">Wholesale</button>
+  <button type="button" class="btn filled retail" [attr.data-current]="data.current === 'retail' || null"
+    (click)="pick('retail')">Retail</button>
+</div>

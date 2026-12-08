@@ -1,0 +1,19 @@
+/* Card, header, ✕, message and filled buttons: .small-dialog in styles.scss. */
+
+/* Wholesale | Retail, side by side and equally wide: big thumb targets. */
+.types {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* The colours of the order dialog's Wholesale / Retail switch. */
+.btn {
+  flex: 1;
+  min-height: 56px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+
+  &.wholesale { --accent: #0f766e; }
+  &.retail { --accent: #c2410c; }
+}

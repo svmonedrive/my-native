@@ -173,8 +173,18 @@ export interface CatalogItem {
   retailPrice: number;
 }
 
-/** Which of an item's two prices an order is served at: the order details' switch, wholesale at first. */
+/**
+ * Which of an item's two prices an order is served at: picked in the Wholesale / Retail dialog when a new order is
+ * tapped, and changeable with the order details' switch.
+ */
 export type PriceType = 'wholesale' | 'retail';
+
+/** Data of the Wholesale / Retail dialog. */
+export interface PriceTypeDialogData {
+  customerName: string;
+  /** The order's type so far (its button is focused): wholesale, or the one picked when it was last opened. */
+  current: PriceType;
+}
 
 // ---- Create order (full-screen dialog, 3 steps swapped in place)
 

@@ -35,6 +35,18 @@ export class PriceDraftsService {
     return this.retailIds().has(orderId) ? 'retail' : 'wholesale';
   }
 
+  /**
+   * The type picked in the Wholesale / Retail dialog, before the order dialog opens (not asked for a paused order).
+   * A different type drops the order's picked prices, as the switch does (they were picked against the other list
+   * price); weights and Paid stay.
+   */
+  setPriceType(orderId: string, type: PriceType) {
+    if (untracked(() => this.priceType(orderId)) === type) return;
+    this.togglePriceType(orderId);
+    const draft = untracked(this.drafts).get(orderId);
+    if (draft) this.set(orderId, { ...draft, prices: draft.prices.map(() => null) });
+  }
+
   togglePriceType(orderId: string) {
     this.retailIds.update((ids) => {
       const next = new Set(ids);
