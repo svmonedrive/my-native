@@ -92,6 +92,15 @@ export interface Customer {
   phone: string;
 }
 
+/**
+ * Saved as the name and / or mobile number of an Anonymous order (create-order's contact step) left empty, so every
+ * place that shows them shows "Unknown". Call is off for it (not a `MOBILE_PATTERN` number).
+ */
+export const UNKNOWN_CUSTOMER = 'Unknown';
+
+/** A 10-digit Indian mobile number: what create-order's contact step accepts, and the only kind Call dials. */
+export const MOBILE_PATTERN = /^[6-9]\d{9}$/;
+
 /** What the manager sees for each status. */
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   new: 'New',

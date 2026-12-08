@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { ConfirmDialogService } from 'a-common-lib';
-import { Order, OrderStatus } from '../../home-page';
+import { MOBILE_PATTERN, Order, OrderStatus } from '../../home-page';
 import { isOpenOrder, OrdersService } from '../../../../services/orders';
 import { PriceDraftsService } from '../../../../services/price-drafts';
 import { openAddItemDialog } from './add-item-dialog';
@@ -69,8 +69,15 @@ export class OrderDetailsComponent {
     openAddItemDialog(this.dialog, { order: this.order() });
   }
 
+  /**
+   * Call works only for a real 10-digit mobile number: off for an Anonymous order's "Unknown" (or anything else), so
+   * the phone's call app never opens with a number that cannot be dialled.
+   */
+  protected readonly canCall = computed(() => MOBILE_PATTERN.test(this.order().customerPhone));
+
   /** Phone icon: shows the number with Cancel / Call; Call opens the phone's call app. */
   protected async call(order: Order) {
+    if (!this.canCall()) return;
     const confirmed = await this.confirmDialog.confirm({
       title: `Call ${order.customerName}`,
       message: order.customerPhone,

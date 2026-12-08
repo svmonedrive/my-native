@@ -2,8 +2,14 @@ import { Component, inject, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, pattern, required } from '@angular/forms/signals';
 import { OrderCartService } from '../../../../services/order-cart';
 import { OrdersService } from '../../../../services/orders';
+import { MOBILE_PATTERN, UNKNOWN_CUSTOMER } from '../../home-page';
 
-/** Create-order dialog only, step 3 of 3: the customer's name + mobile, then the order is saved (status new, shows in the timeline). */
+/**
+ * Create-order dialog only, step 3 of 3: the customer's name + mobile, then the order is saved (status new, shows in
+ * the timeline). Ticking Anonymous types "Unknown" into both boxes (a box already filled keeps its text) and makes
+ * them optional: the manager can still type a real name or number, and a box emptied again is saved as "Unknown".
+ * Unticking empties the boxes that still say "Unknown". A real mobile number must still be 10 digits.
+ */
 @Component({
   selector: 'app-contact-details',
   imports: [FormField, FormRoot],
@@ -25,14 +31,18 @@ export class ContactDetailsComponent {
   protected readonly sentId = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly model = signal({ name: '', phone: '' });
+  protected readonly unknown = UNKNOWN_CUSTOMER;
+  protected readonly model = signal({ anonymous: false, name: '', phone: '' });
   protected readonly f = form(
     this.model,
     (p) => {
-      // No message for these two: the empty field gets a red placeholder instead.
-      required(p.name);
-      required(p.phone);
-      pattern(p.phone, /^[6-9]\d{9}$/, { message: 'Enter a 10-digit mobile number.' });
+      // No message for these two: the empty field gets a red placeholder instead. Not needed when Anonymous.
+      required(p.name, { when: ({ valueOf }) => !valueOf(p.anonymous) });
+      required(p.phone, { when: ({ valueOf }) => !valueOf(p.anonymous) });
+      pattern(p.phone, MOBILE_PATTERN, {
+        message: 'Enter a 10-digit mobile number.',
+        when: ({ value, valueOf }) => !(valueOf(p.anonymous) && value().trim() === UNKNOWN_CUSTOMER),
+      });
     },
     {
       submission: {
@@ -42,7 +52,8 @@ export class ContactDetailsComponent {
           // The order-place step only lets the manager through once every amount is valid.
           const items = this.cart.toOrderItems();
           try {
-            this.sentId.set(await this.orders.create({ name: m.name.trim(), phone: m.phone.trim() }, items));
+            const customer = { name: m.name.trim() || UNKNOWN_CUSTOMER, phone: m.phone.trim() || UNKNOWN_CUSTOMER };
+            this.sentId.set(await this.orders.create(customer, items));
             this.cart.clear();
           } catch (e) {
             this.error.set(`Failed: ${(e as Error).message}`);
@@ -51,4 +62,15 @@ export class ContactDetailsComponent {
       },
     },
   );
+
+  /** The Anonymous checkbox: fills the empty boxes with "Unknown", or takes it out again. */
+  protected setAnonymous(on: boolean) {
+    const fill = (v: string) => v.trim() || UNKNOWN_CUSTOMER;
+    const unfill = (v: string) => (v.trim() === UNKNOWN_CUSTOMER ? '' : v);
+    this.model.update((m) =>
+      on
+        ? { anonymous: true, name: fill(m.name), phone: fill(m.phone) }
+        : { anonymous: false, name: unfill(m.name), phone: unfill(m.phone) },
+    );
+  }
 }

@@ -19,6 +19,13 @@
   <form [formRoot]="f">
     <h3>Contact details</h3>
 
+    <!-- Anonymous: "Unknown" typed into both boxes, which become optional (an emptied one is saved as "Unknown"). -->
+    <label class="anonymous" for="customer-anonymous">
+      <input id="customer-anonymous" type="checkbox" [checked]="model().anonymous"
+        (change)="setAnonymous($any($event.target).checked)" />
+      Anonymous
+    </label>
+
     <!-- An empty field gets a red placeholder; only a wrong mobile number gets a message. -->
     <div class="field">
       <label for="customer-name">Customer name</label>
@@ -26,7 +33,7 @@
         class="field-input"
         id="customer-name"
         autocomplete="off"
-        placeholder="Enter the name"
+        [placeholder]="model().anonymous ? unknown + ' (optional)' : 'Enter the name'"
         [class.invalid]="f.name().touched() && f.name().invalid()"
         [formField]="f.name"
       />
@@ -40,7 +47,7 @@
         type="tel"
         inputmode="numeric"
         autocomplete="off"
-        placeholder="Enter 10 digits mobile number"
+        [placeholder]="model().anonymous ? unknown + ' (optional)' : 'Enter 10 digits mobile number'"
         [class.invalid]="f.phone().touched() && f.phone().invalid()"
         [formField]="f.phone"
       />
