@@ -1,5 +1,6 @@
 @let order = this.order();
-@if (itemsService.error(); as err) {
+@let readonly = this.readonly();
+@if (!readonly && itemsService.error(); as err) {
 <p class="price-error" role="alert">
   Prices not loaded: {{ err }}
   <button type="button" class="retry" (click)="itemsService.load(true)">Try again</button>
@@ -15,11 +16,14 @@
     </tr>
   </thead>
   <tbody>
-    @for (item of order.items; track item.id; let i = $index) {
+    <!-- Rows from the bill: the order's items while it is served, the saved rows on a completed order. -->
+    @for (item of bill().rows; track item.id; let i = $index) {
     @let act = actWeights()[i];
-    <tr class="item" tabindex="0" [attr.aria-haspopup]="item.unit === 'pcs' ? null : 'dialog'"
+    <tr class="item" [attr.tabindex]="readonly ? null : 0"
+      [attr.aria-haspopup]="readonly || item.unit === 'pcs' ? null : 'dialog'"
       (click)="openCallout(i, $event)" (keydown.enter)="openCallout(i, $event)"
-      (keydown.space)="$event.preventDefault(); openCallout(i, $event)" [class.filled]="act != null">
+      (keydown.space)="$event.preventDefault(); openCallout(i, $event)" [class.filled]="act != null"
+      [class.readonly]="readonly">
       <td class="fit">{{ item.name }} <span class="est">{{ item.qty }} {{ item.unit }}</span></td>
       <td class="num done-cell fit" [class.muted]="act == null">{{ act == null ? '00.000' : act + ' ' + item.unit }}</td>
       @let unitPrice = unitPrices()[i];
@@ -35,7 +39,7 @@
   <tfoot>
     <tr class="labour">
       <th scope="row">Labour cost</th>
-      <td class="muted" colspan="2">₹{{ labourRate }}/100 kg</td>
+      <td class="muted" colspan="2">₹{{ labourRate() }}/100 kg</td>
       <td class="num">{{ labourCost() | number: '1.2-2' }}</td>
     </tr>
     <tr class="total">
@@ -54,9 +58,14 @@
       <th scope="row"><label [for]="paidId">Paid</label></th>
       <!-- Spans the other 3 columns, so the box runs from the Paid label to the right edge; the balance under it. -->
       <td class="num" colspan="3">
+        @if (readonly) {
+        <!-- Done or cancelled order: Paid as saved (— without a bill), not editable. -->
+        <span class="paid-saved" [id]="paidId">{{ bill().paid === null ? '—' : '₹' + (bill().paid | number) }}</span>
+        } @else {
         <input class="money" [id]="paidId" type="number" inputmode="numeric" step="1" placeholder="₹"
           [formField]="draftForm.paid" (beforeinput)="digitsOnly($event)" />
-        @if (draftForm.paid().invalid()) {
+        }
+        @if (!readonly && draftForm.paid().invalid()) {
         @for (err of draftForm.paid().errors(); track err.kind) {
         <span class="field-error">{{ err.message }}</span>
         }

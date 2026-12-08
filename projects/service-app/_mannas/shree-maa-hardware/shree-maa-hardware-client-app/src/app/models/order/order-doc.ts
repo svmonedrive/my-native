@@ -29,6 +29,11 @@ export interface OrderDoc {
   createdAt: Timestamp;
   /** Whole rupees still owed, set only by the manager app ("Keep record"); never written here. Missing = none. */
   remainingBalance?: number;
+  /**
+   * The manager's order table saved when the order was marked done (weights, prices charged, Paid). Set only by
+   * the manager app; never written or read here, so its shape lives in the manager app.
+   */
+  bill?: Record<string, unknown>;
 }
 
 export type NewOrderDoc = Omit<OrderDoc, 'createdAt'> & { createdAt: FieldValue };

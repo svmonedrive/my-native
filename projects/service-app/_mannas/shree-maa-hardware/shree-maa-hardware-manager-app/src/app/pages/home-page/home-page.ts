@@ -37,6 +37,48 @@ export interface OrderDoc {
    * record: an unpaid balance is let go by default.
    */
   remainingBalance?: number;
+  /**
+   * The order table as it was when the order was marked done (manager only): what was weighed, charged and paid.
+   * A completed order shows this, read-only, instead of today's prices. Missing on orders done before it existed.
+   */
+  bill?: OrderBill;
+}
+
+/** One row of a saved bill: the ordered item and what was weighed and charged for it. */
+export interface OrderBillRow {
+  /** Item id from items/item-index.json. */
+  id: string;
+  name: string;
+  /** Ordered amount (Est. Weight), in `unit`. */
+  qty: number;
+  unit: OrderUnit;
+  /** Act. Weight; null = not weighed (left out). */
+  actWeight: number | null;
+  /** Price per kg / per piece charged; null = none. */
+  price: number | null;
+  /** Cal. Price = price x actWeight; null = nothing charged for the row. */
+  calPrice: number | null;
+}
+
+/**
+ * The order table's figures: worked out live while the order is served (order table) and saved on the order as
+ * `bill` by Mark as done.
+ */
+export interface OrderBill {
+  priceType: PriceType;
+  rows: OrderBillRow[];
+  /** Rupees per 100 kg of the kg items, at the time. */
+  labourRatePer100Kg: number;
+  labourCost: number;
+  /** Labour + every Cal. Price, in rupees with paise. */
+  total: number;
+  /** Rupees received (whole rupees); null = not entered. */
+  paid: number | null;
+  /**
+   * Total rounded to the rupee minus Paid: positive = still to pay, negative = given back, 0 = settled;
+   * null while the Total is 0.
+   */
+  balance: number | null;
 }
 
 export type Order = OrderDoc & { id: string };

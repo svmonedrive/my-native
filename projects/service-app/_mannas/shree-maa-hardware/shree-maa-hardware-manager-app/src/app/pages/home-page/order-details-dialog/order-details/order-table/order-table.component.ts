@@ -1,11 +1,12 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { FormField, form, min, validate } from '@angular/forms/signals';
-import { Callout, CalloutValues, LABOUR_RATE_PER_100KG, Order, OrderDraft, OrderItem, UnitTotal } from '../../../home-page';
+import { Callout, CalloutValues, Order, OrderDraft, OrderItem, UnitTotal } from '../../../home-page';
 import { ItemsService } from '../../../../../services/items';
-import { OrdersService } from '../../../../../services/orders';
+import { isOpenOrder, OrdersService } from '../../../../../services/orders';
 import { PriceDraftsService } from '../../../../../services/price-drafts';
 import { TableFontService } from '../../../../../services/table-font';
+import { buildBill } from './order-bill';
 import { WeightCaptureCalloutComponent } from './weight-capture-callout';
 
 /**
@@ -24,8 +25,10 @@ import { WeightCaptureCalloutComponent } from './weight-capture-callout';
  * Paid (money received); Balance (what is still to pay, or to give back). An unpaid balance is let go by default;
  * "Keep record" saves it on the order in Firestore (`remainingBalance`, button goes green); tapping it again
  * removes the record. Act. weights, picked prices and Paid are
- * kept per order on the device by PriceDraftsService, not in Firestore, until the order is marked done or cancelled
- * (the dialog's "Mark as done" waits for Paid).
+ * kept per order on the device by PriceDraftsService until the order is marked done or cancelled (the dialog's
+ * "Mark as done" waits for Paid). The figures come from `buildBill`; Mark as done saves them on the order as `bill`,
+ * and a completed order with a bill shows it. A done or cancelled order is read-only (no callout, Paid as text;
+ * Keep record still works).
  */
 @Component({
   selector: 'app-order-table',
@@ -84,85 +87,54 @@ export class OrderTableComponent {
     return this.order().items.map((item) => this.itemsService.priceOf(item.id, type));
   });
 
-  /** Price per kg / per piece, one per item (same order as `Order.items`): picked in the callout, else the list price; null = none. */
-  protected readonly unitPrices = computed(() => {
-    const typed = this.draft().prices;
-    const list = this.listPrices();
-    return this.order().items.map((_, i) => {
-      const p = typed[i];
-      return isAmount(p) ? p : list[i];
-    });
-  });
+  /** The bill saved by Mark as done: a completed order shows it, read-only. null while the order is served. */
+  protected readonly saved = computed(() => this.order().bill ?? null);
 
-  /** Act. Weight per item as the table shows it (set by the callout's Done), null = not done yet. */
-  protected readonly actWeights = computed(() => {
-    const typed = this.draft().actWeights;
-    return this.order().items.map((_, i) => {
-      const a = typed[i];
-      return isAmount(a) ? a : null;
-    });
-  });
+  /**
+   * Only a new order is served: a done or cancelled one is read-only (its saved bill, or nothing entered), since
+   * nothing entered for it would be kept.
+   */
+  protected readonly readonly = computed(() => !isOpenOrder(this.order()));
+
+  /** The table's figures: the saved bill, else worked out live from what is entered (`buildBill`). */
+  protected readonly bill = computed(
+    () => this.saved() ?? buildBill(this.order(), this.draft(), this.listPrices(), this.drafts.priceType(this.orderId())),
+  );
+
+  /** Price per kg / per piece per row: the picked price chip, else the list price; null = none. */
+  protected readonly unitPrices = computed(() => this.bill().rows.map((r) => r.price));
+
+  /** Act. Weight per row (set by the callout's Done), null = not weighed. */
+  protected readonly actWeights = computed(() => this.bill().rows.map((r) => r.actWeight));
 
   /**
    * Cal. Price per row: Price x Act. Weight. null (00.00, adds nothing to the Total) while the row is not weighed,
    * after its weight is removed again, or while it has no price.
    */
-  protected readonly calcPrices = computed(() => {
-    const prices = this.unitPrices();
-    return this.actWeights().map((w, i) => {
-      const p = prices[i];
-      return w !== null && isAmount(p) ? p * w : null;
-    });
-  });
+  protected readonly calcPrices = computed(() => this.bill().rows.map((r) => r.calPrice));
 
   /** Labour rate shown in the footer row's label. */
-  protected readonly labourRate = LABOUR_RATE_PER_100KG;
+  protected readonly labourRate = computed(() => this.bill().labourRatePer100Kg);
 
-  /**
-   * Labour cost: the kg items' Act. Weights x ₹14 / 100 kg. Starts at 0 and grows as each item is weighed
-   * (items not weighed yet count nothing).
-   */
-  protected readonly labourCost = computed(() => {
-    const act = this.actWeights();
-    let kg = 0;
-    this.order().items.forEach((item, i) => {
-      if (item.unit === 'kg') kg += act[i] ?? 0;
-    });
-    return (kg * LABOUR_RATE_PER_100KG) / 100;
-  });
+  /** Labour cost: the kg rows' Act. Weights x ₹14 / 100 kg (rows not weighed count nothing). */
+  protected readonly labourCost = computed(() => this.bill().labourCost);
 
   /**
    * Table footer. price: Labour cost plus the Cal. Prices that are there.
    * actWeight: kg and pieces added up apart, e.g. "43 kg · 15 pcs" ([] = none).
    */
   protected readonly totals = computed(() => {
-    const items = this.order().items;
-    const act = this.actWeights();
-    let price = this.labourCost();
-    for (const c of this.calcPrices()) if (c !== null) price += c;
-
+    const bill = this.bill();
     const actEntries: [string, number][] = [];
-    items.forEach((item, i) => {
-      const a = act[i];
-      if (a !== null) actEntries.push([item.unit, a]);
-    });
-    return {
-      price,
-      actWeight: sumByUnit(actEntries),
-    };
+    for (const r of bill.rows) if (r.actWeight !== null) actEntries.push([r.unit, r.actWeight]);
+    return { price: bill.total, actWeight: sumByUnit(actEntries) };
   });
 
   /**
-   * Total minus Paid, in whole rupees (Paid has no paise, so the Total is rounded to the rupee first).
-   * Positive = still to pay, negative = paid too much (to give back), 0 = settled. An empty or invalid Paid
-   * counts as nothing paid yet. null while the Total is still 0 (nothing priced yet): no Balance to show.
+   * Total minus Paid, in whole rupees (the Total rounded to the rupee first). Positive = still to pay, negative =
+   * paid too much (to give back), 0 = settled. null while the Total is still 0: no Balance to show.
    */
-  protected readonly balance = computed(() => {
-    if (this.totals().price === 0) return null;
-    const paid = this.draft().paid;
-    const paidSoFar = Number.isInteger(paid) && (paid as number) >= 0 ? (paid as number) : 0;
-    return Math.round(this.totals().price) - paidSoFar;
-  });
+  protected readonly balance = computed(() => this.bill().balance);
 
   /** The order has a record and it is the current balance: "Keep record" shows green (pressed). */
   protected readonly recorded = computed(() => {
@@ -191,11 +163,12 @@ export class OrderTableComponent {
   constructor() {
     this.itemsService.load();
 
-    // Keep what was typed, so it is still there after looking at another order.
+    // Keep what was entered, so it is still there after looking at another order. Only for a new order: a done or
+    // cancelled one is not served, and its draft would never be cleared from the device.
     effect(() => {
       const id = this.orderId();
       const draft = this.draft();
-      untracked(() => this.drafts.set(id, draft));
+      if (!untracked(this.readonly)) untracked(() => this.drafts.set(id, draft));
     });
   }
 
@@ -227,7 +200,8 @@ export class OrderTableComponent {
 
   protected openCallout(index: number, event: Event) {
     const item = this.order().items[index];
-    if (!item) return;
+    // A done or cancelled order is read-only.
+    if (!item || this.readonly()) return;
     // The boxes start with what the table has; the weight for pieces not done yet, with the ordered count.
     const initial = {
       act: this.actWeights()[index] ?? (isPieces(item) ? item.qty : null),
@@ -271,10 +245,6 @@ export class OrderTableComponent {
 /** Sold by the piece: counted, not weighed, so the callout's box starts with the ordered count. */
 function isPieces(item: OrderItem): boolean {
   return item.unit === 'pcs';
-}
-
-function isAmount(n: number | null | undefined): n is number {
-  return typeof n === 'number' && Number.isFinite(n);
 }
 
 /** Quantities added up per unit, kg first ("43 kg", then "15 pcs"); empty array = none. */

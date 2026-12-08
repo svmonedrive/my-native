@@ -14,7 +14,8 @@ import { OrderTableComponent } from './order-table';
  * Call button opens the phone's call app.
  * Right end of the phone number row:
  * - Wholesale / Retail switch (every order, wholesale at first): which price the table's Price column shows;
- *   kept per order on the device (PriceDraftsService);
+ *   kept per order on the device (PriceDraftsService); locked on a done or cancelled order (a completed one shows
+ *   its saved bill's);
  * Status buttons (only the status label changes, nothing is deleted):
  * - "+" (icon button, new orders): opens the full-screen "Add new item" dialog on top of the order dialog
  *   (pick items, set amounts, saved into this order);
@@ -45,11 +46,14 @@ export class OrderDetailsComponent {
   /** Still to be served (new): Cancel order shows only then. */
   protected readonly isOpen = computed(() => isOpenOrder(this.order()));
 
-  /** The order's price type: the switch's label and colour. */
-  protected readonly priceType = computed(() => this.drafts.priceType(this.orderId()));
+  /** A done or cancelled order is read-only: the switch is locked (a completed order shows its bill's type). */
+  protected readonly locked = computed(() => !this.isOpen());
+
+  /** The order's price type: the switch's label and colour (a completed order's, as saved). */
+  protected readonly priceType = computed(() => this.order().bill?.priceType ?? this.drafts.priceType(this.orderId()));
 
   protected togglePriceType() {
-    this.drafts.togglePriceType(this.orderId());
+    if (!this.locked()) this.drafts.togglePriceType(this.orderId());
   }
 
   /** Cancel order / Mark as New being saved. */

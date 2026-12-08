@@ -7,7 +7,8 @@
   </button>
   @let priceLabel = priceType() === 'retail' ? 'Retail' : 'Wholesale';
   <button type="button" class="price-type" [class.retail]="priceType() === 'retail'" (click)="togglePriceType()"
-    [attr.aria-label]="priceLabel + ' price, tap to change'" title="Wholesale / Retail price">
+    [disabled]="locked()" [attr.aria-label]="priceLabel + (locked() ? ' price' : ' price, tap to change')"
+    title="Wholesale / Retail price">
     {{ priceLabel }}
   </button>
   @if (isOpen()) {

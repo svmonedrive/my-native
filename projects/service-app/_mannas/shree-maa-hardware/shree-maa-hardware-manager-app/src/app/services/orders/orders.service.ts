@@ -3,7 +3,7 @@ import { AuthService, FirestoreService } from 'a-common-lib';
 import {
   addDoc, arrayUnion, collection, deleteField, doc, limit, onSnapshot, orderBy, Query, query, serverTimestamp, Unsubscribe, updateDoc, where,
 } from 'firebase/firestore';
-import { COMPLETED_LIMIT, Customer, NewOrderDoc, Order, OrderDoc, OrderItem, OrderStatus } from '../../pages/home-page/home-page';
+import { COMPLETED_LIMIT, Customer, NewOrderDoc, Order, OrderBill, OrderDoc, OrderItem, OrderStatus } from '../../pages/home-page/home-page';
 import { DUMMY_COMPLETED_ORDERS, DUMMY_NEW_ORDERS, SHOW_DUMMY_ORDERS } from './orders.dummy';
 
 /**
@@ -66,11 +66,19 @@ export class OrdersService {
   }
 
   /**
-   * Needs the Firestore update rule that lets a Google-signed-in manager change `status`, `items` and
-   * `remainingBalance`.
+   * Needs the Firestore update rule that lets a Google-signed-in manager change `status`, `items`,
+   * `remainingBalance` and `bill`.
    */
   setStatus(id: string, status: OrderStatus): Promise<void> {
     return updateDoc(doc(this.orders, id), { status });
+  }
+
+  /**
+   * Mark as done: status done and the order table as it is (`bill`: rows, prices charged, Paid, balance), in one
+   * write. Needs `bill` in the update rule's allowed fields.
+   */
+  markDone(id: string, bill: OrderBill): Promise<void> {
+    return updateDoc(doc(this.orders, id), { status: 'done', bill });
   }
 
   /**
