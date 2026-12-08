@@ -17,17 +17,5 @@
         "files": ["/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2)"]
       }
     }
-  ],
-  "dataGroups": [
-    {
-      "name": "item-list",
-      "urls": ["https://raw.githubusercontent.com/svmonedrive/mannas-one-app-data/**"],
-      "cacheConfig": {
-        "strategy": "freshness",
-        "timeout": "5s",
-        "maxSize": 20,
-        "maxAge": "7d"
-      }
-    }
   ]
 }

@@ -3,8 +3,9 @@ import { I18nService } from 'a-common-lib';
 import { CatalogItem } from '../../models/item';
 
 /**
- * Public raw file, so no GitHub token and no API rate limit. GitHub caches it for about 5 minutes,
- * so a change saved in the admin app can take that long to show here.
+ * Public raw file, so no GitHub token and no API rate limit. Neither the browser nor the service worker keeps a
+ * copy (no-store, no dataGroup), but GitHub's own CDN caches it for about 5 minutes (a query string does not get
+ * past it), so a change saved in the admin app can take that long to show here.
  */
 const ITEM_INDEX_URL =
   'https://raw.githubusercontent.com/svmonedrive/mannas-one-app-data/main/shree-maa-hardware/items/item-index.json';
@@ -25,7 +26,7 @@ export class ItemsService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const res = await fetch(ITEM_INDEX_URL);
+      const res = await fetch(ITEM_INDEX_URL, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const raw: unknown = await res.json();
       this.items.set(Array.isArray(raw) ? (raw as CatalogItem[]) : []);
