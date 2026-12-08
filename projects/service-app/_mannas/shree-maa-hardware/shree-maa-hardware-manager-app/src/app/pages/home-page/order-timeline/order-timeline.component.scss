@@ -169,3 +169,14 @@
 }
 
 .muted { color: var(--color-muted, #777); }
+
+/* No orders: the picture and two lines, centred. */
+.empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+
+  p { margin: 0.25rem 0 0; }
+  img { max-width: 60%; height: auto; }
+}
+
+.empty-title { font-size: 1.125rem; font-weight: 700; }

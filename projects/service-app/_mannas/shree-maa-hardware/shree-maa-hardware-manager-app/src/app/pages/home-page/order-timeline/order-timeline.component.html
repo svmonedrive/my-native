@@ -30,7 +30,12 @@
     </ol>
     </section>
   } @empty {
-    <p class="muted">No orders yet.</p>
+    <!-- No orders: public/images/empty-orders.svg (an empty box), a file so the PWA keeps it on the device. -->
+    <div class="empty">
+      <img src="images/empty-orders.svg" alt="" width="200" height="170" />
+      <p class="empty-title">No orders yet</p>
+      <p class="muted">New orders show up here as soon as they come in.</p>
+    </div>
   }
 } @else {
   <p class="muted">Loading…</p>
