@@ -12,9 +12,10 @@ import { WeightCaptureCalloutComponent } from './weight-capture-callout';
  * The order's item table: Item, Act. Weight, Price, Cal. Price.
  * Est. Weight = what the customer ordered, shown in red after the item name. Act. Weight = what the manager weighed.
  * Price (per kg / per piece): the item's wholesale or retail price from items/item-index.json, as the order's
- * switch (order details) says, unless another price chip (±1–5%) was picked in the callout (`unitPrices`).
+ * switch (order details) says, unless another price chip (±1–5%) was picked in the callout (`unitPrices`); tapping
+ * the switch puts the list price of the new type back on every row.
  * Cells not filled yet show grey zeros: 00.000 for Act. Weight, 00.00 for Price and Cal. Price.
- * Cal. Price = Price x Act. Weight, or Est. Weight until it is weighed.
+ * Cal. Price = Price x Act. Weight; a row not weighed yet (or its weight removed again) counts nothing: 00.00.
  * Tapping an item row calls it out (`app-weight-capture-callout`): its weight box starts with the row's Act. Weight,
  * or the ordered count for pieces, its price chips (the list price ±1–5%) with the row's Price picked; Done puts both
  * values in the table,
@@ -54,10 +55,26 @@ export class OrderTableComponent {
   /** The open callout card: focused during the tap that opens it. */
   private readonly weightCallout = viewChild(WeightCaptureCalloutComponent);
 
-  /** Actual weights, prices and Paid; loaded from the drafts whenever another order is shown. */
-  protected readonly draft = linkedSignal<string, OrderDraft>({
-    source: this.orderId,
-    computation: () => this.drafts.get(untracked(this.order)),
+  /** The shown order and its Wholesale / Retail switch; changes only when one of the two does (not for another order's switch). */
+  private readonly orderAndType = computed(
+    () => {
+      const id = this.orderId();
+      return { id, type: this.drafts.priceType(id) };
+    },
+    { equal: (a, b) => a.id === b.id && a.type === b.type },
+  );
+
+  /**
+   * Actual weights, picked prices and Paid; loaded from the drafts whenever another order is shown. Tapping the
+   * Wholesale / Retail switch drops every picked price, so each row shows the item-index.json price of the new type
+   * (weights and Paid stay).
+   */
+  protected readonly draft = linkedSignal<{ id: string; type: string }, OrderDraft>({
+    source: this.orderAndType,
+    computation: (src, prev) =>
+      prev && prev.source.id === src.id
+        ? { ...prev.value, prices: prev.value.prices.map(() => null) }
+        : this.drafts.get(untracked(this.order)),
   });
 
   /** Today's wholesale or retail price per item (as the order's switch says); null = not loaded or not set. */
@@ -85,18 +102,15 @@ export class OrderTableComponent {
     });
   });
 
-  /** Weight used for the price: Act. Weight once weighed, else Est. Weight. */
-  private readonly weights = computed(() => {
-    const act = this.actWeights();
-    return this.order().items.map((item, i) => act[i] ?? item.qty);
-  });
-
-  /** Cal. Price per row: price x weight; null while the row has no price. */
+  /**
+   * Cal. Price per row: Price x Act. Weight. null (00.00, adds nothing to the Total) while the row is not weighed,
+   * after its weight is removed again, or while it has no price.
+   */
   protected readonly calcPrices = computed(() => {
     const prices = this.unitPrices();
-    return this.weights().map((w, i) => {
+    return this.actWeights().map((w, i) => {
       const p = prices[i];
-      return isAmount(p) ? p * w : null;
+      return w !== null && isAmount(p) ? p * w : null;
     });
   });
 
@@ -227,8 +241,9 @@ export class OrderTableComponent {
   }
 
   /**
-   * Done: weight and price go into the table, then the card closes. An emptied weight box clears the price too
-   * (item left out of the order: no Price or Cal. Price left on the row). A price equal to the list price is not
+   * Done: weight and price go into the table, then the card closes. An emptied weight box removes the row's
+   * weight and picked price: the row is back to not weighed (list Price, Cal. Price 00.00, nothing added to the
+   * Total). A price equal to the list price is not
    * kept as picked, so the row keeps following the wholesale / retail switch.
    */
   protected saveCallout(value: CalloutValues) {
