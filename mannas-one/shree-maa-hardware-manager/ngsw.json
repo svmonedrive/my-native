@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796576458963,
+  "timestamp": 1796753154825,
   "index": "/my-native/mannas-one/shree-maa-hardware-manager/index.html",
   "assetGroups": [
     {
@@ -11,13 +11,14 @@
         "ignoreVary": true
       },
       "urls": [
-        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-2SFKQDNG.js",
-        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-IHYLVUQC.js",
+        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-CYXim3rp.js",
+        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-CfC1MPis.js",
+        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-D19Dmu3E.js",
         "/my-native/mannas-one/shree-maa-hardware-manager/favicon.ico",
         "/my-native/mannas-one/shree-maa-hardware-manager/index.html",
-        "/my-native/mannas-one/shree-maa-hardware-manager/main-EPYQ4J2Z.js",
+        "/my-native/mannas-one/shree-maa-hardware-manager/main-DS7INFHY.js",
         "/my-native/mannas-one/shree-maa-hardware-manager/manifest.webmanifest",
-        "/my-native/mannas-one/shree-maa-hardware-manager/styles-JTFRD5MN.css"
+        "/my-native/mannas-one/shree-maa-hardware-manager/styles-D3BMMKZO.css"
       ],
       "patterns": []
     },
@@ -33,40 +34,28 @@
         "/my-native/mannas-one/shree-maa-hardware-manager/icons/icon-192x192.png",
         "/my-native/mannas-one/shree-maa-hardware-manager/icons/icon-512x512.png",
         "/my-native/mannas-one/shree-maa-hardware-manager/icons/logo.png",
-        "/my-native/mannas-one/shree-maa-hardware-manager/icons/maskable-512x512.png"
+        "/my-native/mannas-one/shree-maa-hardware-manager/icons/maskable-512x512.png",
+        "/my-native/mannas-one/shree-maa-hardware-manager/images/empty-orders.svg"
       ],
       "patterns": []
     }
   ],
-  "dataGroups": [
-    {
-      "name": "item-list",
-      "patterns": [
-        "https:\\/\\/raw\\.githubusercontent\\.com\\/svmonedrive\\/mannas-one-app-data\\/.*"
-      ],
-      "strategy": "freshness",
-      "maxSize": 20,
-      "maxAge": 604800000,
-      "timeoutMs": 5000,
-      "cacheQueryOptions": {
-        "ignoreVary": true
-      },
-      "version": 1
-    }
-  ],
+  "dataGroups": [],
   "hashTable": {
-    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-2SFKQDNG.js": "2888d9a8aaa8e16dd10aa3c61e8403a4b3f5dc98",
-    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-IHYLVUQC.js": "f78824f9b10b78bd791bef73ea9fb59ec7f49749",
+    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-CYXim3rp.js": "cc9056494af26cfbd8498ac5ecae18c1ba52a6b9",
+    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-CfC1MPis.js": "1618d13568c9e8ec7b5c33be5ce1d14a55a71a35",
+    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-D19Dmu3E.js": "0e3f5e507a46f04394caa51a0786350dac0f424b",
     "/my-native/mannas-one/shree-maa-hardware-manager/favicon.ico": "9c39f434fe1261f68c5e3eefdf734630d99c5670",
     "/my-native/mannas-one/shree-maa-hardware-manager/icons/apple-touch-icon.png": "00338558232dfda296dc8418e5ee8a71def08b7c",
     "/my-native/mannas-one/shree-maa-hardware-manager/icons/icon-192x192.png": "b66fd8e43212bbf33d9b7eca80dc821b8e5307cc",
     "/my-native/mannas-one/shree-maa-hardware-manager/icons/icon-512x512.png": "eb9f39d09c50d8e3bceac8f576041dd184801d8a",
     "/my-native/mannas-one/shree-maa-hardware-manager/icons/logo.png": "29f5ee41e7c4d9eecf4b333fecd6b432d4d3fcba",
     "/my-native/mannas-one/shree-maa-hardware-manager/icons/maskable-512x512.png": "5b64a744d077bc2f569cca70b35c3bd50fc65ee2",
-    "/my-native/mannas-one/shree-maa-hardware-manager/index.html": "079d44a7e742e45f6a89663a20db18f9d7629e82",
-    "/my-native/mannas-one/shree-maa-hardware-manager/main-EPYQ4J2Z.js": "bf4aac44a7ce535684d31dafb447bce20fedc309",
+    "/my-native/mannas-one/shree-maa-hardware-manager/images/empty-orders.svg": "45fef9755b8607b384cc40ecdd18d105c0dff956",
+    "/my-native/mannas-one/shree-maa-hardware-manager/index.html": "ffac11ac38deff692ea98d1a23649374834148aa",
+    "/my-native/mannas-one/shree-maa-hardware-manager/main-DS7INFHY.js": "6befc4deff9e56efb38a3c061a7995b94e442edc",
     "/my-native/mannas-one/shree-maa-hardware-manager/manifest.webmanifest": "e2cf87ff2a0fc251346ba285d38997e59ae4e16a",
-    "/my-native/mannas-one/shree-maa-hardware-manager/styles-JTFRD5MN.css": "89b9c0cbe63e47eaaaed0cc5728944819d3ccc67"
+    "/my-native/mannas-one/shree-maa-hardware-manager/styles-D3BMMKZO.css": "29cbf5f932f412ed10318a8f639c8309fd7fb928"
   },
   "navigationUrls": [
     {
