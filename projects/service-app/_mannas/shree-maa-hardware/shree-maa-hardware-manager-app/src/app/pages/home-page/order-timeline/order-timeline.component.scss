@@ -126,6 +126,11 @@
 
   .name { font-weight: 700; }
   .status-label { background: #dbeafe; color: #1d4ed8; }
+  /* Paused with Draft: amber, after the New label. */
+  .status-label.draft { background: #fef3c7; color: #b45309; }
+
+  /* Paused with Draft: light yellow card. */
+  &.draft { --card-bg: #fef9c3; }
 }
 
 /* done: grey card and text, grey dot, green label. */

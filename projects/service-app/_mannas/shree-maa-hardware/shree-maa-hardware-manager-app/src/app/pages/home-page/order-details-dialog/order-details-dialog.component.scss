@@ -50,19 +50,39 @@
   gap: 0.5rem;
 }
 
-/* As wide as the table on every screen: full width on a phone, 40rem on a laptop. */
-.mark-done {
+/* Draft | Mark as done, as wide as the table on every screen (full width on a phone, 40rem on a laptop):
+   Draft its own width on the left, Mark as done takes the rest. */
+.foot-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.draft, .mark-done {
   min-height: 48px;
   padding: 0 1.25rem;
-  border: 0;
   border-radius: 6px;
-  background: var(--color-primary, #2563eb);
-  color: var(--color-on-primary, #fff);
   font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
   &:disabled { opacity: 0.6; cursor: default; }
+}
+
+/* Outlined in the primary blue: the lesser action beside the filled Mark as done. */
+.draft {
+  border: 2px solid var(--color-primary, #2563eb);
+  background: transparent;
+  color: var(--color-primary, #2563eb);
+  font-weight: 600;
+
+  &:active { background: color-mix(in srgb, var(--color-primary, #2563eb) 12%, transparent); }
+}
+
+.mark-done {
+  flex: 1;
+  border: 0;
+  background: var(--color-primary, #2563eb);
+  color: var(--color-on-primary, #fff);
 }
 
 .error { margin: 0; color: #b3261e; }

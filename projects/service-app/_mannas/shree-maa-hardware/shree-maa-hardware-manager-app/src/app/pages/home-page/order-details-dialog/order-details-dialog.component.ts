@@ -11,7 +11,11 @@ import { OrderDetailsComponent } from './order-details';
 /**
  * Full-screen dialog with one order (phone/tablet): header with ← (back, closes it) on the left,
  * name and status with the order's date-time under them, and the A− / A+ buttons (table text size, kept on
- * the device) on the right; then order-details (call, items), then a footer with Mark as done (always in reach).
+ * the device) on the right; then order-details (call, items), then a footer with Draft and Mark as done (always in reach).
+ * Draft pauses the order part-way (another customer is served first): the dialog closes, the timeline marks the
+ * order "Draft", and what is entered stays on the device until the order is opened again.
+ * Mark as done saves the status; once saved, the dialog closes and the order's draft is cleared (a failed save
+ * keeps the dialog open with the error, nothing lost).
  * Open it with `openOrderDetailsDialog()`: the phone's Back button closes it too.
  */
 @Component({
@@ -45,11 +49,20 @@ export class OrderDetailsDialogComponent {
     computation: () => null,
   });
 
+  /** Draft: the order is paused (marked in the timeline) and the dialog closes; what is entered is kept. */
+  protected pause(order: Order) {
+    this.drafts.pause(order.id);
+    this.dialogRef.close();
+  }
+
   protected async markDone(order: Order) {
     this.saving.set(true);
     this.saveError.set(null);
     try {
       await this.ordersService.setStatus(order.id, 'done');
+      // The dialog closes first, so the order table cannot write its values back after the clear.
+      this.dialogRef.close();
+      this.drafts.clear(order.id);
     } catch (e) {
       this.saveError.set(e instanceof Error ? e.message : String(e));
     } finally {

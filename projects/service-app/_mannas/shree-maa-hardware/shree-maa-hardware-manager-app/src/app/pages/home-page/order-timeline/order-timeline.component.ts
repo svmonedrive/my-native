@@ -2,11 +2,13 @@ import { DatePipe, formatDate } from '@angular/common';
 import { Component, LOCALE_ID, computed, inject, output } from '@angular/core';
 import { DATE_FORMATS, DayGroup, Order, ORDER_STATUS_LABEL } from '../home-page';
 import { OrdersService } from '../../../services/orders';
+import { PriceDraftsService } from '../../../services/price-drafts';
 
 /**
  * Every order, pending and completed, as one timeline by the time it was
  * placed, newest on top, grouped by day. new = blue (blue label), done = grey (green label),
- * cancelled = grey (red label).
+ * cancelled = grey (red label). A new order paused with the order dialog's Draft button also gets an amber
+ * "Draft" label and a light yellow card.
  * Tapping an order emits `picked` (the home page opens it in the full-screen order dialog).
  */
 @Component({
@@ -21,6 +23,8 @@ export class OrderTimelineComponent {
   private readonly locale = inject(LOCALE_ID);
 
   readonly picked = output<Order>();
+  /** Which orders are paused (Draft). */
+  protected readonly drafts = inject(PriceDraftsService);
 
   protected readonly statusLabel = ORDER_STATUS_LABEL;
 

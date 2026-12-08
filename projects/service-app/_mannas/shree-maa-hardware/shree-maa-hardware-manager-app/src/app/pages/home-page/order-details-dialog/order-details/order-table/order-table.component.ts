@@ -24,7 +24,8 @@ import { WeightCaptureCalloutComponent } from './weight-capture-callout';
  * Paid (money received); Balance (what is still to pay, or to give back). An unpaid balance is let go by default;
  * "Keep record" saves it on the order in Firestore (`remainingBalance`, button goes green); tapping it again
  * removes the record. Act. weights, picked prices and Paid are
- * kept in memory per order by PriceDraftsService, not saved (the dialog's "Mark as done" waits for Paid).
+ * kept per order on the device by PriceDraftsService, not in Firestore, until the order is marked done or cancelled
+ * (the dialog's "Mark as done" waits for Paid).
  */
 @Component({
   selector: 'app-order-table',

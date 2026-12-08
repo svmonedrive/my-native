@@ -38,9 +38,12 @@
     @if (saveError(); as err) {
     <p class="error" role="alert">Could not save: {{ err }}</p>
     }
-    <button type="button" class="mark-done" [disabled]="saving() || !paidEntered()" (click)="markDone(current)">
-      {{ saving() ? 'Saving…' : 'Mark as done' }}
-    </button>
+    <div class="foot-actions">
+      <button type="button" class="draft" [disabled]="saving()" (click)="pause(current)">Draft</button>
+      <button type="button" class="mark-done" [disabled]="saving() || !paidEntered()" (click)="markDone(current)">
+        {{ saving() ? 'Saving…' : 'Mark as done' }}
+      </button>
+    </div>
   </div>
 </footer>
 }

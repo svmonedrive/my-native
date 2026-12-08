@@ -9,7 +9,6 @@ import { Order } from './home-page';
 import { AppUpdateService } from '../../services/app-update';
 import { OrdersService } from '../../services/orders';
 import { ItemsService } from '../../services/items';
-import { PriceDraftsService } from '../../services/price-drafts';
 
 /** One timeline of all orders; a tapped order opens in a full-screen dialog. */
 @Component({
@@ -40,8 +39,8 @@ export class HomePageComponent {
     // Leaving the page (e.g. Sign out) also closes an open order dialog.
     destroyRef.onDestroy(() => this.dialog.closeAll());
 
-    // No reload into a new deploy while a dialog is open (an order being made or weighed) or something typed
-    // in an order table (in memory only) would be lost.
+    // No reload into a new deploy while a dialog is open (an order being made or weighed). What is entered in an
+    // order table is kept on the device (PriceDraftsService), so a reload with the dialogs closed loses nothing.
     const dialogOpen = toSignal(
       merge(this.dialog.afterOpened.pipe(map(() => true)), this.dialog.afterAllClosed.pipe(map(() => false))),
       { initialValue: false },
@@ -50,11 +49,7 @@ export class HomePageComponent {
     // shows the GitHub API calls left, which only the first load tells.
     inject(ItemsService).load();
 
-    const drafts = inject(PriceDraftsService);
-    inject(AppUpdateService).holdWhile(
-      computed(() => dialogOpen() || drafts.anyTyped()),
-      destroyRef,
-    );
+    inject(AppUpdateService).holdWhile(dialogOpen, destroyRef);
   }
 
   /** The tapped order opens full screen; closing the dialog clears the selection. */

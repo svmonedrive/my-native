@@ -6,13 +6,14 @@
     <h3 class="day">{{ group.label }}</h3>
     <ol class="timeline">
       @for (order of group.orders; track order.id) {
-        <li class="entry" [class]="order.status">
+        @let paused = order.status === 'new' && drafts.isPaused(order.id);
+        <li class="entry" [class]="order.status" [class.draft]="paused">
           <div class="card">
             <button type="button" class="summary" aria-haspopup="dialog" (click)="picked.emit(order)">
               <span class="time">{{ order.createdAt.toDate() | date: formats.time }}</span>
               <span class="text">
                 <span class="name">{{ order.customerName }}</span>
-                <span class="sub">{{ order.items.length }} items · <span class="status-label">{{ statusLabel[order.status] }}</span></span>
+                <span class="sub">{{ order.items.length }} items · <span class="status-label">{{ statusLabel[order.status] }}</span>@if (paused) { <span class="status-label draft">Draft</span> }</span>
               </span>
               <span class="chevron" aria-hidden="true">›</span>
             </button>

@@ -14,12 +14,12 @@ import { OrderTableComponent } from './order-table';
  * Call button opens the phone's call app.
  * Right end of the phone number row:
  * - Wholesale / Retail switch (every order, wholesale at first): which price the table's Price column shows;
- *   kept per order in memory (PriceDraftsService);
+ *   kept per order on the device (PriceDraftsService);
  * Status buttons (only the status label changes, nothing is deleted):
  * - "+" (icon button, new orders): opens the full-screen "Add new item" dialog on top of the order dialog
  *   (pick items, set amounts, saved into this order);
  * - "Cancel order" (⊘ icon button, new orders): after a small confirm dialog, sets status cancelled, then emits
- *   `cancelled` (the order dialog closes on it);
+ *   `cancelled` (the order dialog closes on it); its draft (weights, prices, Paid, switch, Draft mark) is cleared;
  * - "Mark as New" (↺ icon button, cancelled orders, the customer asked again): no question asked, sets status new;
  *   the order stays open here.
  */
@@ -86,7 +86,11 @@ export class OrderDetailsComponent {
       danger: true,
     });
     if (!confirmed) return;
-    if (await this.changeStatus(order, 'cancelled')) this.cancelled.emit();
+    if (await this.changeStatus(order, 'cancelled')) {
+      // The dialog closes first, so the order table cannot write its values back after the clear.
+      this.cancelled.emit();
+      this.drafts.clear(order.id);
+    }
   }
 
   /** Mark as New: a cancelled order goes back to new (the customer asked again). */
