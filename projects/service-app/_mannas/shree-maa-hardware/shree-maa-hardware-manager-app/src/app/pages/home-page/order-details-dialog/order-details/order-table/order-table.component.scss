@@ -4,7 +4,6 @@
 
 table {
   width: 100%;
-  max-width: 40rem;
   border-collapse: collapse;
   margin-bottom: 1rem;
   /* Rows' text size: set from TableFontService (A− / A+, default 18px); headings keep their own. */
@@ -163,9 +162,12 @@ table {
       }
     }
 
-    /* Act. Weight total (kg and pcs done so far): green, like the filled rows. */
+    /* Act. Weight total (kg and pcs done so far): green, like the filled rows; each unit on its own line, so the
+       column stays as narrow as the item rows make it. */
     .act-total {
       color: #15803d;
+
+      .part { display: block; }
     }
   }
 

@@ -45,8 +45,9 @@
     <tr class="total">
       <th scope="row">Total</th>
       <td class="num" [class.act-total]="t.actWeight.length" [class.muted]="!t.actWeight.length">
-        @for (part of t.actWeight; track part.unit; let first = $first) {
-        @if (!first) { · }{{ part.text }}
+        <!-- One line per unit (kg, pcs): on one line they would widen the whole Act. Weight column. -->
+        @for (part of t.actWeight; track part.unit) {
+        <span class="part">{{ part.text }}</span>
         } @empty { — }
       </td>
       <td></td>
