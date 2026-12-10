@@ -101,6 +101,11 @@ export class OrderTableComponent {
     () => this.saved() ?? buildBill(this.order(), this.draft(), this.listPrices(), this.drafts.priceType(this.orderId())),
   );
 
+  /** Item name per row, shortened to fit the column: "(Local)" shows as "(L)", "(Shyam)" as "(S)". */
+  protected readonly shortNames = computed(() =>
+    this.bill().rows.map((r) => r.name.replaceAll('(Local)', '(L)').replaceAll('(Shyam)', '(S)')),
+  );
+
   /** Price per kg / per piece per row: the picked price chip, else the list price; null = none. */
   protected readonly unitPrices = computed(() => this.bill().rows.map((r) => r.price));
 

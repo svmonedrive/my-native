@@ -24,7 +24,7 @@
       (click)="openCallout(i, $event)" (keydown.enter)="openCallout(i, $event)"
       (keydown.space)="$event.preventDefault(); openCallout(i, $event)" [class.filled]="act != null"
       [class.readonly]="readonly">
-      <td class="fit">{{ item.name }} <span class="est">{{ item.qty }} {{ item.unit }}</span></td>
+      <td class="fit">{{ shortNames()[i] }} <span class="est">{{ item.qty }} {{ item.unit }}</span></td>
       <td class="num done-cell fit" [class.muted]="act == null">{{ act == null ? '00.000' : act + ' ' + item.unit }}</td>
       @let unitPrice = unitPrices()[i];
       <td class="num done-cell fit" [class.muted]="unitPrice === null"
