@@ -35,6 +35,7 @@ export class AppComponent {
     { label: 'Dashboard', path: 'dashboard' },
     { label: 'Lot details', path: 'stock-details' },
     { label: 'Item details', path: 'item-details' },
+    { label: 'Item group for Client', path: 'item-group' },
   ];
 
   /** First path segment of the current URL, e.g. "dashboard". */
