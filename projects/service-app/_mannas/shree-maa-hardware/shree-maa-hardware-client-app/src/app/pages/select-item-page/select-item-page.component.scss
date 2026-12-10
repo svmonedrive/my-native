@@ -29,8 +29,8 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: thin;
-    /* Room for the scrollbar on a computer, so it does not cover the bottom row. */
-    padding-bottom: 0.25rem;
+    /* A gap between the bottom row and the scrollbar, so the bar does not sit right on the chips. */
+    padding-bottom: 0.75rem;
   }
 }
 

@@ -1,11 +1,26 @@
 /* Shared by the client pages (mobile first). */
 
+/* Dancing Script (SIL Open Font License, fonts/dancing-script-OFL.txt), the header's script font. Bundled with the
+   app (the build copies the file into media/), so it also works offline; Latin letters only, weights 400 to 700. */
+@font-face {
+  font-family: 'Dancing Script';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/dancing-script-latin-wght.woff2') format('woff2');
+}
+
 /* Soft page gradient behind every page, mixed from the theme colours so it follows light/dark mode and
    the club palette: primary tint top-left -> plain background -> accent tint bottom-right.
-   `html body` beats the theme service's injected `body { background }` rule. The shell's <main> scrolls,
-   not the body, so the gradient stays still while content moves over it. */
+   `html body` beats the theme service's injected `body { background }` rule. The app's <main> scrolls,
+   not the body, so the gradient stays still while content moves over it. .page-sheet (app.component) wears the
+   same fixed gradient, so it looks like the page itself while it slides over the parallax header. */
 html body {
   min-height: 100dvh;
+}
+
+html body,
+.page-sheet {
   background:
     radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--color-primary) 22%, transparent), transparent 55%),
     radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 55%),

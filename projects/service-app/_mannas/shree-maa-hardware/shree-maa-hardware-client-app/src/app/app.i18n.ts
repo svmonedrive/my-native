@@ -1,6 +1,7 @@
 import type { MessageBundle } from 'a-common-lib';
 
-/** This app's own texts (the shared library only holds texts every app needs). */
-export const APP_MESSAGES: MessageBundle = {
-  'service.shree-maa-hardware-client.name': { en: 'Shree Maa Hardware Client', bn: 'Shree Maa Hardware Client', hi: 'Shree Maa Hardware Client' },
-};
+/**
+ * This app's own texts (the shared library only holds texts every app needs), used with the `t` pipe. The app is
+ * always in Bengali (see app.config.ts), so the `bn` text is the one shown.
+ */
+export const APP_MESSAGES: MessageBundle = {};

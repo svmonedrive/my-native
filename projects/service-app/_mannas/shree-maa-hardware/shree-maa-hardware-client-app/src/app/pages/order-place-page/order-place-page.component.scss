@@ -1,14 +1,13 @@
-/* margin-top cancels the shell's 1.5rem top padding (lib app-shell `.content`), so the sticky top
-   sits right under the app header from the start. Keep in sync if the shell padding changes. */
+/* Starts below the page sheet's top padding like the other pages, so the sheet's rounded corners show. */
 :host {
   display: block;
   max-width: 40rem;
-  margin: -1.5rem auto 0;
+  margin: 0 auto;
   padding-bottom: 6rem;
 }
 
 /* Back link + heading: stays put while the list scrolls under it.
-   The shell's <main> is the scroll container, so top: 0 is just below the app header. */
+   The app's <main> is the scroll container, so top: 0 is the top of the screen once the header has scrolled away. */
 .page-top {
   position: sticky;
   top: 0;
@@ -17,7 +16,7 @@
      from clashing with the heading text. */
   background: transparent;
   backdrop-filter: blur(12px);
-  /* Bleed over the shell's 1rem side padding so the frosted band spans the full width. */
+  /* Bleed over the content's 1rem side padding so the frosted band spans the full width. */
   margin: 0 -1rem;
   padding: 0 1rem;
   -webkit-backdrop-filter: blur(12px);

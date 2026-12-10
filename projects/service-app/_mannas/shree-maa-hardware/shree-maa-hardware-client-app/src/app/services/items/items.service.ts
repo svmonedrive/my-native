@@ -1,5 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { I18nService } from 'a-common-lib';
+import { Injectable, computed, signal } from '@angular/core';
 import { CatalogItem, ItemGroup, MAX_ROW_COUNT } from '../../models/item';
 
 /**
@@ -37,8 +36,6 @@ async function fetchList<T>(url: string, optional = false): Promise<T[]> {
 
 @Injectable({ providedIn: 'root' })
 export class ItemsService {
-  private readonly i18n = inject(I18nService);
-
   /** Items in file order. */
   readonly items = signal<CatalogItem[]>([]);
   /** Item groups in file order (empty when the admin has made none). */
@@ -87,8 +84,8 @@ export class ItemsService {
     }
   }
 
-  /** Bengali name when the app is in Bengali, English otherwise. */
+  /** The app is in Bengali: the Bengali name, or the English one when an item has none. */
   nameOf(item: CatalogItem): string {
-    return (this.i18n.lang() === 'bn' && item.name_bn) || item.name_en;
+    return item.name_bn || item.name_en;
   }
 }

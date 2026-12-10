@@ -1,3 +1,20 @@
-<lib-app-shell [titleKey]="titleKey">
-  <router-outlet />
-</lib-app-shell>
+<!--
+  <main> scrolls the whole page. The header scrolls with it, but slower and fading (parallax, see AppComponent),
+  and the page sheet slides up over it.
+-->
+<main #scroller>
+  <!-- The shop's own header: the logo on the left, the shop's name, address and contact on the right. -->
+  <header class="app-header" #header>
+    <img class="logo" src="icons/logo.png" alt="শ্রী মা হার্ডওয়্যার" width="206" height="222" />
+    <div class="shop" lang="en">
+      <strong class="shop-name">Shree Maa Hardware</strong>
+      <span>Rathtala, Ganeshpur, Kakdwip</span>
+      <!-- Tapping the number calls it. -->
+      <span>Sukumar Manna, (<a class="phone" href="tel:+919732838451">9732838451</a>)</span>
+    </div>
+  </header>
+
+  <div class="page-sheet">
+    <div class="content"><router-outlet /></div>
+  </div>
+</main>
