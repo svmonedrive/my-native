@@ -1,4 +1,4 @@
-/* Fills the shell's content column; the timeline scrolls inside it. */
+/* Fills the screen; only .scroll scrolls (header and page sheet together). */
 :host {
   display: flex;
   flex-direction: column;
@@ -6,23 +6,147 @@
   min-height: 0;
 }
 
-/* Scrolls as one; no bounce into the header. */
+/* Scrolls as one; no bounce past the ends. A flex column, so the sheet reaches the bottom of the screen when the
+   list is short, without making the page any taller (no scroll then). */
 .scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * The client's header (same look): the Angular logo's gradient (red-pink, magenta, violet), the same in light and
+ * dark mode, with white text: the shop logo on the left, its name, address and contact right beside it (the right
+ * side stays free for the ⋮ menu button, app-menu). Its inner width
+ * matches the column below, so the logo lines up with the list's left edge. On scroll it moves very slowly and fades
+ * (HomePageComponent), under the page sheet. The bottom padding is the part the sheet's rounded top overlaps.
+ */
+.app-header {
+  flex: none;
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: #fff;
+  padding: 1.5rem max(0.75rem, calc((100% - 720px) / 2)) 2.5rem;
+  padding-top: max(1.5rem, env(safe-area-inset-top));
+  /* The colours flow like a slow wave: a slanted gradient 3 times the bar's width (its colours there and back, so
+     the ends match) slides to and fro sideways (header-wave), so every colour passes through. It runs mostly
+     sideways (120deg): a steep one would keep showing its middle on a wide, short bar. */
+  background: linear-gradient(120deg, #e40035 0%, #f60a48 10%, #dc087d 25%, #9717e7 40%, #6c00f5 50%, #9717e7 60%,
+      #dc087d 75%, #f60a48 90%, #e40035 100%);
+  background-size: 300% 100%;
+  animation: header-wave 12s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+  /* Keeps the light sweep (::after) inside the bar. */
+  overflow: hidden;
+
+  /* A white light sweeps across the bar from left to right, then rests a moment. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 40%), transparent);
+    transform: translateX(-100%);
+    animation: header-shine 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes header-wave {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* Crosses in the first 60% of the time, then waits off the right edge. */
+@keyframes header-shine {
+
+  60%,
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-header {
+    animation: none;
+  }
+
+  .app-header::after {
+    display: none;
+  }
+}
+
+/*
+ * The logo in plain white, straight on the gradient. It is drawn on (off-)white, so the filter turns it around: grey,
+ * inverted (the background goes near-black, the drawing light), then pushed until the drawing is white and the
+ * background black; screen then blends the black away. Height sets the size; the width follows the logo's shape.
+ */
+.logo {
+  display: block;
+  width: auto;
+  height: 84px;
+  filter: grayscale(1) invert(1) brightness(.75) contrast(2);
+  mix-blend-mode: screen;
+}
+
+/* Name, address and contact, line by line and right-aligned next to the logo, in the script font (styles.scss). */
+.shop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+}
+
+.shop-name {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+/* Underlined so it still reads as tappable without a link colour. */
+.phone {
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 2px;
+}
+
+/*
+ * The page itself: the body's fixed gradient (global styles.scss), so it looks like the page while it slides up
+ * over the header; rounded top corners over the header's bottom edge. It fills the rest of the screen; the page
+ * scrolls (and the parallax shows) only when the list is taller than that.
+ */
+.page-sheet {
+  flex: 1 0 auto;
+  position: relative;
+  z-index: 1;
+  margin-top: -1rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  box-shadow: 0 -4px 12px rgb(0 0 0 / 12%);
 }
 
 /* Phone width at most: on a wide screen the column sits in the middle, while the scrolling area (and its
-   scrollbar) stays full width. Room at the bottom so the last order is never hidden behind the create-order button.
-   Room at the top too, so at first the first order is not under the ⋮ profile button; it scrolls away with the list,
-   so the button only floats over the list once it is scrolled. */
+   scrollbar) stays full width. Room at the bottom so the last order is never hidden behind the create-order button. */
 .column {
   max-width: 720px;
   margin: 0 auto;
-  padding-top: 2.5rem;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  padding: 1rem 0.75rem calc(env(safe-area-inset-bottom) + 6rem);
 }
 
-.error { color: #b3261e; }
+.error {
+  color: #b3261e;
+}

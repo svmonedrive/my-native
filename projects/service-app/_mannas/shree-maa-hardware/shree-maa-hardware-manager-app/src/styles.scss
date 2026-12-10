@@ -2,6 +2,38 @@
 
 /* Global styles. The manager app is mobile/tablet first: tap targets >= 44px, no hover-only feedback. */
 
+/* Dancing Script (SIL Open Font License, fonts/dancing-script-OFL.txt), the home header's script font (the
+   client's). Bundled with the app (the build copies the file into media/), so it also works offline; Latin letters
+   only, weights 400 to 700. */
+@font-face {
+  font-family: 'Dancing Script';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/dancing-script-latin-wght.woff2') format('woff2');
+}
+
+/* Soft page gradient behind every page (the client's), mixed from the theme colours so it follows light/dark mode
+   and the club palette: primary tint top-left -> plain background -> accent tint bottom-right.
+   `html body` beats the theme service's injected `body { background }` rule. The home page's .scroll scrolls,
+   not the body, so the gradient stays still while content moves over it. The home page's .page-sheet wears the
+   same fixed gradient, so it looks like the page itself while it slides over the parallax header. */
+html body {
+  min-height: 100dvh;
+}
+
+html body,
+.page-sheet {
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--color-primary) 22%, transparent), transparent 55%),
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 55%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--color-primary) 10%, var(--color-bg)) 0%,
+      var(--color-bg) 50%,
+      color-mix(in srgb, var(--color-accent) 8%, var(--color-bg)) 100%);
+  background-attachment: fixed;
+}
+
 /* Full-screen dialog (openFullScreenDialog): the component's host has this class. Fixed header with ← (back,
    closes it) on the left and the title next to it, extra buttons on the right; then a scrolling body. */
 .full-screen-dialog-page {

@@ -1,8 +1,6 @@
-/* The whole screen; the routed page fills it (the home page's timeline scrolls inside). */
+/* The whole screen; the routed page fills it edge to edge (the home page's header and timeline scroll inside). */
 :host {
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  box-sizing: border-box;
-  padding: 0.75rem;
 }

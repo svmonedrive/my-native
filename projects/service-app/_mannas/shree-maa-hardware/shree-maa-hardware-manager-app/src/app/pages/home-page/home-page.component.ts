@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, merge } from 'rxjs';
 import { OrderCreateComponent } from './order-create';
@@ -12,7 +12,13 @@ import { isOpenOrder, OrdersService } from '../../services/orders';
 import { ItemsService } from '../../services/items';
 import { PriceDraftsService } from '../../services/price-drafts';
 
-/** One timeline of all orders; a tapped order opens in a full-screen dialog. */
+/** How fast the header moves compared with the page: 0.15 = very slowly (the page covers it almost in place). */
+const PARALLAX_SPEED = 0.15;
+
+/**
+ * One timeline of all orders under the shop's header (the client's look: the logo on a flowing gradient, parallax
+ * on scroll); a tapped order opens in a full-screen dialog.
+ */
 @Component({
   selector: 'app-home-page',
   imports: [OrderCreateComponent, OrderTimelineComponent],
@@ -23,6 +29,8 @@ export class HomePageComponent {
   protected readonly ordersService = inject(OrdersService);
   private readonly dialog = inject(Dialog);
   private readonly drafts = inject(PriceDraftsService);
+  private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
+  private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
 
   /** The order as it was when tapped. */
   private readonly picked = signal<Order | null>(null);
@@ -53,6 +61,34 @@ export class HomePageComponent {
     inject(ItemsService).load();
 
     inject(AppUpdateService).holdWhile(dialogOpen, destroyRef);
+
+    afterNextRender(() => this.parallax(destroyRef));
+  }
+
+  /**
+   * On scroll the header moves at PARALLAX_SPEED of the page's speed and fades out over its own height, under the
+   * page sheet. Set straight on the element, once per frame, outside change detection: scrolling changes no app
+   * state. Phones set to reduce motion keep a plain header that scrolls away with the page.
+   */
+  private parallax(destroyRef: DestroyRef) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const scroller = this.scroller().nativeElement;
+    const header = this.header().nativeElement;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const height = header.offsetHeight;
+      const y = Math.min(scroller.scrollTop, height);
+      // The header scrolls up y with the page; pushing it back down by the rest leaves PARALLAX_SPEED of the move.
+      header.style.transform = y ? `translateY(${y * (1 - PARALLAX_SPEED)}px)` : '';
+      header.style.opacity = y ? String(1 - y / height) : '';
+    };
+    const onScroll = () => (frame ||= requestAnimationFrame(update));
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    destroyRef.onDestroy(() => {
+      scroller.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    });
   }
 
   /**

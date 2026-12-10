@@ -1,10 +1,27 @@
 <!-- Floats bottom-right, over the timeline. -->
 <app-order-create />
-<div class="scroll">
-  <div class="column">
-    @if (ordersService.error(); as err) {
-      <p class="error">Could not load orders: {{ err }}</p>
-    }
-    <app-order-timeline (picked)="open($event)" />
+<!--
+  .scroll scrolls the whole page. The header scrolls with it, but slower and fading (parallax, see HomePageComponent),
+  and the page sheet slides up over it. The ⋮ menu (app.component) floats top-right, over the header.
+-->
+<div class="scroll" #scroller>
+  <header class="app-header" #header>
+    <img class="logo" src="icons/logo.png" alt="শ্রী মা হার্ডওয়্যার" width="206" height="222" />
+    <!-- The shop's name, address and contact, as in the client. -->
+    <div class="shop" lang="en">
+      <strong class="shop-name">Shree Maa Hardware</strong>
+      <span>Rathtala, Ganeshpur, Kakdwip</span>
+      <!-- Tapping the number calls it. -->
+      <span>Sukumar Manna, (<a class="phone" href="tel:+919732838451">9732838451</a>)</span>
+    </div>
+  </header>
+
+  <div class="page-sheet">
+    <div class="column">
+      @if (ordersService.error(); as err) {
+        <p class="error">Could not load orders: {{ err }}</p>
+      }
+      <app-order-timeline (picked)="open($event)" />
+    </div>
   </div>
 </div>
