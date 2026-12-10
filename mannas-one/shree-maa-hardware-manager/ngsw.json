@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796911077776,
+  "timestamp": 1796918672429,
   "index": "/my-native/mannas-one/shree-maa-hardware-manager/index.html",
   "assetGroups": [
     {
@@ -11,14 +11,14 @@
         "ignoreVary": true
       },
       "urls": [
-        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-8BWO3l2Q.js",
-        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-BA7uaVuP.js",
-        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-DhP7pYQl.js",
+        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-B2vB7QmP.js",
+        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-BCZkoZf-.js",
+        "/my-native/mannas-one/shree-maa-hardware-manager/chunk-K2PVBBmy.js",
         "/my-native/mannas-one/shree-maa-hardware-manager/favicon.ico",
         "/my-native/mannas-one/shree-maa-hardware-manager/index.html",
-        "/my-native/mannas-one/shree-maa-hardware-manager/main-55CAR3EH.js",
+        "/my-native/mannas-one/shree-maa-hardware-manager/main-74NUMR4Z.js",
         "/my-native/mannas-one/shree-maa-hardware-manager/manifest.webmanifest",
-        "/my-native/mannas-one/shree-maa-hardware-manager/styles-WZEAQJRX.css"
+        "/my-native/mannas-one/shree-maa-hardware-manager/styles-D3NPYJNA.css"
       ],
       "patterns": []
     },
@@ -35,16 +35,17 @@
         "/my-native/mannas-one/shree-maa-hardware-manager/icons/icon-512x512.png",
         "/my-native/mannas-one/shree-maa-hardware-manager/icons/logo.png",
         "/my-native/mannas-one/shree-maa-hardware-manager/icons/maskable-512x512.png",
-        "/my-native/mannas-one/shree-maa-hardware-manager/images/empty-orders.svg"
+        "/my-native/mannas-one/shree-maa-hardware-manager/images/empty-orders.svg",
+        "/my-native/mannas-one/shree-maa-hardware-manager/media/dancing-script-latin-wght-YQLKXZA6.woff2"
       ],
       "patterns": []
     }
   ],
   "dataGroups": [],
   "hashTable": {
-    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-8BWO3l2Q.js": "cb3f0c81ae06f91865dba18ed5f3a110cd4da547",
-    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-BA7uaVuP.js": "902cd304bd9702ead6777dfcf2b04fed86c01a10",
-    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-DhP7pYQl.js": "fd23c6b749b27f8184345e3020f911f08eb2921f",
+    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-B2vB7QmP.js": "c11a1e24cb8afec4b2208d0540a92c8ba88e1513",
+    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-BCZkoZf-.js": "db5318903c91c6f72fa365e2e5c7b27f2172f857",
+    "/my-native/mannas-one/shree-maa-hardware-manager/chunk-K2PVBBmy.js": "fd3bcc4b01f659777c4de490a9ebc8a5b7e30d85",
     "/my-native/mannas-one/shree-maa-hardware-manager/favicon.ico": "9c39f434fe1261f68c5e3eefdf734630d99c5670",
     "/my-native/mannas-one/shree-maa-hardware-manager/icons/apple-touch-icon.png": "00338558232dfda296dc8418e5ee8a71def08b7c",
     "/my-native/mannas-one/shree-maa-hardware-manager/icons/icon-192x192.png": "b66fd8e43212bbf33d9b7eca80dc821b8e5307cc",
@@ -52,10 +53,11 @@
     "/my-native/mannas-one/shree-maa-hardware-manager/icons/logo.png": "29f5ee41e7c4d9eecf4b333fecd6b432d4d3fcba",
     "/my-native/mannas-one/shree-maa-hardware-manager/icons/maskable-512x512.png": "5b64a744d077bc2f569cca70b35c3bd50fc65ee2",
     "/my-native/mannas-one/shree-maa-hardware-manager/images/empty-orders.svg": "45fef9755b8607b384cc40ecdd18d105c0dff956",
-    "/my-native/mannas-one/shree-maa-hardware-manager/index.html": "03e200cc03e70e7d055e04103502c46784897f64",
-    "/my-native/mannas-one/shree-maa-hardware-manager/main-55CAR3EH.js": "c210ce3ef1132b95ca35c51af560fe5becbabe74",
+    "/my-native/mannas-one/shree-maa-hardware-manager/index.html": "c15817d860b54eec755108280f67d139d5b9bad6",
+    "/my-native/mannas-one/shree-maa-hardware-manager/main-74NUMR4Z.js": "e9d15672525740467ab78bbc62d384eecf0c353f",
     "/my-native/mannas-one/shree-maa-hardware-manager/manifest.webmanifest": "e2cf87ff2a0fc251346ba285d38997e59ae4e16a",
-    "/my-native/mannas-one/shree-maa-hardware-manager/styles-WZEAQJRX.css": "8c04148764a1299667888a02a2a1f875071941b0"
+    "/my-native/mannas-one/shree-maa-hardware-manager/media/dancing-script-latin-wght-YQLKXZA6.woff2": "3a401a22aa50238ec9b7a5c366a8bc1bb3266dfa",
+    "/my-native/mannas-one/shree-maa-hardware-manager/styles-D3NPYJNA.css": "c4fae256af56b60be3be62d0a35f984420fe6313"
   },
   "navigationUrls": [
     {
