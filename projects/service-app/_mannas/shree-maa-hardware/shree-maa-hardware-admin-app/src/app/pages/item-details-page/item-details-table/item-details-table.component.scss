@@ -95,10 +95,6 @@ td.index {
     }
 }
 
-.icon-btn.active {
-    background: color-mix(in srgb, currentColor 15%, transparent);
-}
-
 // Out of the text flow, in the cell's left padding: showing it does not move the number.
 .drag-handle {
     position: absolute;

@@ -102,6 +102,8 @@ button {
   &.success { color: var(--m-success); &:hover:not(:disabled) { background: color-mix(in srgb, var(--m-success) 10%, transparent); } }
   // An icon in place of a label.
   &.icon-btn { display: inline-flex; align-items: center; vertical-align: middle; padding: .25rem .4rem; }
+  // A toggle icon button that is on (e.g. reorder mode).
+  &.icon-btn.active { background: color-mix(in srgb, currentColor 15%, transparent); }
 }
 
 // Outlined text fields.

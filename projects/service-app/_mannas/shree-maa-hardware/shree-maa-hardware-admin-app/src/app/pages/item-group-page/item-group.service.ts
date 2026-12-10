@@ -84,6 +84,30 @@ export class ItemGroupService {
   }
 
   /**
+   * Stores the groups in the order of `ordered`, and each group's items in its order there, in one commit.
+   * Shows the new order at once; when saving fails the groups are loaded again from GitHub. Groups and ids
+   * changed elsewhere meanwhile are kept: groups missing from `ordered` stay at the end in file order, ids
+   * missing from a group's new order stay at its end, and groups or ids no longer in the file are skipped.
+   */
+  async reorder(ordered: ItemGroup[]): Promise<boolean> {
+    this.groups.set(ordered);
+    const saved = await this.write('Reorder item groups', 'New order of the item groups saved to GitHub.', (groups) => {
+      const byName = new Map(ordered.map((g, i) => [g.groupName, { g, i }]));
+      const rankOf = (g: ItemGroup) => byName.get(g.groupName)?.i ?? ordered.length;
+      return [...groups]
+        .sort((a, b) => rankOf(a) - rankOf(b))
+        .map((g) => {
+          const ids = byName.get(g.groupName)?.g.group ?? [];
+          const rank = new Map(ids.map((id, i) => [id, i]));
+          const idRank = (id: string) => rank.get(id) ?? ids.length;
+          return { ...g, group: [...g.group].sort((a, b) => idRank(a) - idRank(b)) };
+        });
+    });
+    if (!saved) await this.load();
+    return saved;
+  }
+
+  /**
    * Reads the file afresh and asks `change` for the new list, or an error text to abort; then saves it in one
    * commit. Reading first keeps a change made elsewhere meanwhile.
    */

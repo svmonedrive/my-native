@@ -27,6 +27,18 @@
   color: color-mix(in srgb, currentColor 60%, transparent);
 }
 
+// The draggable group cards, spaced like the cards below them.
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.reorder-hint {
+  font-size: .875rem;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
 .list {
   flex: 1;
   min-height: 0;
@@ -42,8 +54,36 @@
   border: 1px solid var(--m-divider);
   border-radius: .75rem;
 
+  background: var(--m-surface);
+
   // The items in no group: dashed, as they are not a group of the file.
   &.ungrouped { border-style: dashed; }
+}
+
+// Moves its group card in reorder mode.
+.drag-handle {
+  display: inline-flex;
+  cursor: grab;
+  opacity: .7;
+  touch-action: none;
+
+  &:hover { opacity: 1; }
+}
+
+// A card or chip being dragged, carried under the pointer.
+.cdk-drag-preview {
+  box-shadow: 0 .25rem 1rem color-mix(in srgb, var(--m-text) 25%, transparent);
+  cursor: grabbing;
+}
+
+// The empty slot where the card or chip will land.
+.cdk-drag-placeholder {
+  opacity: .35;
+}
+
+// Other cards and chips slide aside while dragging.
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 200ms cubic-bezier(0, 0, .2, 1);
 }
 
 .group-head {
@@ -73,6 +113,9 @@
   white-space: nowrap;
 
   .dot { width: .55rem; height: .55rem; border-radius: 50%; }
+
+  // Reorder mode: the chip itself is dragged, with an outline to show it.
+  &.movable { cursor: grab; touch-action: none; box-shadow: inset 0 0 0 1px var(--m-outline); }
 
   // An id that is gone from the item list.
   &.missing { color: var(--m-danger); background: color-mix(in srgb, var(--m-danger) 10%, transparent); }

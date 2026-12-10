@@ -24,8 +24,8 @@ interface ItemChip {
 }
 
 /**
- * Adds or edits an item group: its name, and its items picked as chips. Closes with the group (its ids in
- * item-list order, missing ids still picked at the end), or nothing.
+ * Adds or edits an item group: its name, and its items picked as chips. Closes with the group, or nothing.
+ * The group keeps its own item order (set on the page by dragging); a newly picked item goes at the end.
  */
 @Component({
   selector: 'app-item-group-dialog',
@@ -69,11 +69,8 @@ export class ItemGroupDialogComponent {
     {
       submission: {
         action: async () => {
-          const picked = this.picked();
-          this.ref.close({
-            groupName: this.model().groupName.trim(),
-            group: this.chips.filter((c) => picked.has(c.id)).map((c) => c.id),
-          });
+          const m = this.model();
+          this.ref.close({ groupName: m.groupName.trim(), group: m.group });
         },
       },
     },
