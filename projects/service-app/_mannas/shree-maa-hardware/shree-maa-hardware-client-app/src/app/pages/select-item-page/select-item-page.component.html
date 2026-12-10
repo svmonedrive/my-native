@@ -10,7 +10,7 @@
       @if (section.name) {
         <h2 class="section-title">{{ section.name }}</h2>
       }
-      <div class="chips" role="group" [attr.aria-label]="section.name || 'Items'">
+      <div class="chips" [class.rows]="section.name && layout.layout() === 'rows'" role="group" [attr.aria-label]="section.name || 'Items'">
         @for (item of section.items; track item.id) {
           <button
             type="button"

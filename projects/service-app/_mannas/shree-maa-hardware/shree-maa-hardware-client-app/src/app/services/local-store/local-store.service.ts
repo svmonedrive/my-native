@@ -8,13 +8,17 @@ export interface SavedContact {
   mobile: string;
 }
 
+/** How the select-item page shows a group's items: 2 rows scrolling sideways, or a wrapping list. */
+export type ItemLayout = 'rows' | 'list';
+
 /** Shape of `localStorage["shree_maa_hardware_space"]`. Add new sections here. */
 export interface LocalSpace {
   contact?: SavedContact;
+  itemLayout?: ItemLayout;
 }
 
 /**
- * The app's namespace in localStorage: `{ "contact": { "name": "", "mobile": "" } }`.
+ * The app's namespace in localStorage: `{ "contact": { "name": "", "mobile": "" }, "itemLayout": "rows" }`.
  * Storage can be missing or blocked (private mode), so every read and write is guarded and failures are ignored.
  */
 @Injectable({ providedIn: 'root' })
@@ -26,6 +30,15 @@ export class LocalStoreService {
 
   setContact(contact: SavedContact) {
     this.write({ ...this.read(), contact });
+  }
+
+  getItemLayout(): ItemLayout | null {
+    const l = this.read().itemLayout;
+    return l === 'rows' || l === 'list' ? l : null;
+  }
+
+  setItemLayout(itemLayout: ItemLayout) {
+    this.write({ ...this.read(), itemLayout });
   }
 
   private read(): LocalSpace {
@@ -41,7 +54,7 @@ export class LocalStoreService {
     try {
       localStorage.setItem(SPACE_KEY, JSON.stringify(space));
     } catch {
-      /* storage unavailable: the customer just types the details again next time */
+      /* storage unavailable: the customer types the details again (and picks the layout again) next time */
     }
   }
 }
