@@ -86,17 +86,17 @@ main {
 }
 
 /*
- * The logo is drawn on white: it sits in a small rounded white tile instead of a hard white box. Height sets the
- * size (tile included); the width follows the logo's shape.
+ * The logo in plain white, straight on the gradient (as in the manager). It is drawn on (off-)white, so the filter
+ * turns it around: grey, inverted (the background goes near-black, the drawing light), then pushed until the drawing
+ * is white and the background black; screen then blends the black away. Height sets the size; the width follows the
+ * logo's shape.
  */
 .logo {
   display: block;
-  box-sizing: border-box;
   width: auto;
   height: 84px;
-  padding: 5px;
-  border-radius: 12px;
-  background: #fff;
+  filter: grayscale(1) invert(1) brightness(.75) contrast(2);
+  mix-blend-mode: screen;
 }
 
 /* Name, address and contact, line by line on the right, in the script font (styles.scss). */
