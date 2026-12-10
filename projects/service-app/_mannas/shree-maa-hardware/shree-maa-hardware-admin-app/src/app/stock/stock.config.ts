@@ -4,7 +4,7 @@ export const STOCK_BRANCH = 'main';
 /** Folder of this shop's files in the data repo. */
 export const DATA_DIR = 'shree-maa-hardware';
 export const LOT_DIR = `${DATA_DIR}/lots`;
-/** Item pictures; items/item-index.json holds each one's path relative to DATA_DIR (`images/<id>.jpg`). */
+/** Item pictures; items/0_item-index.json holds each one's path relative to DATA_DIR (`images/<id>.jpg`). */
 export const IMAGE_DIR = 'images';
 /** Contents API url of a file under DATA_DIR. */
 export const dataApiUrl = (path: string) => `https://api.github.com/repos/${STOCK_REPO}/contents/${DATA_DIR}/${path}`;

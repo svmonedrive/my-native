@@ -12,7 +12,7 @@ export interface ApiLimit {
 }
 
 /**
- * The shop's item list (items/item-index.json): the item chips of the create-order and add-item dialogs, and the
+ * The shop's item list (items/0_item-index.json): the item chips of the create-order and add-item dialogs, and the
  * wholesale / retail prices of the order table.
  */
 @Injectable({ providedIn: 'root' })

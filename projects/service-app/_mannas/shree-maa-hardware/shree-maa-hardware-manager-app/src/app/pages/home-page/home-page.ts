@@ -15,7 +15,7 @@ export type OrderStatus = 'new' | 'done' | 'cancelled';
 export type OrderUnit = 'kg' | 'pcs';
 
 export interface OrderItem {
-  /** Item id from items/item-index.json in the data repo. */
+  /** Item id from items/0_item-index.json in the data repo. */
   id: string;
   name: string;
   qty: number;
@@ -52,7 +52,7 @@ export interface OrderDoc {
 
 /** One row of a saved bill: the ordered item and what was weighed and charged for it. */
 export interface OrderBillRow {
-  /** Item id from items/item-index.json. */
+  /** Item id from items/0_item-index.json. */
   id: string;
   name: string;
   /** Ordered amount (Est. Weight), in `unit`. */
@@ -175,10 +175,10 @@ export interface OrderDetailsDialogData {
  * the list is loaded once per app start (ItemsService), so that is plenty.
  */
 export const ITEM_INDEX_URL =
-  'https://api.github.com/repos/svmonedrive/mannas-one-app-data/contents/shree-maa-hardware/items/item-index.json';
+  'https://api.github.com/repos/svmonedrive/mannas-one-app-data/contents/shree-maa-hardware/items/0_item-index.json';
 
 /**
- * One entry of `shree-maa-hardware/items/item-index.json` in the public data repo (maintained by the admin app).
+ * One entry of `shree-maa-hardware/items/0_item-index.json` in the public data repo (maintained by the admin app).
  * The file is a list of items in display order.
  */
 export interface CatalogItem {

@@ -1,5 +1,5 @@
 /**
- * One entry of `shree-maa-hardware/items/item-index.json` in the public data repo (maintained by the admin app).
+ * One entry of `shree-maa-hardware/items/0_item-index.json` in the public data repo (maintained by the admin app).
  * The file is a list of items in display order.
  */
 export interface CatalogItem {

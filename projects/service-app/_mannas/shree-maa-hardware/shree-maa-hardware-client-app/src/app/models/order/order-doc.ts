@@ -10,7 +10,7 @@ export type OrderStatus = 'new' | 'done' | 'cancelled';
 export type OrderUnit = 'kg' | 'pcs';
 
 export interface OrderItem {
-  /** Item id from items/item-index.json in the data repo. */
+  /** Item id from items/0_item-index.json in the data repo. */
   id: string;
   name: string;
   qty: number;

@@ -12,7 +12,7 @@ import { WeightCaptureCalloutComponent } from './weight-capture-callout';
 /**
  * The order's item table: Item, Act. Weight, Price, Cal. Price.
  * Est. Weight = what the customer ordered, shown in red after the item name. Act. Weight = what the manager weighed.
- * Price (per kg / per piece): the item's wholesale or retail price from items/item-index.json, as the order's
+ * Price (per kg / per piece): the item's wholesale or retail price from items/0_item-index.json, as the order's
  * switch (order details) says, unless another price chip (±1–5%) was picked in the callout (`unitPrices`); tapping
  * the switch puts the list price of the new type back on every row.
  * Cells not filled yet show grey zeros: 00.000 for Act. Weight, 00.00 for Price and Cal. Price.
@@ -70,7 +70,7 @@ export class OrderTableComponent {
 
   /**
    * Actual weights, picked prices and Paid; loaded from the drafts whenever another order is shown. Tapping the
-   * Wholesale / Retail switch drops every picked price, so each row shows the item-index.json price of the new type
+   * Wholesale / Retail switch drops every picked price, so each row shows the 0_item-index.json price of the new type
    * (weights and Paid stay).
    */
   protected readonly draft = linkedSignal<{ id: string; type: string }, OrderDraft>({

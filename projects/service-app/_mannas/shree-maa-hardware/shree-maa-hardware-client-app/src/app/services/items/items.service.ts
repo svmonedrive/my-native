@@ -8,7 +8,7 @@ import { CatalogItem } from '../../models/item';
  * past it), so a change saved in the admin app can take that long to show here.
  */
 const ITEM_INDEX_URL =
-  'https://raw.githubusercontent.com/svmonedrive/mannas-one-app-data/main/shree-maa-hardware/items/item-index.json';
+  'https://raw.githubusercontent.com/svmonedrive/mannas-one-app-data/main/shree-maa-hardware/items/0_item-index.json';
 
 @Injectable({ providedIn: 'root' })
 export class ItemsService {

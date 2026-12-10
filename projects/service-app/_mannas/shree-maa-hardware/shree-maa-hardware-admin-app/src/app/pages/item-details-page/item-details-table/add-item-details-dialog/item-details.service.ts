@@ -7,9 +7,9 @@ import { IMAGE_DIR, dataApiUrl, dataRawUrl } from '../../../../stock/stock.confi
 import { ItemDetails } from './add-item-details-dialog.component';
 
 /** Item details live in one file next to the lots folder: a list of items in display order (an item's id never changes). */
-const ITEM_INDEX_URL = dataApiUrl('items/item-index.json');
+const ITEM_INDEX_URL = dataApiUrl('items/0_item-index.json');
 
-/** One entry of items/item-index.json. */
+/** One entry of items/0_item-index.json. */
 export interface StoredItem {
   id: string;
   name_en: string;
@@ -41,7 +41,7 @@ export const imageSrc = (image: string) => (!image || image.startsWith('data:') 
  */
 function readItems(raw: unknown): StoredItem[] {
   if (raw == null) return [];
-  if (!Array.isArray(raw)) throw new Error('items/item-index.json is not a list of items.');
+  if (!Array.isArray(raw)) throw new Error('items/0_item-index.json is not a list of items.');
   return raw as StoredItem[];
 }
 
@@ -66,7 +66,7 @@ export class ItemDetailsService {
   private readonly broadcast = inject(EventBroadcastService);
   private loadRun: Promise<void> | null = null;
 
-  /** Items of items/item-index.json, in file order. */
+  /** Items of items/0_item-index.json, in file order. */
   readonly items = signal<StoredItem[]>([]);
   readonly loading = signal(false);
   /** The last load failed (the error itself is shown as a toast); hides the "no items yet" text. */
@@ -74,7 +74,7 @@ export class ItemDetailsService {
   /** GitHub page (with the diff) of the last price update saved in this session; empty until there is one. */
   readonly priceCommitUrl = signal('');
 
-  /** Reads items/item-index.json into `items` (empty when the file does not exist yet). */
+  /** Reads items/0_item-index.json into `items` (empty when the file does not exist yet). */
   load(): Promise<void> {
     this.loadRun ??= this.read().finally(() => (this.loadRun = null));
     return this.loadRun;
@@ -195,7 +195,7 @@ export class ItemDetailsService {
    * Reads the file and asks `change` for the new value of item `id`: the details to store, null to remove it,
    * or an error text to abort. A new item goes at the end; a changed one keeps its place. A newly picked picture
    * (a data URL) is uploaded as its own file first (overwriting the item's earlier one), and a removed picture
-   * file is deleted once items/item-index.json is saved.
+   * file is deleted once items/0_item-index.json is saved.
    */
   private async write(
     id: string,

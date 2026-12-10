@@ -6,7 +6,7 @@ import { ItemDetailsService, StoredItem, imageSrc } from '../item-details-page/i
 import { ItemFileDialogComponent } from './item-file-dialog';
 
 /**
- * One card per item, from items/item-index.json (one API call, shared with the Item details tab).
+ * One card per item, from items/0_item-index.json (one API call, shared with the Item details tab).
  * A card's own file, items/<id>.json, is read only when the card is opened.
  */
 @Component({
