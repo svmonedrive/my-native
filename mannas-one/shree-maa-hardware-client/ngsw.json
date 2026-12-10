@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796882845250,
+  "timestamp": 1796911069395,
   "index": "/my-native/mannas-one/shree-maa-hardware-client/index.html",
   "assetGroups": [
     {
@@ -13,9 +13,9 @@
       "urls": [
         "/my-native/mannas-one/shree-maa-hardware-client/favicon.ico",
         "/my-native/mannas-one/shree-maa-hardware-client/index.html",
-        "/my-native/mannas-one/shree-maa-hardware-client/main-NDCOI2V6.js",
+        "/my-native/mannas-one/shree-maa-hardware-client/main-CEC2PU7X.js",
         "/my-native/mannas-one/shree-maa-hardware-client/manifest.webmanifest",
-        "/my-native/mannas-one/shree-maa-hardware-client/styles-UAPLXISF.css"
+        "/my-native/mannas-one/shree-maa-hardware-client/styles-CJ6DLPKJ.css"
       ],
       "patterns": []
     },
@@ -31,7 +31,8 @@
         "/my-native/mannas-one/shree-maa-hardware-client/icons/icon-192x192.png",
         "/my-native/mannas-one/shree-maa-hardware-client/icons/icon-512x512.png",
         "/my-native/mannas-one/shree-maa-hardware-client/icons/logo.png",
-        "/my-native/mannas-one/shree-maa-hardware-client/icons/maskable-512x512.png"
+        "/my-native/mannas-one/shree-maa-hardware-client/icons/maskable-512x512.png",
+        "/my-native/mannas-one/shree-maa-hardware-client/media/dancing-script-latin-wght-YQLKXZA6.woff2"
       ],
       "patterns": []
     }
@@ -44,10 +45,11 @@
     "/my-native/mannas-one/shree-maa-hardware-client/icons/icon-512x512.png": "eb9f39d09c50d8e3bceac8f576041dd184801d8a",
     "/my-native/mannas-one/shree-maa-hardware-client/icons/logo.png": "29f5ee41e7c4d9eecf4b333fecd6b432d4d3fcba",
     "/my-native/mannas-one/shree-maa-hardware-client/icons/maskable-512x512.png": "5b64a744d077bc2f569cca70b35c3bd50fc65ee2",
-    "/my-native/mannas-one/shree-maa-hardware-client/index.html": "2bab81a2333dff777fd120cf6dd243505a4d9244",
-    "/my-native/mannas-one/shree-maa-hardware-client/main-NDCOI2V6.js": "85acf4b732b4f6ebe5f6950dc479fd0db378c7c4",
+    "/my-native/mannas-one/shree-maa-hardware-client/index.html": "d06449244892a238089ab74f61ffe4b4ce8e20b9",
+    "/my-native/mannas-one/shree-maa-hardware-client/main-CEC2PU7X.js": "64a7fcf34abda56764f0ffa06c9e71b93118080b",
     "/my-native/mannas-one/shree-maa-hardware-client/manifest.webmanifest": "9816d4068cd9dbea90be2b1aa7305094a8cffb7c",
-    "/my-native/mannas-one/shree-maa-hardware-client/styles-UAPLXISF.css": "cca8e5f0296c803f98852dd27bbc484353fe0b89"
+    "/my-native/mannas-one/shree-maa-hardware-client/media/dancing-script-latin-wght-YQLKXZA6.woff2": "3a401a22aa50238ec9b7a5c366a8bc1bb3266dfa",
+    "/my-native/mannas-one/shree-maa-hardware-client/styles-CJ6DLPKJ.css": "7b494516f5af19874e5b73600db5c82e032f54ba"
   },
   "navigationUrls": [
     {
