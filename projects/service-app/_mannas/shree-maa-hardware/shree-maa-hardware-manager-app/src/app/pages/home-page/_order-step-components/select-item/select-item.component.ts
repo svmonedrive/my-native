@@ -3,7 +3,7 @@ import { ItemsService } from '../../../../services/items';
 import { OrderCartService } from '../../../../services/order-cart';
 
 /**
- * Pick the items (chips). The bottom button appears once something is picked. Used by the create-order dialog
+ * Pick the items (chips). A floating cart button (bottom-right, with the picked count) appears once something is picked. Used by the create-order dialog
  * (step 1 of 3) and the add-item dialog (step 1 of 2), each with its own `OrderCartService`.
  */
 @Component({
@@ -17,9 +17,9 @@ export class SelectItemComponent {
    * They are not in the cart, so only new picks are counted and asked an amount for.
    */
   readonly inOrder = input<ReadonlySet<string>>(new Set());
-  /** End of the bottom button's text, after "{n} items selected, ". */
-  readonly nextText = input('place order');
-  /** The bottom button: on to the amounts. */
+  /** The floating button's text (read out after "{n} items selected, "). */
+  readonly nextText = input('Place order');
+  /** The floating button: on to the amounts. */
   readonly next = output<void>();
 
   protected readonly itemsService = inject(ItemsService);

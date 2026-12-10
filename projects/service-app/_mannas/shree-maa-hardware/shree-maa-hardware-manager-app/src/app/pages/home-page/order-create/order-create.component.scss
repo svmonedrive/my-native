@@ -1,29 +1,4 @@
-/* Bottom-right floating action button (extended FAB), clear of the safe areas; a filled blue rounded rectangle
-   in easy thumb reach. */
-.create-order {
-  position: fixed;
-  z-index: 6;
-  bottom: calc(env(safe-area-inset-bottom) + 1rem);
-  right: calc(env(safe-area-inset-right) + 1rem);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 56px;
-  padding: 0 1.25rem 0 1rem;
-  border: 0;
-  border-radius: 16px;
-  background: var(--color-primary, #2563eb);
-  color: var(--color-on-primary, #fff);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
-  -webkit-tap-highlight-color: transparent;
-
-  &:active { filter: brightness(0.9); }
-  &:focus-visible { outline: 2px solid var(--color-primary, #2563eb); outline-offset: 2px; }
-}
-
+/* The button itself is the global .fab (styles.scss). */
 .plus {
   font-size: 1.5rem;
   font-weight: 400;
