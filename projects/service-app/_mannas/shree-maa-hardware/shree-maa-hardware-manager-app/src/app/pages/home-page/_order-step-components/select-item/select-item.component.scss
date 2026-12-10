@@ -31,7 +31,48 @@
     scrollbar-width: thin;
     /* A gap between the bottom row and the scrollbar, so the bar does not sit right on the chips. */
     padding-bottom: 0.75rem;
+    /* The rows reach into the dialog body's 1rem side padding, up to the screen edges, so more chips show (and the
+       edge fade sits at the screen edge); the first chip still lines up with the heading. */
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    scroll-padding-inline: 1rem;
   }
+}
+
+/*
+ * The sideways rows fade at their edges while there are more chips that way: the chips there go see-through (a
+ * mask), the left edge once scrolled away from the start, the right edge until the end. Each fade grows in and out
+ * with the scroll position: a scroll-driven animation on the rows' own sideways scroll moves the fade widths
+ * (--fade-start, --fade-end), no script. Nothing fades when the chips fit (no scroll, so the timeline is inactive),
+ * nor in browsers without scroll-driven animations (@supports).
+ */
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll()) {
+  .chips.rows {
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 20%), #000 var(--fade-start), #000 calc(100% - var(--fade-end)),
+        rgb(0 0 0 / 20%));
+    animation: chips-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+/* Left: grows in over the first tenth of the scroll. Right: shrinks out over the last tenth. */
+@keyframes chips-fade {
+  from { --fade-start: 0px; --fade-end: 3rem; }
+  10% { --fade-start: 3rem; }
+  90% { --fade-end: 3rem; }
+  to { --fade-start: 3rem; --fade-end: 0px; }
 }
 
 /* The look and the picked (.selected) state are the global .chip (styles.scss); the item-only parts here. */
