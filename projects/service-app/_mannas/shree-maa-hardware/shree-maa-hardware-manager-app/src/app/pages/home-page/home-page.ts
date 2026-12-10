@@ -170,12 +170,14 @@ export interface OrderDetailsDialogData {
 // ---- Items (catalog)
 
 /**
- * GitHub contents API (public repo, so no token), not the raw file: raw files are cached for about 5 minutes, the
- * API gives a price saved in the admin app at once. Without a token the API allows 60 calls an hour per IP;
- * the list is loaded once per app start (ItemsService), so that is plenty.
+ * GitHub contents API (public repo, so no token), not the raw files: raw files are cached for about 5 minutes, the
+ * API gives a price or group saved in the admin app at once. Without a token the API allows 60 calls an hour per
+ * IP; both files are loaded once per app start (ItemsService, 2 calls), so that is plenty.
  */
-export const ITEM_INDEX_URL =
-  'https://api.github.com/repos/svmonedrive/mannas-one-app-data/contents/shree-maa-hardware/items/0_item-index.json';
+const ITEMS_API_URL = 'https://api.github.com/repos/svmonedrive/mannas-one-app-data/contents/shree-maa-hardware/items';
+export const ITEM_INDEX_URL = `${ITEMS_API_URL}/0_item-index.json`;
+/** The item groups (admin app's "Item group for Client" tab): the item chips are shown under them. */
+export const ITEM_GROUP_URL = `${ITEMS_API_URL}/0_item-group.json`;
 
 /**
  * One entry of `shree-maa-hardware/items/0_item-index.json` in the public data repo (maintained by the admin app).
@@ -195,6 +197,32 @@ export interface CatalogItem {
   /** Price per kg / per piece for retail customers, set in the admin app; 0 = not set yet. */
   retailPrice: number;
 }
+
+/**
+ * One entry of `shree-maa-hardware/items/0_item-group.json` (maintained by the admin app). The file is a list of
+ * groups in display order; `group` holds item ids from 0_item-index.json in the group's own order.
+ */
+export interface ItemGroup {
+  groupName: string;
+  /** 0 = the group's items as a full vertical (wrapping) list; 1 to MAX_ROW_COUNT = that many rows scrolling sideways. */
+  rowCount: number;
+  group: string[];
+}
+
+/** Most rows a group scrolls sideways in (the admin app allows 0 to this). */
+export const MAX_ROW_COUNT = 4;
+
+/** A heading with its items, as the select-item step shows them. */
+export interface ItemSection {
+  /** The group's name; empty for the one section shown when there are no groups. */
+  name: string;
+  /** 0 = a vertical (wrapping) list; 1 or more = that many rows scrolling sideways. */
+  rowCount: number;
+  items: CatalogItem[];
+}
+
+/** Heading of the last section: the items that are in no group. */
+export const OTHER_ITEMS = 'Other items';
 
 /**
  * Which of an item's two prices an order is served at: picked in the Wholesale / Retail dialog when a new order is

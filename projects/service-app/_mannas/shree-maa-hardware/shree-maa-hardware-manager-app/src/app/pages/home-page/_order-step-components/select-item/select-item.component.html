@@ -4,37 +4,45 @@
   <p class="error">Could not load items ({{ err }}).</p>
   <button type="button" class="retry" (click)="itemsService.load(true)">Try again</button>
 } @else {
-  <div class="chips" role="group" aria-label="Items">
-    @for (item of itemsService.items(); track item.id) {
-      @let locked = inOrder().has(item.id);
-      <button
-        type="button"
-        class="chip"
-        [class.selected]="cart.has(item.id)"
-        [class.in-order]="locked"
-        [attr.aria-pressed]="locked || cart.has(item.id)"
-        [attr.aria-disabled]="locked || null"
-        [attr.title]="locked ? 'Already in the order' : null"
-        (click)="locked || cart.toggle(item.id)"
-      >
-        <span>
-          @if (locked) {
-            <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-          }
-          {{ itemsService.nameOf(item) }}
-        </span>
-        @if (item.tags?.length) {
-          <span class="tags">
-            @for (t of item.tags; track t) {
-              <span>#{{ t }}</span>
+  <!-- One heading per admin group, in its order, with the group's row count; without groups a single list with no heading. -->
+  @for (section of itemsService.sections(); track section.name) {
+    <section class="section">
+      @if (section.name) {
+        <h2 class="section-title">{{ section.name }}</h2>
+      }
+      <div class="chips" [class.rows]="section.rowCount > 0" [style.--rows]="section.rowCount || null" role="group" [attr.aria-label]="section.name || 'Items'">
+        @for (item of section.items; track item.id) {
+          @let locked = inOrder().has(item.id);
+          <button
+            type="button"
+            class="chip"
+            [class.selected]="cart.has(item.id)"
+            [class.in-order]="locked"
+            [attr.aria-pressed]="locked || cart.has(item.id)"
+            [attr.aria-disabled]="locked || null"
+            [attr.title]="locked ? 'Already in the order' : null"
+            (click)="locked || cart.toggle(item.id)"
+          >
+            <span>
+              @if (locked) {
+                <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              }
+              {{ itemsService.nameOf(item) }}
+            </span>
+            @if (item.tags?.length) {
+              <span class="tags">
+                @for (t of item.tags; track t) {
+                  <span>#{{ t }}</span>
+                }
+              </span>
             }
-          </span>
+          </button>
         }
-      </button>
-    } @empty {
-      <p class="muted">No items available yet.</p>
-    }
-  </div>
+      </div>
+    </section>
+  } @empty {
+    <p class="muted">No items available yet.</p>
+  }
 }
 
 @if (cart.count() > 0) {
