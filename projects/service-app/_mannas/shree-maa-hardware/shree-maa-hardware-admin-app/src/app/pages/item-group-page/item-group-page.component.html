@@ -36,6 +36,7 @@
             </span>
           }
           <h3>{{ g.groupName }} <span class="count">({{ g.group.length }})</span></h3>
+          <span class="row-count" title="How the client app shows this group">{{ rowCountLabel(g.rowCount) }}</span>
           <button type="button" class="icon-btn" aria-label="Edit group" title="Edit group" [disabled]="busy() || reordering()"
             (click)="openEditDialog(g)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

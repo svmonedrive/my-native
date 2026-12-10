@@ -95,6 +95,16 @@
   h3 { flex: 1; margin: 0; font-size: 1rem; }
 }
 
+// How the client shows the group ("Vertical", "2 rows").
+.row-count {
+  padding: .1rem .6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--m-primary) 12%, transparent);
+  color: var(--m-primary);
+  font-size: .75rem;
+  white-space: nowrap;
+}
+
 .items {
   display: flex;
   flex-wrap: wrap;

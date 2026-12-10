@@ -11,9 +11,17 @@ const ITEM_GROUP_URL = dataApiUrl('items/0_item-group.json');
 /** One entry of items/0_item-group.json: a named group of item ids (from items/0_item-index.json). */
 export interface ItemGroup {
   groupName: string;
+  /** How the client shows the group: 0 = a full vertical (wrapping) list, 1 to MAX_ROW_COUNT = that many rows scrolling sideways. */
+  rowCount: number;
   /** Ids of the group's items. */
   group: string[];
 }
+
+/** Most rows a group can scroll sideways in; more would be about as tall as the vertical list on a phone. */
+export const MAX_ROW_COUNT = 4;
+
+/** "Vertical" for 0, else "1 row" / "2 rows" ... */
+export const rowCountLabel = (rowCount: number) => (rowCount ? `${rowCount} ${rowCount === 1 ? 'row' : 'rows'}` : 'Vertical');
 
 /** Group names are compared trimmed and case-insensitive, so "Rod" and " rod" are the same group. */
 export const sameGroupName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();

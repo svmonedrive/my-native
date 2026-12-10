@@ -4,7 +4,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, required, validate } from '@angular/forms/signals';
 
 import { StoredItem } from '../../item-details-page/item-details-table/add-item-details-dialog';
-import { ItemGroup, sameGroupName } from '../item-group.service';
+import { ItemGroup, MAX_ROW_COUNT, sameGroupName } from '../item-group.service';
 
 export interface ItemGroupDialogData {
   /** The group to edit; null for a new one. */
@@ -24,7 +24,8 @@ interface ItemChip {
 }
 
 /**
- * Adds or edits an item group: its name, and its items picked as chips. Closes with the group, or nothing.
+ * Adds or edits an item group: its name, its row count (how the client shows it) and its items picked as
+ * chips. Closes with the group, or nothing.
  * The group keeps its own item order (set on the page by dragging); a newly picked item goes at the end.
  */
 @Component({
@@ -39,8 +40,13 @@ export class ItemGroupDialogComponent {
   protected readonly data = inject<ItemGroupDialogData>(DIALOG_DATA);
 
   protected readonly editing = !!this.data.group;
+  protected readonly maxRowCount = MAX_ROW_COUNT;
+  /** The select's choices, 0 to MAX_ROW_COUNT: nothing else can be picked, so the row count needs no validation. */
+  protected readonly rowCounts = Array.from({ length: MAX_ROW_COUNT + 1 }, (_, n) => n);
+  /** A new group starts as the full vertical list (0). */
   protected readonly model = signal<ItemGroup>({
     groupName: this.data.group?.groupName ?? '',
+    rowCount: this.data.group?.rowCount ?? 0,
     group: [...(this.data.group?.group ?? [])],
   });
 
@@ -70,11 +76,17 @@ export class ItemGroupDialogComponent {
       submission: {
         action: async () => {
           const m = this.model();
-          this.ref.close({ groupName: m.groupName.trim(), group: m.group });
+          this.ref.close({ groupName: m.groupName.trim(), rowCount: m.rowCount, group: m.group });
         },
       },
     },
   );
+
+  /** A select's value is text: stored as the number it shows. */
+  protected setRowCount(event: Event) {
+    const rowCount = Number((event.target as HTMLSelectElement).value);
+    this.model.update((m) => ({ ...m, rowCount }));
+  }
 
   protected toggle(id: string) {
     this.model.update((m) => ({ ...m, group: m.group.includes(id) ? m.group.filter((g) => g !== id) : [...m.group, id] }));

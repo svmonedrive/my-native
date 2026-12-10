@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { I18nService } from 'a-common-lib';
-import { CatalogItem, ItemGroup } from '../../models/item';
+import { CatalogItem, ItemGroup, MAX_ROW_COUNT } from '../../models/item';
 
 /**
  * Public raw files, so no GitHub token and no API rate limit. Neither the browser nor the service worker keeps a
@@ -15,8 +15,13 @@ const ITEM_GROUP_URL = `${DATA_URL}/0_item-group.json`;
 export interface ItemSection {
   /** The group's name; empty for the one section shown when there are no groups. */
   name: string;
+  /** 0 = a vertical (wrapping) list; 1 or more = that many rows scrolling sideways. */
+  rowCount: number;
   items: CatalogItem[];
 }
+
+/** The group's row count when it is a whole number from 0 to MAX_ROW_COUNT; anything else shows the vertical list (0). */
+const validRowCount = (n: unknown) => (Number.isInteger(n) && (n as number) >= 0 && (n as number) <= MAX_ROW_COUNT ? (n as number) : 0);
 
 /** Name of the last section: the items that are in no group. */
 const OTHER_ITEMS = 'Other items';
@@ -43,21 +48,22 @@ export class ItemsService {
   private loaded = false;
 
   /**
-   * The items as the admin grouped them: each group in file order with its items in the group's order (ids no
-   * longer in the item list are skipped, groups left empty are not shown), then "Other items" for the items in no
-   * group. An item in two groups shows in both. With no groups at all: one section without a heading, all items.
+   * The items as the admin grouped them: each group in file order with its items in the group's order and its
+   * row count (ids no longer in the item list are skipped, groups left empty are not shown), then "Other items"
+   * (vertical) for the items in no group. An item in two groups shows in both. With no groups at all: one
+   * vertical section without a heading, all items.
    */
   readonly sections = computed<ItemSection[]>(() => {
     const items = this.items();
     const groups = this.groups();
-    if (!groups.length) return items.length ? [{ name: '', items }] : [];
+    if (!groups.length) return items.length ? [{ name: '', rowCount: 0, items }] : [];
     const byId = new Map(items.map((i) => [i.id, i]));
     const sections: ItemSection[] = groups
-      .map((g) => ({ name: g.groupName, items: g.group.flatMap((id) => byId.get(id) ?? []) }))
+      .map((g) => ({ name: g.groupName, rowCount: validRowCount(g.rowCount), items: g.group.flatMap((id) => byId.get(id) ?? []) }))
       .filter((s) => s.items.length);
     const grouped = new Set(groups.flatMap((g) => g.group));
     const others = items.filter((i) => !grouped.has(i.id));
-    if (others.length) sections.push({ name: OTHER_ITEMS, items: others });
+    if (others.length) sections.push({ name: OTHER_ITEMS, rowCount: 0, items: others });
     return sections;
   });
 

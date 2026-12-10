@@ -7,7 +7,7 @@ import { openDialog } from '../../dialog-config';
 import { SaveStatusService } from '../../github/save-status.service';
 import { ItemDetailsService, StoredItem } from '../item-details-page/item-details-table/add-item-details-dialog';
 import { ItemGroupDialogComponent, ItemGroupDialogData } from './item-group-dialog';
-import { ItemGroup, ItemGroupService } from './item-group.service';
+import { ItemGroup, ItemGroupService, rowCountLabel } from './item-group.service';
 
 /**
  * The client's item groups (items/0_item-group.json): one card per group with its items, and the items that are
@@ -33,6 +33,8 @@ export class ItemGroupPageComponent {
   protected readonly busyLabel = computed(() =>
     this.groups.loading() ? 'Loading item groups' : this.details.loading() ? 'Loading item details' : 'Saving item groups',
   );
+
+  protected readonly rowCountLabel = rowCountLabel;
 
   private readonly itemById = computed(() => new Map(this.details.items().map((i) => [i.id, i])));
 

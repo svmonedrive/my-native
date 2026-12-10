@@ -5,5 +5,10 @@
  */
 export interface ItemGroup {
   groupName: string;
+  /** 0 = the group's items as a full vertical (wrapping) list; 1 to MAX_ROW_COUNT = that many rows scrolling sideways. */
+  rowCount: number;
   group: string[];
 }
+
+/** Most rows a group scrolls sideways in (the admin app allows 0 to this). */
+export const MAX_ROW_COUNT = 4;

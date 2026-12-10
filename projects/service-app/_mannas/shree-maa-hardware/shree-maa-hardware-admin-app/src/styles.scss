@@ -106,8 +106,9 @@ button {
   &.icon-btn.active { background: color-mix(in srgb, currentColor 15%, transparent); }
 }
 
-// Outlined text fields.
-input {
+// Outlined text fields and selects.
+input,
+select {
   box-sizing: border-box;
   height: 3rem;
   padding: 0 .875rem;

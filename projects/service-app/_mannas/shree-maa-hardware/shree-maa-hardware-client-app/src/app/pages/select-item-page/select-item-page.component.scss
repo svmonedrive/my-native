@@ -17,13 +17,14 @@
   gap: 0.5rem;
 
   /*
-   * A group in the 'rows' layout (header toggle; 'list' wraps like the rest): its chips in 2 rows that scroll sideways, filled column by column (1st item top, 2nd under it, 3rd
-   * top of the next column). A column is as wide as its wider chip; the other chip stretches to match.
+   * A group with a row count (--rows, set in the admin app; 0 wraps like the rest): its chips in that many rows
+   * that scroll sideways, filled column by column (with 2 rows: 1st item top, 2nd under it, 3rd top of the next
+   * column). A column is as wide as its widest chip; the others stretch to match.
    */
   &.rows {
     display: grid;
     grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
+    grid-template-rows: repeat(var(--rows), auto);
     grid-auto-columns: max-content;
     overflow-x: auto;
     overscroll-behavior-x: contain;

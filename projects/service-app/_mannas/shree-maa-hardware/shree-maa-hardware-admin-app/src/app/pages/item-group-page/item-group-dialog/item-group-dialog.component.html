@@ -4,35 +4,48 @@
 </header>
 
 <form [formRoot]="f">
-  <div class="field">
-    <label for="group-name">Group name</label>
-    <input id="group-name" autocomplete="off" [formField]="f.groupName" />
-    @if (f.groupName().touched() && f.groupName().errors()[0]; as err) {
-      <p class="error">{{ err.message }}</p>
-    }
-  </div>
+  <!-- The one scrolling box: the title bar above and the buttons below stay in view. -->
+  <div class="body">
+    <div class="field">
+      <label for="group-name">Group name</label>
+      <input id="group-name" autocomplete="off" [formField]="f.groupName" />
+      @if (f.groupName().touched() && f.groupName().errors()[0]; as err) {
+        <p class="error">{{ err.message }}</p>
+      }
+    </div>
 
-  <div class="field">
-    <span class="label" id="group-items-label">Items ({{ model().group.length }} picked)</span>
-    @if (chips.length) {
-      <div class="chips" role="group" aria-labelledby="group-items-label">
-        @for (c of chips; track c.id) {
-          <button type="button" class="chip" [class.picked]="picked().has(c.id)" [class.missing]="c.missing"
-            [attr.aria-pressed]="picked().has(c.id)"
-            [attr.title]="c.missing ? 'Not in the item list any more' : c.id" (click)="toggle(c.id)">
-            @if (picked().has(c.id)) {
-              <span aria-hidden="true">✓</span>
-            }
-            {{ c.name }}
-            @if (c.nameBn) {
-              <span class="chip-bn" lang="bn">{{ c.nameBn }}</span>
-            }
-          </button>
+    <div class="field">
+      <label for="group-row-count">Rows in the client app</label>
+      <select id="group-row-count" class="row-count" aria-describedby="group-row-count-hint" (change)="setRowCount($event)">
+        @for (n of rowCounts; track n) {
+          <option [value]="n" [selected]="n === model().rowCount">{{ n }}</option>
         }
-      </div>
-    } @else {
-      <p class="hint">No items yet: add them in the Item details tab.</p>
-    }
+      </select>
+      <p class="hint" id="group-row-count-hint">0 = full vertical list; 1 to {{ maxRowCount }} = that many rows scrolling sideways.</p>
+    </div>
+
+    <div class="field">
+      <span class="label" id="group-items-label">Items ({{ model().group.length }} picked)</span>
+      @if (chips.length) {
+        <div class="chips" role="group" aria-labelledby="group-items-label">
+          @for (c of chips; track c.id) {
+            <button type="button" class="chip" [class.picked]="picked().has(c.id)" [class.missing]="c.missing"
+              [attr.aria-pressed]="picked().has(c.id)"
+              [attr.title]="c.missing ? 'Not in the item list any more' : c.id" (click)="toggle(c.id)">
+              @if (picked().has(c.id)) {
+                <span aria-hidden="true">✓</span>
+              }
+              {{ c.name }}
+              @if (c.nameBn) {
+                <span class="chip-bn" lang="bn">{{ c.nameBn }}</span>
+              }
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="hint">No items yet: add them in the Item details tab.</p>
+      }
+    </div>
   </div>
 
   <div class="actions">
