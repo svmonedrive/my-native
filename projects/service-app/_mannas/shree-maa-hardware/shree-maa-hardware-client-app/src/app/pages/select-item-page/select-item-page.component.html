@@ -4,28 +4,36 @@
   <p class="error">Could not load items ({{ err }}).</p>
   <button type="button" class="retry" (click)="itemsService.load(true)">Try again</button>
 } @else {
-  <div class="chips" role="group" aria-label="Items">
-    @for (item of itemsService.items(); track item.id) {
-      <button
-        type="button"
-        class="chip"
-        [class.selected]="cart.has(item.id)"
-        [attr.aria-pressed]="cart.has(item.id)"
-        (click)="cart.toggle(item.id)"
-      >
-        <span>{{ itemsService.nameOf(item) }}</span>
-        @if (item.tags?.length) {
-          <span class="tags">
-            @for (t of item.tags; track t) {
-              <span>#{{ t }}</span>
+  <!-- One heading per admin group, in its order; without groups a single section with no heading. -->
+  @for (section of itemsService.sections(); track section.name) {
+    <section class="section">
+      @if (section.name) {
+        <h2 class="section-title">{{ section.name }}</h2>
+      }
+      <div class="chips" role="group" [attr.aria-label]="section.name || 'Items'">
+        @for (item of section.items; track item.id) {
+          <button
+            type="button"
+            class="chip"
+            [class.selected]="cart.has(item.id)"
+            [attr.aria-pressed]="cart.has(item.id)"
+            (click)="cart.toggle(item.id)"
+          >
+            <span>{{ itemsService.nameOf(item) }}</span>
+            @if (item.tags?.length) {
+              <span class="tags">
+                @for (t of item.tags; track t) {
+                  <span>#{{ t }}</span>
+                }
+              </span>
             }
-          </span>
+          </button>
         }
-      </button>
-    } @empty {
-      <p class="muted">No items available yet.</p>
-    }
-  </div>
+      </div>
+    </section>
+  } @empty {
+    <p class="muted">No items available yet.</p>
+  }
 }
 
 @if (cart.count() > 0) {

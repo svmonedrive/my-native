@@ -1,6 +1,16 @@
 /* Room at the bottom so the last chips are never hidden behind the fixed button. */
 :host { display: block; padding-bottom: 6rem; }
 
+/* One block per item group, its name above its chips. */
+.section + .section { margin-top: 1.25rem; }
+
+.section-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

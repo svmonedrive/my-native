@@ -1,14 +1,34 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { I18nService } from 'a-common-lib';
-import { CatalogItem } from '../../models/item';
+import { CatalogItem, ItemGroup } from '../../models/item';
 
 /**
- * Public raw file, so no GitHub token and no API rate limit. Neither the browser nor the service worker keeps a
- * copy (no-store, no dataGroup), but GitHub's own CDN caches it for about 5 minutes (a query string does not get
+ * Public raw files, so no GitHub token and no API rate limit. Neither the browser nor the service worker keeps a
+ * copy (no-store, no dataGroup), but GitHub's own CDN caches them for about 5 minutes (a query string does not get
  * past it), so a change saved in the admin app can take that long to show here.
  */
-const ITEM_INDEX_URL =
-  'https://raw.githubusercontent.com/svmonedrive/mannas-one-app-data/main/shree-maa-hardware/items/0_item-index.json';
+const DATA_URL = 'https://raw.githubusercontent.com/svmonedrive/mannas-one-app-data/main/shree-maa-hardware/items';
+const ITEM_INDEX_URL = `${DATA_URL}/0_item-index.json`;
+const ITEM_GROUP_URL = `${DATA_URL}/0_item-group.json`;
+
+/** A heading with its items, as the select-item page shows them. */
+export interface ItemSection {
+  /** The group's name; empty for the one section shown when there are no groups. */
+  name: string;
+  items: CatalogItem[];
+}
+
+/** Name of the last section: the items that are in no group. */
+const OTHER_ITEMS = 'Other items';
+
+/** Reads a JSON list; a missing file (404) is an empty list, any other failure throws. */
+async function fetchList<T>(url: string, optional = false): Promise<T[]> {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (optional && res.status === 404) return [];
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const raw: unknown = await res.json();
+  return Array.isArray(raw) ? (raw as T[]) : [];
+}
 
 @Injectable({ providedIn: 'root' })
 export class ItemsService {
@@ -16,20 +36,43 @@ export class ItemsService {
 
   /** Items in file order. */
   readonly items = signal<CatalogItem[]>([]);
+  /** Item groups in file order (empty when the admin has made none). */
+  readonly groups = signal<ItemGroup[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   private loaded = false;
 
-  /** Loads once per app start; `force` reloads (e.g. "Try again"). */
+  /**
+   * The items as the admin grouped them: each group in file order with its items in the group's order (ids no
+   * longer in the item list are skipped, groups left empty are not shown), then "Other items" for the items in no
+   * group. An item in two groups shows in both. With no groups at all: one section without a heading, all items.
+   */
+  readonly sections = computed<ItemSection[]>(() => {
+    const items = this.items();
+    const groups = this.groups();
+    if (!groups.length) return items.length ? [{ name: '', items }] : [];
+    const byId = new Map(items.map((i) => [i.id, i]));
+    const sections: ItemSection[] = groups
+      .map((g) => ({ name: g.groupName, items: g.group.flatMap((id) => byId.get(id) ?? []) }))
+      .filter((s) => s.items.length);
+    const grouped = new Set(groups.flatMap((g) => g.group));
+    const others = items.filter((i) => !grouped.has(i.id));
+    if (others.length) sections.push({ name: OTHER_ITEMS, items: others });
+    return sections;
+  });
+
+  /** Loads both files once per app start; `force` reloads (e.g. "Try again"). */
   async load(force = false) {
     if ((this.loaded && !force) || this.loading()) return;
     this.loading.set(true);
     this.error.set(null);
     try {
-      const res = await fetch(ITEM_INDEX_URL, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const raw: unknown = await res.json();
-      this.items.set(Array.isArray(raw) ? (raw as CatalogItem[]) : []);
+      const [items, groups] = await Promise.all([
+        fetchList<CatalogItem>(ITEM_INDEX_URL),
+        fetchList<ItemGroup>(ITEM_GROUP_URL, true),
+      ]);
+      this.items.set(items);
+      this.groups.set(groups);
       this.loaded = true;
     } catch (e) {
       this.error.set((e as Error).message);
