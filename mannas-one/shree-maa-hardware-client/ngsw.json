@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796753149635,
+  "timestamp": 1796882845250,
   "index": "/my-native/mannas-one/shree-maa-hardware-client/index.html",
   "assetGroups": [
     {
@@ -13,7 +13,7 @@
       "urls": [
         "/my-native/mannas-one/shree-maa-hardware-client/favicon.ico",
         "/my-native/mannas-one/shree-maa-hardware-client/index.html",
-        "/my-native/mannas-one/shree-maa-hardware-client/main-CDZJIXFN.js",
+        "/my-native/mannas-one/shree-maa-hardware-client/main-NDCOI2V6.js",
         "/my-native/mannas-one/shree-maa-hardware-client/manifest.webmanifest",
         "/my-native/mannas-one/shree-maa-hardware-client/styles-UAPLXISF.css"
       ],
@@ -44,8 +44,8 @@
     "/my-native/mannas-one/shree-maa-hardware-client/icons/icon-512x512.png": "eb9f39d09c50d8e3bceac8f576041dd184801d8a",
     "/my-native/mannas-one/shree-maa-hardware-client/icons/logo.png": "29f5ee41e7c4d9eecf4b333fecd6b432d4d3fcba",
     "/my-native/mannas-one/shree-maa-hardware-client/icons/maskable-512x512.png": "5b64a744d077bc2f569cca70b35c3bd50fc65ee2",
-    "/my-native/mannas-one/shree-maa-hardware-client/index.html": "ece34e096f4acc05b4bf4dc02fd88331fa0a9306",
-    "/my-native/mannas-one/shree-maa-hardware-client/main-CDZJIXFN.js": "57bd8f86289d8c08a0be3c4652e4e05abadc762c",
+    "/my-native/mannas-one/shree-maa-hardware-client/index.html": "2bab81a2333dff777fd120cf6dd243505a4d9244",
+    "/my-native/mannas-one/shree-maa-hardware-client/main-NDCOI2V6.js": "85acf4b732b4f6ebe5f6950dc479fd0db378c7c4",
     "/my-native/mannas-one/shree-maa-hardware-client/manifest.webmanifest": "9816d4068cd9dbea90be2b1aa7305094a8cffb7c",
     "/my-native/mannas-one/shree-maa-hardware-client/styles-UAPLXISF.css": "cca8e5f0296c803f98852dd27bbc484353fe0b89"
   },
