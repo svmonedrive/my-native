@@ -1,7 +1,88 @@
-// Takes exactly the tab body's height (lib-tabs [fill]) so its content scrolls, not the body.
+// Takes exactly the tab body's height (lib-tabs [fill]): the toolbar stays put and only .list scrolls.
 :host {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
+
+// Positioned, so lib-progress-bar runs along its bottom border while loading or saving.
+.toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--m-divider);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.count {
+  font-weight: 400;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.group-card {
+  padding: .75rem 1rem 1rem;
+  border: 1px solid var(--m-divider);
+  border-radius: .75rem;
+
+  // The items in no group: dashed, as they are not a group of the file.
+  &.ungrouped { border-style: dashed; }
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  margin-bottom: .5rem;
+
+  h3 { flex: 1; margin: 0; font-size: 1rem; }
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+// An item of a group; .dot is its colour (only when it has one).
+.item-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .2rem .7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-size: .875rem;
+  white-space: nowrap;
+
+  .dot { width: .55rem; height: .55rem; border-radius: 50%; }
+
+  // An id that is gone from the item list.
+  &.missing { color: var(--m-danger); background: color-mix(in srgb, var(--m-danger) 10%, transparent); }
+}
+
+.hint,
+.empty {
+  margin: 0;
+  font-size: .875rem;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.empty { padding: 1rem 0; text-align: center; }
