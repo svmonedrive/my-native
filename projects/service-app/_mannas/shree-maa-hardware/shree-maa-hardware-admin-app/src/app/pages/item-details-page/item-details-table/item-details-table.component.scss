@@ -10,10 +10,12 @@
     margin: 0 0 .5rem;
 }
 
+// A size container, so the progress bar can be as wide as the visible box (100cqi).
 .table-wrap {
     flex: 1;
     min-height: 0;
     overflow: auto;
+    container-type: inline-size;
 }
 
 table {
@@ -21,14 +23,49 @@ table {
     border-collapse: collapse;
 }
 
-// Sticky header row (not each th): the row is then the positioned ancestor, so
-// lib-progress-bar spans the whole header along its bottom border.
+// Sticky header row (not each th).
 // Not `thead`: CDK table creates the <thead> in its own template, so this component's
 // scoped styles never reach it; the header <tr> is in this template.
+// z-index 2: above the sticky body cells (CDK gives sticky columns z-index 1), which scroll up under it.
 tr[cdk-header-row] {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 2;
+}
+
+// The sticky columns (serial no., ID, Name at the left; actions at the right): CDK sets their position and
+// offsets. Body cells need a background so the columns scrolling under them do not show through (th has one).
+td.cdk-table-sticky {
+    background: var(--color-surface);
+}
+
+// A line where the sticky columns meet the scrolling ones; th keeps its bottom line as well.
+td.cdk-table-sticky-border-elem-left {
+    box-shadow: inset -1px 0 0 color-mix(in srgb, currentColor 20%, transparent);
+}
+
+td.cdk-table-sticky-border-elem-right {
+    box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 20%, transparent);
+}
+
+th.cdk-table-sticky-border-elem-left {
+    box-shadow: inset -1px 0 0 color-mix(in srgb, currentColor 20%, transparent), inset 0 -1px 0 color-mix(in srgb, currentColor 20%, transparent);
+}
+
+th.cdk-table-sticky-border-elem-right {
+    box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 20%, transparent), inset 0 -1px 0 color-mix(in srgb, currentColor 20%, transparent);
+}
+
+// The progress bar sits in the sticky serial-no. header cell (its positioned ancestor), so it starts at the
+// box's left edge; this stretches it across the visible box. !important beats the z-index CDK sets inline,
+// so the bar also passes over the sticky actions header instead of under it.
+th.index {
+    z-index: 3 !important;
+
+    lib-progress-bar {
+        right: auto;
+        width: 100cqi;
+    }
 }
 
 // Cells need their own background so rows don't show through, and the line as a shadow

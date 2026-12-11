@@ -1,8 +1,9 @@
+<!-- Serial no., ID and Name stay at the left and the actions at the right (CDK sticky columns); the columns between scroll sideways. -->
 <div class="table-wrap">
     <table cdk-table [dataSource]="rows()" [trackBy]="trackById"
       cdkDropList cdkDropListLockAxis="y" [cdkDropListData]="rows()"
       [cdkDropListDisabled]="!reordering()" (cdkDropListDropped)="drop($event)">
-      <ng-container cdkColumnDef="index">
+      <ng-container cdkColumnDef="index" sticky>
         <th cdk-header-cell *cdkHeaderCellDef class="index fit">
           <button type="button" class="icon-btn" [class.active]="reordering()" (click)="toggleReorder()"
             [disabled]="busy()"
@@ -17,7 +18,7 @@
               }
             </svg>
           </button>
-          <!-- Anchored to the sticky <thead>: runs along the header's bottom border while loading or saving. -->
+          <!-- Along the header's bottom border while loading or saving: anchored to this (sticky) cell, as wide as the scroll box. -->
           <lib-progress-bar [active]="busy()" [label]="busyLabel()" />
         </th>
         <!-- The item's color as a bar along the row's left edge. -->
@@ -35,11 +36,11 @@
           {{ i + 1 }}
         </td>
       </ng-container>
-      <ng-container cdkColumnDef="id">
+      <ng-container cdkColumnDef="id" sticky>
         <th cdk-header-cell *cdkHeaderCellDef class="fit">ID</th>
         <td cdk-cell *cdkCellDef="let item" class="fit">{{ item.id }}</td>
       </ng-container>
-      <ng-container cdkColumnDef="name_en">
+      <ng-container cdkColumnDef="name_en" sticky>
         <th cdk-header-cell *cdkHeaderCellDef class="fit">Name</th>
         <td cdk-cell *cdkCellDef="let item" class="fit">
           {{ item.name_en }}
@@ -120,7 +121,7 @@
         <th cdk-header-cell *cdkHeaderCellDef class="num fit">Wholesale Price</th>
         <td cdk-cell *cdkCellDef="let item" class="num fit">Rs. {{ item.wholesalePrice | number: '1.2-2' }}/-</td>
       </ng-container>
-      <ng-container cdkColumnDef="actions">
+      <ng-container cdkColumnDef="actions" stickyEnd>
         <th cdk-header-cell *cdkHeaderCellDef class="actions">
           <button type="button" class="primary" [disabled]="reordering()" (click)="openAddDialog()">Add item</button>
         </th>
