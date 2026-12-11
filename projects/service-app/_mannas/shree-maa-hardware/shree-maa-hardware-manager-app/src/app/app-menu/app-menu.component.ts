@@ -2,6 +2,7 @@ import { Component, Injector, computed, inject, output, signal } from '@angular/
 import { AuthService, PreferencesComponent } from 'a-common-lib';
 import { GithubTokenService } from '../services/github-token';
 import { ItemsService } from '../services/items';
+import { UploadModeService } from '../services/upload-mode';
 
 /**
  * The app has no header bar: a round 44px button floats at the top-right of the screen showing the signed-in
@@ -27,8 +28,8 @@ export class AppMenuComponent {
   protected readonly github = inject(GithubTokenService);
 
   protected readonly open = signal(false);
-  /** The Upload toggle: off (transparent) or on (green); what it does is still to come. */
-  protected readonly upload = signal(false);
+  /** The Upload toggle: off (transparent) or on (green); while on, completed orders show an upload button. */
+  protected readonly uploadMode = inject(UploadModeService);
   /** The photo did not load (e.g. offline): fall back to the initial. */
   protected readonly photoFailed = signal(false);
 

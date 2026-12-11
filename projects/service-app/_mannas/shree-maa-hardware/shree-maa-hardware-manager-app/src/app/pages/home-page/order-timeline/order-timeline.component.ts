@@ -3,6 +3,7 @@ import { Component, LOCALE_ID, computed, inject, output } from '@angular/core';
 import { DATE_FORMATS, DayGroup, Order, ORDER_STATUS_LABEL } from '../home-page';
 import { OrdersService } from '../../../services/orders';
 import { PriceDraftsService } from '../../../services/price-drafts';
+import { UploadModeService } from '../../../services/upload-mode';
 
 /**
  * Every order, pending and completed, as one timeline by the time it was
@@ -10,6 +11,7 @@ import { PriceDraftsService } from '../../../services/price-drafts';
  * cancelled = grey (red label). A new order paused with the order dialog's Draft button also gets an amber
  * "Draft" label and a light yellow card. A backdated order (the manager entered it later, with a past date) shows an
  * "Added <day>" pill in place of its time.
+ * While upload mode is on (the ⋮ menu's Upload toggle), each completed order also shows a round upload button.
  * Tapping an order emits `picked` (the home page opens it in the full-screen order dialog).
  */
 @Component({
@@ -26,6 +28,8 @@ export class OrderTimelineComponent {
   readonly picked = output<Order>();
   /** Which orders are paused (Draft). */
   protected readonly drafts = inject(PriceDraftsService);
+  /** While on, completed orders show an upload button. */
+  protected readonly uploadMode = inject(UploadModeService);
 
   protected readonly statusLabel = ORDER_STATUS_LABEL;
 
