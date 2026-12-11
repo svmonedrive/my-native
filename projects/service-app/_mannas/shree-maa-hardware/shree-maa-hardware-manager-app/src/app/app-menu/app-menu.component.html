@@ -25,7 +25,16 @@
     <span class="menu-muted">GitHub API</span>
     <span>{{ apiLimitText() }}</span>
   </div>
-  <lib-preferences />
+  <div class="menu-row">
+    <lib-preferences />
+    <button type="button" class="upload" [class.on]="upload()" role="menuitemcheckbox"
+      [attr.aria-checked]="upload()" aria-label="Upload" title="Upload" (click)="upload.set(!upload())">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+      </svg>
+    </button>
+  </div>
   <button type="button" class="menu-item tinted token" [class.has-token]="github.hasToken()" role="menuitem"
     (click)="onToken()">Token</button>
   <button type="button" class="menu-item tinted sign-out" role="menuitem" (click)="onSignOut()">Sign out</button>

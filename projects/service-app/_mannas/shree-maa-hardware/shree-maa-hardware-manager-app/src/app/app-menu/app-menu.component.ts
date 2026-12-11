@@ -7,7 +7,7 @@ import { ItemsService } from '../services/items';
  * The app has no header bar: a round 44px button floats at the top-right of the screen showing the signed-in
  * Google user's photo (their name's first letter if there is no photo or it fails to load, ⋮ if there is no
  * name either). Tapping it opens a little menu: the user's name and email, the GitHub API calls left this hour
- * (item list / prices), the light/dark + language picker, Token (GitHub token dialog) and Sign out. Tapping outside, the button again or Escape closes it.
+ * (item list / prices), the light/dark + language picker with an Upload icon button beside it, Token (GitHub token dialog) and Sign out. Tapping outside, the button again or Escape closes it.
  */
 @Component({
   selector: 'app-menu',
@@ -27,6 +27,8 @@ export class AppMenuComponent {
   protected readonly github = inject(GithubTokenService);
 
   protected readonly open = signal(false);
+  /** The Upload toggle: off (transparent) or on (green); what it does is still to come. */
+  protected readonly upload = signal(false);
   /** The photo did not load (e.g. offline): fall back to the initial. */
   protected readonly photoFailed = signal(false);
 
