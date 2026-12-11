@@ -2,29 +2,74 @@
   <p class="status">Loading items…</p>
 }
 
-<div class="cards">
-  @for (item of details.items(); track item.id) {
-    <!-- The item's color as a bar along the card's left edge. -->
-    <button type="button" class="card" [style.--item-color]="item.color_code || null" (click)="open(item)">
-      <span class="picture">
-        @if (item.image) {
-          <img [src]="imageSrc(item.image)" alt="" />
-        } @else {
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="M21 16l-5-5-9 9" />
-          </svg>
+@if (details.items().length) {
+  <!-- Scrolls sideways on a phone; the name column stays put. -->
+  <div class="scroller">
+    <table class="timeline-table">
+      <thead>
+        <tr>
+          <th scope="col" class="name-col">{{ year }}</th>
+          <!-- One cell padded like the timeline cell below, so each month label sits over its part of the bar. -->
+          <th scope="col" colspan="12" class="timeline-cell">
+            <div class="months">
+              @for (m of months; track m) {
+                <span>{{ m }}</span>
+              }
+            </div>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of details.items(); track item.id) {
+          <!-- The item's color: a bar along the row's left edge and a light tint behind the whole row. -->
+          <tr [style.--item-color]="item.color_code || null">
+            <th scope="row" class="name-col">
+              <button type="button" class="name" (click)="open(item)">
+                {{ item.name_en }}
+                @if (item.name_bn) {
+                  <span class="name-bn" lang="bn">{{ item.name_bn }}</span>
+                }
+              </button>
+            </th>
+            <!-- Jan to Dec as one bar: 12 units wide, one unit per month. Each lot is a span from its buy date. -->
+            @let row = rows()[item.id];
+            <td colspan="12" class="timeline-cell">
+              @if (row?.status === 'failed') {
+                <p class="row-error">
+                  Could not load items/{{ item.id }}.json.
+                  <button type="button" class="ghost" (click)="loadRow(item.id)">Try again</button>
+                </p>
+              } @else {
+                <svg class="timeline" [class.loading]="row?.status !== 'ready'" viewBox="0 0 12 1"
+                  preserveAspectRatio="none" aria-hidden="true">
+                  <rect class="bar" x="0" y="0" width="12" height="1" />
+                  @if (row?.status === 'ready') {
+                    @for (span of row.spans; track $index; let odd = $odd) {
+                      <rect class="span" [class.odd]="odd" [attr.x]="span.x1" y="0" [attr.width]="span.x2 - span.x1" height="1">
+                        <title>{{ spanTitle(span, item) }}</title>
+                      </rect>
+                    }
+                  }
+                  @for (x of monthEdges; track x) {
+                    <line class="month-edge" [attr.x1]="x" [attr.x2]="x" y1="0" y2="1" />
+                  }
+                  <!-- Drawn last, over the month lines: where each lot bought this year starts. -->
+                  @if (row?.status === 'ready') {
+                    @for (span of row.spans; track $index) {
+                      @if (span.startsThisYear) {
+                        <line class="buy-line" [attr.x1]="span.x1" [attr.x2]="span.x1" y1="0" y2="1" />
+                      }
+                    }
+                  }
+                </svg>
+              }
+            </td>
+          </tr>
         }
-      </span>
-      <span class="text">
-        {{ item.name_en }}
-        @if (item.name_bn) {
-          <span class="name-bn" lang="bn">{{ item.name_bn }}</span>
-        }
-      </span>
-    </button>
-  }
-</div>
+      </tbody>
+    </table>
+  </div>
+}
 
 @if (!details.loading() && !details.loadFailed() && !details.items().length) {
   <p class="status">No items yet: add them on the Item details tab.</p>

@@ -1,0 +1,95 @@
+# Dashboard: item timeline notes
+
+A running note of what was discussed, decided and built for the admin dashboard. The design changes often:
+update this file with every dashboard change or decision, and remove what is no longer true.
+
+Data lives in the data repo `svmonedrive/mannas-one-app-data`, folder `shree-maa-hardware/items/`:
+`0_item-index.json` (all items) and one file per item, `<item_id>.json`.
+
+## Built
+
+- The page is a `<table>`, one row per item from `0_item-index.json`.
+  - Name column (sticky while the months scroll sideways): `name_en`, `name_bn` under it. Tapping it opens
+    the item's own file in `ItemFileDialogComponent`.
+  - Then one cell spanning the 12 month columns, holding an SVG bar: `viewBox="0 0 12 1"`, one unit per
+    month (month `m` runs from `m` to `m + 1`), faint lines where months meet.
+  - Header: the year, then one cell with the 12 month labels in a 12-column grid, padded like the timeline
+    cell so each label sits over its part of the bar.
+- Each row looks like a rounded card: 1px divider outline, the item's `color_code` as a .35rem bar on the
+  left, background = 6% of the item's color mixed into `--m-surface` (solid, because the name cell is
+  sticky). Gap between rows: `border-spacing: 0 .75rem`. No other table borders.
+- Table min width 40rem; on a phone it scrolls sideways.
+- Loading: `ItemDetailsService.load()` (fresh index on every visit; the page is a route, created anew each
+  time), the rows show at once, then every item file is read in parallel (`ItemFileService.get`, one API
+  call each, no cache; the token allows 5000 calls / hour). Per row: loading (the empty bar breathes), drawn,
+  or failed ("Could not load items/<id>.json" + Try again, in place of the bar, for that row only).
+  A missing item file or one without `timeline` = empty bar. The item dialog still reads its file itself (fresh).
+  A GraphQL batch read (all files in one call) is the fallback if this ever feels slow.
+- `timeline.ts`: `TimelineEntry` type, `parseBuyDate` (strict "dd/MM/yyyy", real dates only),
+  `timelineX(date)` (month index + (day - 1) / days in month), `timelineSpans(entries, year, today)`
+  (sorts by buyDate, each span to the next buyDate, the newest to the end of today, clipped to the year;
+  bad buyDates skipped).
+- Drawing (first try, colors not decided): each span a rect in the item's color, 45% / 28% alternating so
+  neighbours differ; a 2px full-color line where a lot bought this year starts (none for one carried over
+  from last year); hovering a span shows a tooltip (buy date, amount, price, sell price, old stock).
+- Data: every item file got `"timeline": []` (data repo commit `7e82790`), then was cut down to only `id` and
+  `timeline` (commit `0f27869`).
+- Item dialog (tap a name): the item's details from the index entry at once (picture, ID, Bengali name, unit,
+  tags, color), then a Lots section read fresh from the item file: a table, newest first (Buy date, Amount +
+  unit, Price, Sell price, Old stock), or "No lots yet" / no file yet / failed + Try again.
+
+- Test data: `10_mm_bar_local.json` holds 5 sample lots (20/11/2025 to 25/11/2026, data repo commit `c78a10a`).
+  Remove them once real lots are entered.
+
+## Decided
+
+### Item file
+
+- An item file holds only `{ "id": "<item_id>", "timeline": [...] }` (user, 2026-12-11). Names, tags, color,
+  image, unit and prices live only in `0_item-index.json` (the one place they are edited; copies would go
+  stale). `id` matches the file name. Adding an item does not create its file: a missing file = no lots; the
+  first lot added will create it.
+- `unit` sits on the item, outside `timeline`: `"kg"` or `"pc"` (same spelling as the Stock details lot
+  files). Fixed per item forever: `kg` for non-countable items, `pc` for countable ones.
+- `unit` lives in `0_item-index.json` only (not in item files, not taken from lot files).
+  - `0_item-index.json`: added as `"unit": ""` after `"image"` for all 39 items (data repo commit `7b521fd`);
+    the values are to be filled in. In the app: `StoredItem.unit: StockUnit | ''`. The Item details
+    Add / Edit dialog has a Kgs | Pcs switch in one row with Wholesale price and Retail price, after them (the shared `.switch` from styles.scss, as
+    in the stock item dialog), Kgs by default: a new item, and an item still stored with `""` (saving it
+    stores `kg` unless Pcs is picked). The Item details table shows a Unit column after Name (Kgs / Pcs, — when
+    not set).
+
+### Timeline object
+
+`timeline` holds one object per time this item was bought in a lot (a lot may or may not contain an item).
+One item collects many objects over time, e.g. bought on 01-Jan, 15-Jan, 03-Feb.
+
+| Field | Meaning |
+| --- | --- |
+| `buyDate` | `"dd/MM/yyyy"`. Also identifies the lot: no lot id is stored. |
+| `amount` | Quantity bought, in the item's `unit`. Number. |
+| `price` | Buy price per unit: Rs per 1 kg or per 1 pc. Number. |
+| `sellPrice` | Per unit, after GST, transport, loading, unloading etc. plus 2% profit. Number. Actual sales can be above or below it. |
+| `oldStockAmount` | Free editable text for now, e.g. `"35Kgs"`, `"x+35Kgs"` (x = unknown), `"17Pcs"`. Pcs items are always counted exactly (never `x+`). |
+| `sellStory` | `[]`. Actual sales (wholesale / retail prices) go here. Structure to come. |
+
+No wholesale / retail price in the timeline object.
+
+### Drawing
+
+- Each object is a span on the bar from its `buyDate` to the next object's `buyDate`.
+- The newest object's span runs up to today (the user left today vs end of the current month open: try
+  today, look at it, adjust if they ask).
+- Only Jan-Dec of the current year is shown. Objects from earlier years stay in the file but are not shown
+  (the user will remove them some other way later), except that a span that started last year shows from
+  1 Jan to the next `buyDate` (e.g. bought 10 Dec 2026, next 5 Feb 2027: the 2027 bar shows it 1 Jan to 5 Feb).
+- Tapping a span will open a dialog with more about that lot. Content to come.
+
+## Still to decide
+
+- How timeline objects get added (a form? from the Stock details lot?).
+- `sellStory` structure.
+- What `oldStockAmount` counts (all leftover stock, or only the previous lot's leftover) and its final form.
+- Span / line colors.
+- The dialog opened by tapping a span.
+

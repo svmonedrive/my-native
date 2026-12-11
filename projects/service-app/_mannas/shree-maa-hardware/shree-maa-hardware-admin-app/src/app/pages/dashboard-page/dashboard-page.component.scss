@@ -2,38 +2,125 @@
 
 .status { margin: 0; padding: 1rem 0; text-align: center; }
 
-// Two cards side by side on a phone, more as the screen grows.
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: .75rem;
+// The table is wider than a phone: it scrolls sideways inside this box.
+.scroller { overflow-x: auto; }
+
+// Fixed layout: the 12 month columns share the width equally, so the timeline's 12 units line up with them.
+.timeline-table {
+  width: 100%;
+  min-width: 40rem;
+  table-layout: fixed;
+  // A small gap between rows, none between columns (the timeline cell spans the months anyway).
+  border-collapse: separate;
+  border-spacing: 0 .75rem;
+
+  // :where keeps this reset weaker than the cell classes below, so their padding wins.
+  :where(th, td) { padding: 0; }
 }
 
-// The whole card is one button (a big touch target); overrides the global text-button look.
-.card {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--m-divider);
-  border-left: .35rem solid var(--item-color, var(--m-divider));
-  border-radius: .75rem;
-  color: var(--m-text);
-  font-weight: 400;
-  letter-spacing: normal;
+// Stays at the left while the months scroll under it.
+.name-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 9rem;
+  background: var(--m-surface);
   text-align: left;
 }
 
-.picture {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 4 / 3;
-  background: color-mix(in srgb, currentColor 5%, transparent);
-  color: color-mix(in srgb, currentColor 40%, transparent);
+thead .name-col { padding: .5rem .75rem; }
 
-  img { width: 100%; height: 100%; object-fit: cover; }
+.months {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  padding-block: .5rem;
+  font-size: .8rem;
+  font-weight: 500;
+  text-align: center;
+  color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
-.text { padding: .6rem .75rem .75rem; font-size: .95rem; font-weight: 500; }
+// Each row drawn as one rounded card: its name cell is the left half, its timeline cell the right half.
+tbody {
+  th, td {
+    border-block: 1px solid var(--m-divider);
+    // A light tint of the item's color, mixed into the surface so it stays solid under the sticky name cell.
+    background: color-mix(in srgb, var(--item-color, var(--m-surface)) 6%, var(--m-surface));
+  }
+
+  // The item's color as a bar along the card's left edge.
+  .name-col {
+    border-left: .35rem solid var(--item-color, var(--m-divider));
+    border-radius: .75rem 0 0 .75rem;
+  }
+
+  .timeline-cell {
+    border-right: 1px solid var(--m-divider);
+    border-radius: 0 .75rem .75rem 0;
+  }
+}
+
+// The whole name cell is one button (a big touch target); overrides the global text-button look.
+.name {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: .5rem .75rem;
+  border: 0;
+  border-radius: inherit;
+  color: var(--m-text);
+  font-size: .95rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+// The month header uses this too, so the labels and the bars share the same left and right insets.
+.timeline-cell { padding-inline: .25rem .75rem; vertical-align: middle; }
+
+// Stretched to the cell's width; lines keep a 1px stroke however wide the bar gets.
+.timeline {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  border-radius: .4rem;
+
+  line { vector-effect: non-scaling-stroke; }
+}
+
+.bar { fill: color-mix(in srgb, currentColor 8%, transparent); }
+
+.month-edge { stroke: var(--m-divider); stroke-width: 1; }
+
+// While the item's file loads: the empty bar breathes.
+.timeline.loading .bar { animation: bar-loading 1.2s ease-in-out infinite alternate; }
+
+@keyframes bar-loading {
+  from { opacity: .4; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline.loading .bar { animation: none; }
+}
+
+// One lot, in the item's color; neighbouring lots alternate in strength so they can be told apart.
+// (The colors are a first try: still to be decided, see NOTES.md.)
+.span { fill: color-mix(in srgb, var(--item-color, var(--m-primary)) 45%, transparent); }
+.span.odd { fill: color-mix(in srgb, var(--item-color, var(--m-primary)) 28%, transparent); }
+
+// Where a lot bought this year starts: a 2px line in the item's full color.
+.buy-line { stroke: var(--item-color, var(--m-primary)); stroke-width: 2; }
+
+// A row whose item file could not be read, in place of its bar (same height).
+.row-error {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  font-size: .8rem;
+  color: var(--m-danger);
+
+  button { min-height: 2.25rem; }
+}
