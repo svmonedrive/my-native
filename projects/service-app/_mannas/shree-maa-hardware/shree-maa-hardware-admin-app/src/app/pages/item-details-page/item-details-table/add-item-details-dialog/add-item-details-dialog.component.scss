@@ -1,10 +1,13 @@
 form { display: flex; flex-direction: column; gap: 1.5rem; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.field { display: flex; flex-direction: column; gap: .35rem; }
+// Six columns so a row holds two halves (a .field) or three thirds (.field.third: the prices and the unit).
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
+.field { display: flex; flex-direction: column; gap: .35rem; grid-column: span 3; }
+.field.third { grid-column: span 2; }
 .field.wide { grid-column: 1 / -1; }
 input { width: 100%; }
 .actions { display: flex; justify-content: flex-end; gap: .75rem; }
-@media (max-width: 36rem) { .grid { grid-template-columns: 1fr; } }
+// Phone: one field per row.
+@media (max-width: 36rem) { .grid .field { grid-column: 1 / -1; } }
 .color-row { display: flex; align-items: center; gap: .5rem; }
 .color-row input[type='color'] { flex: none; width: 3rem; height: 3rem; padding: .25rem; cursor: pointer; }
 .image-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }

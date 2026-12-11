@@ -8,6 +8,7 @@ import { ConfirmDialogService, EventBroadcastService, ProgressBarComponent, toas
 import { openDialog } from '../../../dialog-config';
 import { SaveStatusService } from '../../../github/save-status.service';
 import { LotPrice, LatestLotPriceService } from '../../../stock/latest-lot-price.service';
+import { STOCK_UNITS } from '../../../stock/stock-item';
 import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredItem, imageSrc, samePrice } from './add-item-details-dialog';
 
 @Component({
@@ -49,8 +50,10 @@ export class ItemDetailsTableComponent {
   private readonly dialog = inject(Dialog);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
-  protected readonly columns = ['index', 'id', 'name_en', 'price', 'wholesalePrice', 'retailPrice', 'tags', 'image', 'actions'];
+  protected readonly columns = ['index', 'id', 'name_en', 'unit', 'price', 'wholesalePrice', 'retailPrice', 'tags', 'image', 'actions'];
   protected readonly imageSrc = imageSrc;
+  /** Kgs / Pcs, or a dash while the item has no unit yet. */
+  protected readonly unitLabel = (unit: StoredItem['unit']) => STOCK_UNITS.find((u) => u.value === unit)?.label ?? '—';
   protected readonly trackById = (_: number, item: StoredItem) => item.id;
 
   /**
@@ -112,6 +115,7 @@ export class ItemDetailsTableComponent {
 
   protected openEditDialog(item: StoredItem) {
     const data: ItemDetails = {
+      unit: item.unit || 'kg',
       id: item.id,
       nameEn: item.name_en,
       nameBn: item.name_bn,

@@ -4,6 +4,7 @@ import { EventBroadcastService, toast } from 'a-common-lib';
 import { GithubApiService, saveErrorMessage } from '../../../../github/github-api.service';
 import { SaveStatusService } from '../../../../github/save-status.service';
 import { IMAGE_DIR, dataApiUrl, dataRawUrl } from '../../../../stock/stock.config';
+import { StockUnit } from '../../../../stock/stock-item';
 import { ItemDetails } from './add-item-details-dialog.component';
 
 /** Item details live in one file next to the lots folder: a list of items in display order (an item's id never changes). */
@@ -19,6 +20,8 @@ export interface StoredItem {
   color_code: string;
   /** Path of the picture file relative to the shop folder (`images/<id>.jpg`), or empty. */
   image: string;
+  /** How the item is counted, fixed for life: `kg` (weighed) or `pc` (counted); empty until it is set. */
+  unit: StockUnit | '';
   /** The item's price now; 0 until one is set. */
   newPrice: number;
   /** The price before the new one; 0 until there is one. */
@@ -45,7 +48,7 @@ function readItems(raw: unknown): StoredItem[] {
   return raw as StoredItem[];
 }
 
-/** The dialog sets the wholesale and retail prices; the new and old prices it leaves alone (a new item starts at 0). */
+/** The dialog sets the unit and the wholesale and retail prices; the new and old prices it leaves alone (a new item starts at 0). */
 const toStored = (d: ItemDetails, image: string, old: StoredItem | undefined): StoredItem => ({
   id: d.id,
   name_en: d.nameEn,
@@ -53,6 +56,7 @@ const toStored = (d: ItemDetails, image: string, old: StoredItem | undefined): S
   tags: d.tags,
   color_code: d.colorCode,
   image,
+  unit: d.unit,
   newPrice: old?.newPrice ?? 0,
   oldPrice: old?.oldPrice ?? 0,
   retailPrice: d.retailPrice,

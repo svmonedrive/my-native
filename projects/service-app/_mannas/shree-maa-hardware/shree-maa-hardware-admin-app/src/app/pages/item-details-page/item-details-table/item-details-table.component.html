@@ -48,6 +48,10 @@
           }
         </td>
       </ng-container>
+      <ng-container cdkColumnDef="unit">
+        <th cdk-header-cell *cdkHeaderCellDef class="fit">Unit</th>
+        <td cdk-cell *cdkCellDef="let item" class="fit">{{ unitLabel(item.unit) }}</td>
+      </ng-container>
       <ng-container cdkColumnDef="tags">
         <th cdk-header-cell *cdkHeaderCellDef>Tags</th>
         <td cdk-cell *cdkCellDef="let item">

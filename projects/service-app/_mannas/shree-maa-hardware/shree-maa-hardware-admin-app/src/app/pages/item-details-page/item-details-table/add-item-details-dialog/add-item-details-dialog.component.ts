@@ -3,6 +3,7 @@ import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, readonly, required } from '@angular/forms/signals';
 
+import { STOCK_UNITS, StockUnit } from '../../../../stock/stock-item';
 import { imageSrc } from './item-details.service';
 
 /**
@@ -10,6 +11,8 @@ import { imageSrc } from './item-details.service';
  * (ItemDetailsService uploads it as a file), or empty.
  */
 export interface ItemDetails {
+  /** Kgs by default (also for an item saved before units existed). */
+  unit: StockUnit;
   id: string;
   nameEn: string;
   nameBn: string;
@@ -41,7 +44,10 @@ export class AddItemDetailsDialogComponent {
   private readonly data = inject<ItemDetails | null>(DIALOG_DATA, { optional: true });
 
   protected readonly editing = !!this.data;
-  protected readonly model = signal<ItemDetails>(this.data ?? { id: '', nameEn: '', nameBn: '', wholesalePrice: 0, retailPrice: 0, tags: [], colorCode: '', image: '' });
+  protected readonly units = STOCK_UNITS;
+  protected readonly model = signal<ItemDetails>(
+    this.data ?? { unit: 'kg', id: '', nameEn: '', nameBn: '', wholesalePrice: 0, retailPrice: 0, tags: [], colorCode: '', image: '' },
+  );
   /** Text typed in the tag box, not yet added as a tag. */
   protected readonly tagDraft = signal('');
   protected readonly preview = computed(() => imageSrc(this.model().image));
@@ -78,6 +84,15 @@ export class AddItemDetailsDialogComponent {
       },
     },
   );
+
+  protected setUnit(unit: StockUnit) {
+    this.model.update((m) => ({ ...m, unit }));
+  }
+
+  /** Space on the focused switch: Kgs <-> Pcs. */
+  protected toggleUnit() {
+    this.setUnit(this.model().unit === 'kg' ? 'pc' : 'kg');
+  }
 
   protected setTagDraft(event: Event) {
     this.tagDraft.set((event.target as HTMLInputElement).value);

@@ -4,17 +4,12 @@ import { CdkMenuModule } from '@angular/cdk/menu';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
 
-import { StockUnit } from '../../../../stock/stock-item';
+import { STOCK_UNITS, StockUnit } from '../../../../stock/stock-item';
 import { StockService } from '../../../../stock/stock.service';
 import { ItemDetailsService, StoredItem } from '../../../item-details-page/item-details-table/add-item-details-dialog';
 
 /** What the dialog returns: the picked item (id + its English name, kept as a fallback) and the row's figures. */
 export type NewItem = { itemId: string; name: string; quantity: number; unit: StockUnit; price: number; giAdded: boolean; gstAdded: boolean };
-
-const UNITS: { value: StockUnit; label: string }[] = [
-  { value: 'kg', label: 'Kgs' },
-  { value: 'pc', label: 'Pcs' },
-];
 
 const emptyItem = (): NewItem => ({ itemId: '', name: '', quantity: 0, unit: 'kg', price: 0, giAdded: true, gstAdded: false });
 
@@ -39,7 +34,7 @@ export class AddStockItemDialogComponent {
     const m = this.model();
     return this.details.find(m.itemId)?.name_en ?? m.name;
   });
-  protected readonly units = UNITS;
+  protected readonly units = STOCK_UNITS;
   protected readonly yesNo = [
     { value: true, label: 'Yes' },
     { value: false, label: 'No' },

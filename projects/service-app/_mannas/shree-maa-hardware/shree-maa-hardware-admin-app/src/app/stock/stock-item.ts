@@ -1,5 +1,11 @@
 export type StockUnit = 'pc' | 'kg';
 
+/** The units in the order the Kgs | Pcs switches show them. */
+export const STOCK_UNITS: { value: StockUnit; label: string }[] = [
+  { value: 'kg', label: 'Kgs' },
+  { value: 'pc', label: 'Pcs' },
+];
+
 export interface StockItem {
   /**
    * Id of the item in items/0_item-index.json (fixed for life); its names, tags and picture are looked up from there.
