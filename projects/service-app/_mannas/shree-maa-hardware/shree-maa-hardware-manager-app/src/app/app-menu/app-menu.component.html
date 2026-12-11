@@ -27,11 +27,24 @@
   </div>
   <div class="menu-row">
     <lib-preferences />
-    <button type="button" class="upload" [class.on]="uploadMode.on()" role="menuitemcheckbox"
-      [attr.aria-checked]="uploadMode.on()" aria-label="Upload" title="Upload" (click)="uploadMode.toggle()">
+    <button type="button" class="toggle" [class.on]="toggles.upload()" role="menuitemcheckbox"
+      [attr.aria-checked]="toggles.upload()" aria-label="Upload" title="Upload"
+      (click)="toggles.upload.set(!toggles.upload())">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor"
         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+      </svg>
+    </button>
+    <!-- Show / hide the "+ Create order" button: a plus while it shows, a struck-through plus while hidden. -->
+    <button type="button" class="toggle" [class.on]="toggles.createOrder()" role="menuitemcheckbox"
+      [attr.aria-checked]="toggles.createOrder()" aria-label="Create order button" title="Create order button"
+      (click)="toggles.createOrder.set(!toggles.createOrder())">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14" />
+        @if (!toggles.createOrder()) {
+        <path d="M5 19L19 5" />
+        }
       </svg>
     </button>
   </div>

@@ -2,13 +2,13 @@ import { Component, Injector, computed, inject, output, signal } from '@angular/
 import { AuthService, PreferencesComponent } from 'a-common-lib';
 import { GithubTokenService } from '../services/github-token';
 import { ItemsService } from '../services/items';
-import { UploadModeService } from '../services/upload-mode';
+import { MenuTogglesService } from '../services/menu-toggles';
 
 /**
  * The app has no header bar: a round 44px button floats at the top-right of the screen showing the signed-in
  * Google user's photo (their name's first letter if there is no photo or it fails to load, ⋮ if there is no
  * name either). Tapping it opens a little menu: the user's name and email, the GitHub API calls left this hour
- * (item list / prices), the light/dark + language picker with an Upload icon button beside it, Token (GitHub token dialog) and Sign out. Tapping outside, the button again or Escape closes it.
+ * (item list / prices), the light/dark + language picker with the Upload and Create order toggles beside it, Token (GitHub token dialog) and Sign out. Tapping outside, the button again or Escape closes it.
  */
 @Component({
   selector: 'app-menu',
@@ -28,8 +28,8 @@ export class AppMenuComponent {
   protected readonly github = inject(GithubTokenService);
 
   protected readonly open = signal(false);
-  /** The Upload toggle: off (transparent) or on (green); while on, completed orders show an upload button. */
-  protected readonly uploadMode = inject(UploadModeService);
+  /** The Upload and Create order toggles: off transparent, on green. */
+  protected readonly toggles = inject(MenuTogglesService);
   /** The photo did not load (e.g. offline): fall back to the initial. */
   protected readonly photoFailed = signal(false);
 

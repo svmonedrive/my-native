@@ -1,1 +1,4 @@
+<!-- Hidden while the ⋮ menu's Create order toggle is off. -->
+@if (toggles.createOrder()) {
 <button type="button" class="fab" (click)="open()"><span class="plus" aria-hidden="true">+</span>Create order</button>
+}

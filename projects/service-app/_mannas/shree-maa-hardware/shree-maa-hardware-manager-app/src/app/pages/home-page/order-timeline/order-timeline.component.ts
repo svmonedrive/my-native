@@ -3,7 +3,7 @@ import { Component, LOCALE_ID, computed, inject, output } from '@angular/core';
 import { DATE_FORMATS, DayGroup, Order, ORDER_STATUS_LABEL } from '../home-page';
 import { OrdersService } from '../../../services/orders';
 import { PriceDraftsService } from '../../../services/price-drafts';
-import { UploadModeService } from '../../../services/upload-mode';
+import { MenuTogglesService } from '../../../services/menu-toggles';
 
 /**
  * Every order, pending and completed, as one timeline by the time it was
@@ -29,7 +29,7 @@ export class OrderTimelineComponent {
   /** Which orders are paused (Draft). */
   protected readonly drafts = inject(PriceDraftsService);
   /** While on, completed orders show an upload button. */
-  protected readonly uploadMode = inject(UploadModeService);
+  protected readonly toggles = inject(MenuTogglesService);
 
   protected readonly statusLabel = ORDER_STATUS_LABEL;
 

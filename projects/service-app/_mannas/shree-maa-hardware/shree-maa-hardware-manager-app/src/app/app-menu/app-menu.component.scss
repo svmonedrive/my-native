@@ -80,14 +80,14 @@
   overflow-wrap: anywhere;
 }
 
-/* The light/dark + language picker with the Upload button beside it, drawn like the picker's own buttons. */
+/* The light/dark + language picker with the Upload and Create order toggles beside it, drawn like the picker's own buttons. */
 .menu-row {
   display: flex;
   gap: 0.5rem;
   align-items: stretch;
 }
 
-.upload {
+.toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
