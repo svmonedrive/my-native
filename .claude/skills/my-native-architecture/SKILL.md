@@ -104,6 +104,7 @@ Never hand-create apps; run the script (it refuses to overwrite).
 ## 9. Conventions (from the user)
 
 - Components: separate `.ts`, `.html`, `.scss` files; no inline `template`/`styles`.
+- Data code: **service -> directive -> component** pattern for all NEW code (user, 2026-12-12): the service makes the API call and returns an Observable; a directive (on an `<ng-container>`, `exportAs`) calls it when its `payload` input arrives, shapes the data, exposes only public signals and emits success / failure outputs; the component only wires directives in its template. Existing code is converted only in the small parts the user names, never in a sweep. Details and a sketch: `service-directive-component.md` next to this file.
 - Forms: Angular signal forms (`@angular/forms/signals`: `form()`, `[formField]`, `[formRoot]`), not reactive/template-driven.
 - New private/host-specific stuff stays in its own app; do not put app-specific texts or lists into `a-common-lib`.
 - Commit/push only when the user asks. Commit messages end with the attribution line the harness gives.

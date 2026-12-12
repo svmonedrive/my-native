@@ -87,7 +87,10 @@ No wholesale / retail price in the timeline object.
 
 ## Still to decide
 
-- How timeline objects get added (a form? from the Stock details lot?).
+- How timeline objects get added. Direction (user, 2026-12-12): the green Update (upload) button on each row of the
+  Stock details table (no click handler yet) will add that lot row to the item file's timeline (buyDate from the lot,
+  amount = quantity, price, sellPrice). Details still to come. Build it in the service -> directive -> component
+  pattern (architecture skill, `service-directive-component.md`).
 - `sellStory` structure.
 - What `oldStockAmount` counts (all leftover stock, or only the previous lot's leftover) and its final form.
 - Span / line colors.
