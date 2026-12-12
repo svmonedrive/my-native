@@ -1,8 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { EventBroadcastService, toast } from 'a-common-lib';
 
-import { GithubApiService, saveErrorMessage } from '../../github/github-api.service';
-import { SaveStatusService } from '../../github/save-status.service';
+import { GithubApiService, saveErrorMessage, SaveStatusService } from '../../github-services';
 import { dataApiUrl } from '../../stock/stock.config';
 
 /** The client's item groups: one file next to items/0_item-index.json, a list of groups in display order. */

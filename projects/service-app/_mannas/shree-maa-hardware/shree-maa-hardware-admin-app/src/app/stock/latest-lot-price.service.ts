@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { EventBroadcastService, toast } from 'a-common-lib';
 
-import { GithubApiService } from '../github/github-api.service';
+import { GithubApiService } from '../github-services';
 import { LotFile, toEntries } from './lot-types';
 import { StockUnit } from './stock-item';
 import { LOT_INDEX_NAME, lotApiUrl } from './stock.config';

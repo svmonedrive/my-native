@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import { GithubApiService } from '../../../github/github-api.service';
+import { GithubApiService } from '../../../github-services';
 import { itemFileApiUrl } from '../../../stock/stock.config';
 import { TimelineEntry } from '../timeline';
 

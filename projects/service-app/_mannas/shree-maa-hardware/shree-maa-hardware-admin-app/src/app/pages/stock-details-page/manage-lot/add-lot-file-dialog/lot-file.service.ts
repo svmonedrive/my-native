@@ -1,8 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { EventBroadcastService, toast } from 'a-common-lib';
 
-import { GithubApiService, saveErrorMessage, statusOf } from '../../../../github/github-api.service';
-import { SaveStatusService } from '../../../../github/save-status.service';
+import { GithubApiService, saveErrorMessage, SaveStatusService, statusOf } from '../../../../github-services';
 import { LotFile, toEntries } from '../../../../stock/lot-types';
 import { NewLot } from '../../../../stock/new-lot';
 import { StockService } from '../../../../stock/stock.service';

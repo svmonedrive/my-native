@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, defer } from 'rxjs';
 
-import { GithubApiService, PutResult } from '../../github/github-api.service';
+import { GithubApiService, PutResult } from '../../github-services';
 import { ItemFile } from '../../pages/dashboard-page/item-file-dialog';
 import { itemFileApiUrl } from '../../stock/stock.config';
 

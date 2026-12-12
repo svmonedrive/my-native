@@ -6,7 +6,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ConfirmDialogService, EventBroadcastService, ProgressBarComponent, toast } from 'a-common-lib';
 
 import { openDialog } from '../../../dialog-config';
-import { SaveStatusService } from '../../../github/save-status.service';
+import { SaveStatusService } from '../../../github-services';
 import { LotPrice, LatestLotPriceService } from '../../../stock/latest-lot-price.service';
 import { STOCK_UNITS } from '../../../stock/stock-item';
 import { ItemDetails, AddItemDetailsDialogComponent, ItemDetailsService, StoredItem, imageSrc, samePrice } from './add-item-details-dialog';

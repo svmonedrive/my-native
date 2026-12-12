@@ -2,7 +2,7 @@ import { Directive, computed, effect, input, output, signal, untracked } from '@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, concatMap, map, of, switchMap, tap } from 'rxjs';
 
-import { saveErrorMessage } from '../../github/github-api.service';
+import { saveErrorMessage } from '../../github-services';
 import { ItemFile } from '../../pages/dashboard-page/item-file-dialog';
 import { TimelineEntry } from '../../pages/dashboard-page/timeline';
 import { UpdateTimelinePushPayload, UpdateTimelinePushResult, byBuyDate } from './update-timeline-push';

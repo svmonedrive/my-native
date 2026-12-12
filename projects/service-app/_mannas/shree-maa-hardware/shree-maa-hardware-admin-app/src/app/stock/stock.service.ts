@@ -1,8 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { EventBroadcastService, toast } from 'a-common-lib';
 
-import { GithubApiService, saveErrorMessage, statusOf } from '../github/github-api.service';
-import { SaveStatusService } from '../github/save-status.service';
+import { GithubApiService, saveErrorMessage, SaveStatusService, statusOf } from '../github-services';
 import { ItemDetailsService } from '../pages/item-details-page/item-details-table/add-item-details-dialog/item-details.service';
 import { ItemCostBreakdown, SellPriceService } from '../pages/stock-details-page/stock-table/sell-price';
 import { LotFile, toEntries } from './lot-types';

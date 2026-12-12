@@ -4,8 +4,7 @@ import { Component, inject } from '@angular/core';
 
 import { openDialog } from '../dialog-config';
 import { TokenDialogComponent } from './token-dialog';
-import { GithubApiService } from '../github/github-api.service';
-import { SaveStatusService } from '../github/save-status.service';
+import { GithubApiService, SaveStatusService } from '../github-services';
 import { StockService } from '../stock/stock.service';
 
 @Component({

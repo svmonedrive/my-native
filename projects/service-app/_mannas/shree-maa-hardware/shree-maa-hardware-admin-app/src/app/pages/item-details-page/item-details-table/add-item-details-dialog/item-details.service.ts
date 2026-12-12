@@ -1,8 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { EventBroadcastService, toast } from 'a-common-lib';
 
-import { GithubApiService, saveErrorMessage } from '../../../../github/github-api.service';
-import { SaveStatusService } from '../../../../github/save-status.service';
+import { GithubApiService, saveErrorMessage, SaveStatusService } from '../../../../github-services';
 import { IMAGE_DIR, dataApiUrl, dataRawUrl } from '../../../../stock/stock.config';
 import { StockUnit } from '../../../../stock/stock-item';
 import { ItemDetails } from './add-item-details-dialog.component';

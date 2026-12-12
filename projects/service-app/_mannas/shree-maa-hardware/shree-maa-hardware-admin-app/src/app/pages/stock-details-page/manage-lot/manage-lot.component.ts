@@ -5,8 +5,7 @@ import { Component, computed, inject } from '@angular/core';
 import { AccordionComponent, ConfirmDialogService } from 'a-common-lib';
 
 import { openDialog } from '../../../dialog-config';
-import { GithubApiService } from '../../../github/github-api.service';
-import { SaveStatusService } from '../../../github/save-status.service';
+import { GithubApiService, SaveStatusService } from '../../../github-services';
 import { NewLot } from '../../../stock/new-lot';
 import { StockService } from '../../../stock/stock.service';
 import { AddLotFileDialogComponent, LotFileService } from './add-lot-file-dialog';

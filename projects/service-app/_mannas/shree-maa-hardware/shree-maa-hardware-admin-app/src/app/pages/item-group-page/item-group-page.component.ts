@@ -4,7 +4,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ConfirmDialogService, ProgressBarComponent } from 'a-common-lib';
 
 import { openDialog } from '../../dialog-config';
-import { SaveStatusService } from '../../github/save-status.service';
+import { SaveStatusService } from '../../github-services';
 import { ItemDetailsService, StoredItem } from '../item-details-page/item-details-table/add-item-details-dialog';
 import { ItemGroupDialogComponent, ItemGroupDialogData } from './item-group-dialog';
 import { ItemGroup, ItemGroupService, rowCountLabel } from './item-group.service';

@@ -2,7 +2,7 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, inject, signal } from '@angular/core';
 
-import { GithubApiService } from '../../github/github-api.service';
+import { GithubApiService } from '../../github-services';
 
 @Component({
   selector: 'app-token-dialog',

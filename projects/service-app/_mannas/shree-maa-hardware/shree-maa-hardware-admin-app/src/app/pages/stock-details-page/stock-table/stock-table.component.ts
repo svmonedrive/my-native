@@ -5,7 +5,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ConfirmDialogService, EventBroadcastService, ProgressBarComponent, toast } from 'a-common-lib';
 
 import { UpdateTimelinePushDirective, UpdateTimelinePushPayload, UpdateTimelinePushResult } from '../../../directives';
-import { SaveStatusService } from '../../../github/save-status.service';
+import { SaveStatusService } from '../../../github-services';
 import { openDialog } from '../../../dialog-config';
 import { parseAppDate } from '../../../date-format';
 import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
