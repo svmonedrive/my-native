@@ -19,9 +19,11 @@ one at a time; convert only what they name.
 - Has one input signal named **`payload`**. Most calls (GET, POST, PUT) run when `payload` arrives or
   changes: an `effect` (or a reactive helper) on `payload()` makes the call. A new payload object starts a
   new call, even with the same values.
-- Exposes **only public signals** (read-only from outside), e.g. the data, `loading`, `error`. On success it
-  sets the data signals.
-- Emits **output signals** on success and on failure (e.g. `loaded`, `saved`, `failed`).
+- Exposes **only public signals** (read-only from outside), e.g. the data and `error`. On success it sets the
+  data signals. It **always** has a public `apiProgress` signal (true while any of its API calls runs), so the
+  host component can show a progress bar (user, 2026-12-12).
+- Emits **output signals** on success and on failure, named `successEvent` and `errorEvent` (user,
+  2026-12-12); use other names only for extra outputs beyond those two.
 - Exported under a name (`exportAs`), so a template can read its signals.
 - Selector is an attribute, used on an `<ng-container>`.
 
@@ -32,12 +34,58 @@ one at a time; convert only what they name.
   reference (`#name="exportAsName"`).
 - No API calls and no data shaping in the component class.
 
+## Where the files go
+
+One folder per directive under the app's `src/app/directives/`, named after the job, holding the directive and its
+own service with the same name, plus an `index.ts`: e.g. Shree Maa admin
+`directives/update-timeline-push/update-timeline-push.directive.ts` + `update-timeline-push.service.ts` (user,
+2026-12-12). Each directive has its own service, even when two services make similar calls.
+The folder also has a **meta file** named after the folder, `<folder-name>.ts` (e.g. `update-timeline-push.ts`),
+holding the folder's interfaces, types and constants (payload / result types, url helpers, small pure helpers,
+error classes); the directive and the service import them from it, and `index.ts` re-exports it (user,
+2026-12-12).
+
+## Directive file layout
+
+The `@Directive` decorator has one property per line (user, 2026-12-12):
+
+```ts
+@Directive({
+  selector: '[appUpdateTimelinePush]',
+  exportAs: 'updateTimelinePush'
+})
+```
+
+The class members always come in this order (user, 2026-12-12), groups separated by a blank line (no
+heading comments):
+
+1. **Input signal**: `payload` (and any other `input()`).
+2. **Output signals**: `successEvent` and `errorEvent`.
+3. **Public signals**: everything the host component reads through the template reference, always including
+   `apiProgress`.
+4. **Private properties**: the writable signals behind the public ones (`_name`), subjects, other state.
+5. **Constructor**, injecting the service as a constructor parameter
+   (`constructor(private readonly api: XService)`); its body holds the `effect`s (and the subscriptions they feed).
+6. **Public methods**, if any.
+7. **Private methods**.
+
+Because the public signals come before the private ones they read, write them as
+`readonly name = computed(() => this._name())`, not `this._name.asReadonly()`: class fields are set up top to
+bottom, so `asReadonly()` there would read a field that does not exist yet; `computed` reads it only when used.
+Reference: `directives/update-timeline-push/update-timeline-push.directive.ts` in the Shree Maa admin app.
+
+## Comments
+
+No small comments that only repeat a name: no group headings like `// Input signal` / `// Output signals`, no
+`/** ... */` on a simple property such as `apiProgress` or `error`. Names must say what a thing is. Write a
+comment only for a critical block: logic that is not obvious, a rule behind it, a trap (user, 2026-12-12).
+
 ## Sketch
 
 ```ts
-// item-file.api.service.ts: the API call, an Observable
+// item-file.service.ts: the API call, an Observable
 @Injectable({ providedIn: 'root' })
-export class ItemFileApiService {
+export class ItemFileService {
   private readonly http = inject(HttpClient);
   getItemFile(id: string): Observable<ItemFile> { /* http.get(...) */ }
 }
@@ -45,21 +93,26 @@ export class ItemFileApiService {
 
 ```ts
 // item-file.directive.ts: call, shape, expose signals, emit outputs
-@Directive({ selector: '[appItemFile]', exportAs: 'itemFile' })
+@Directive({
+  selector: '[appItemFile]',
+  exportAs: 'itemFile'
+})
 export class ItemFileDirective {
-  private readonly api = inject(ItemFileApiService);
-  private readonly destroyRef = inject(DestroyRef);
-
   readonly payload = input<{ id: string } | null>(null);
-  readonly loaded = output<TimelineSpan[]>();
-  readonly failed = output<unknown>();
 
+  readonly successEvent = output<TimelineSpan[]>();
+  readonly errorEvent = output<unknown>();
+
+  readonly apiProgress = computed(() => this._apiProgress());
+  readonly spans = computed(() => this._spans());
+
+  private readonly _apiProgress = signal(false);
   private readonly _spans = signal<TimelineSpan[]>([]);
-  private readonly _loading = signal(false);
-  readonly spans = this._spans.asReadonly();
-  readonly loading = this._loading.asReadonly();
 
-  constructor() {
+  constructor(
+    private readonly api: ItemFileService,
+    private readonly destroyRef: DestroyRef,
+  ) {
     effect(() => {
       const p = this.payload();
       if (!p) return;
@@ -68,17 +121,17 @@ export class ItemFileDirective {
   }
 
   private fetch(id: string) {
-    this._loading.set(true);
+    this._apiProgress.set(true);
     this.api.getItemFile(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (file) => {
         const spans = /* transform file.timeline into spans */;
         this._spans.set(spans);
-        this._loading.set(false);
-        this.loaded.emit(spans);
+        this._apiProgress.set(false);
+        this.successEvent.emit(spans);
       },
       error: (e) => {
-        this._loading.set(false);
-        this.failed.emit(e);
+        this._apiProgress.set(false);
+        this.errorEvent.emit(e);
       },
     });
   }
@@ -87,8 +140,9 @@ export class ItemFileDirective {
 
 ```html
 <!-- component.html: only wiring -->
-<ng-container appItemFile #file="itemFile" [payload]="{ id: item.id }" (failed)="onFailed($event)" />
-@if (file.loading()) { … } @else { @for (span of file.spans(); track $index) { … } }
+<ng-container appItemFile #file="itemFile" [payload]="{ id: item.id }" (errorEvent)="onError($event)" />
+<lib-progress-bar [active]="file.apiProgress()" />
+@if (file.apiProgress()) { … } @else { @for (span of file.spans(); track $index) { … } }
 ```
 
 The sketch shows the shape, not fixed names. A payload written as an object literal in the template is a new
