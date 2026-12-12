@@ -10,8 +10,8 @@ import { UpdateTimelinePushService } from './update-timeline-push.service';
 
 /**
  * Adds a lot to an item's timeline (items/<id>.json) each time a `payload` arrives. The buyDate identifies the
- * lot: a timeline entry with the same buyDate is replaced (pushing a lot again updates it), else the entry is
- * added; the timeline is kept oldest first. A missing item file is created as `{ id, timeline }`.
+ * lot: a timeline entry with the same buyDate is replaced (pushing a lot again updates it, keeping its sellStory
+ * and, unless the new entry has one, its oldStockAmount), else the entry is added; the timeline is kept oldest first. A missing item file is created as `{ id, timeline }`.
  * The file is read fresh before every write. Payloads are written one after another, never at the same time.
  *
  * Use on an <ng-container>:
@@ -55,14 +55,20 @@ export class UpdateTimelinePushDirective {
     this._error.set('');
     return this.api.getItemFile(p.itemId).pipe(
       map((file) => {
-        const timeline = (file?.data.timeline ?? []).filter((e) => e.buyDate !== p.entry.buyDate);
-        const next: ItemFile = { id: p.itemId, timeline: [...timeline, p.entry].sort(byBuyDate) };
-        return { next, sha: file?.sha ?? null };
+        const timeline = file?.data.timeline ?? [];
+        // Pushing a lot again must not lose what was added to it since: its sales, and an old stock typed in.
+        const old = timeline.find((e) => e.buyDate === p.entry.buyDate);
+        const entry: TimelineEntry = old
+          ? { ...p.entry, oldStockAmount: p.entry.oldStockAmount || old.oldStockAmount, sellStory: old.sellStory ?? [] }
+          : p.entry;
+        const others = timeline.filter((e) => e.buyDate !== p.entry.buyDate);
+        const next: ItemFile = { id: p.itemId, timeline: [...others, entry].sort(byBuyDate) };
+        return { entry, next, sha: file?.sha ?? null };
       }),
-      switchMap(({ next, sha }) =>
+      switchMap(({ entry, next, sha }) =>
         this.api
           .putItemFile(next, `Push lot ${p.entry.buyDate} to ${p.itemId} timeline`, sha)
-          .pipe(map((res) => ({ itemId: p.itemId, timeline: next.timeline, commitUrl: res.commitUrl }))),
+          .pipe(map((res) => ({ itemId: p.itemId, entry, timeline: next.timeline, commitUrl: res.commitUrl }))),
       ),
       tap((result) => {
         this._timeline.set(result.timeline);

@@ -8,6 +8,8 @@ export const LOT_DIR = `${DATA_DIR}/lots`;
 export const IMAGE_DIR = 'images';
 /** Contents API url of a file under DATA_DIR. */
 export const dataApiUrl = (path: string) => `https://api.github.com/repos/${STOCK_REPO}/contents/${DATA_DIR}/${path}`;
+/** Contents API url of an item's own file, items/<id>.json. */
+export const itemFileApiUrl = (itemId: string) => dataApiUrl(`items/${encodeURIComponent(itemId)}.json`);
 /** Public url of a file under DATA_DIR (for <img>); the repo is public, so no token is needed. */
 export const dataRawUrl = (path: string) => `https://raw.githubusercontent.com/${STOCK_REPO}/${STOCK_BRANCH}/${DATA_DIR}/${path}`;
 /** The index file (lot-index.json) is an array of { fileName, info }, one per lot file. */

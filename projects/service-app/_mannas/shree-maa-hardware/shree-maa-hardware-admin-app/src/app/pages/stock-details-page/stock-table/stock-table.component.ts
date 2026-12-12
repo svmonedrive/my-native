@@ -2,10 +2,12 @@ import { Dialog } from '@angular/cdk/dialog';
 import { CdkTableModule } from '@angular/cdk/table';
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { ConfirmDialogService, ProgressBarComponent } from 'a-common-lib';
+import { ConfirmDialogService, EventBroadcastService, ProgressBarComponent, toast } from 'a-common-lib';
 
+import { UpdateTimelinePushDirective, UpdateTimelinePushPayload, UpdateTimelinePushResult } from '../../../directives';
 import { SaveStatusService } from '../../../github/save-status.service';
 import { openDialog } from '../../../dialog-config';
+import { parseAppDate } from '../../../date-format';
 import { AddStockItemDialogComponent, NewItem } from './add-stock-item-dialog';
 import { StockItem } from '../../../stock/stock-item';
 import { StockService } from '../../../stock/stock.service';
@@ -29,7 +31,7 @@ const BREAKDOWN_COLUMNS: { key: BreakdownKey; label: string }[] = [
 
 @Component({
   selector: 'app-stock-table',
-  imports: [CdkTableModule, DecimalPipe, ProgressBarComponent],
+  imports: [CdkTableModule, DecimalPipe, ProgressBarComponent, UpdateTimelinePushDirective],
   templateUrl: './stock-table.component.html',
   styleUrl: './stock-table.component.scss',
   host: { '[class.fullscreen]': 'fullscreen()' },
@@ -91,6 +93,52 @@ export class StockTableComponent {
     return Object.fromEntries(BREAKDOWN_COLUMNS.map((c) => [c.key, all.reduce((sum, b) => sum + b[c.key], 0)]));
   });
   protected readonly trackByItemId = (_: number, item: StockItem) => item.itemId;
+
+  private readonly broadcast = inject(EventBroadcastService);
+  protected readonly pushPayload = signal<UpdateTimelinePushPayload | null>(null);
+  /** The lot's name is its buy date ("01-Dec-2026"), used as it is; null when the name is not such a date. */
+  private readonly buyDate = computed(() => {
+    const name = this.stock.selectedLot().trim();
+    return parseAppDate(name) ? name : null;
+  });
+
+  /**
+   * Why the row's lot cannot be pushed to its item's timeline yet, or null when it can: the timeline must get
+   * what is saved in the lot file, with sell prices that match the lot, and a buy date from the lot's name.
+   */
+  protected pushBlock(item: StockItem): string | null {
+    if (!this.buyDate()) return 'The lot name is not a date like 01-Dec-2026, so it has no buy date.';
+    if (this.stock.dirty() || this.stock.outdatedPrices()) return 'Save the lot first.';
+    if (this.stock.warnings().length) return 'The sell prices do not match the lot yet.';
+    if (!this.sellPrices()[item.itemId]) return 'This item has no sell price yet.';
+    return null;
+  }
+
+  protected pushToTimeline(item: StockItem) {
+    const sell = this.sellPrices()[item.itemId];
+    const buyDate = this.buyDate();
+    if (!sell || !buyDate) return;
+    this.pushPayload.set({
+      itemId: item.itemId,
+      entry: {
+        buyDate,
+        amount: item.quantity,
+        price: item.price,
+        sellPrice: Math.round(sell.sellPerUnit * 100) / 100,
+        oldStockAmount: '',
+        sellStory: [],
+      },
+    });
+  }
+
+  protected onPushed(result: UpdateTimelinePushResult) {
+    const name = this.details.find(result.itemId)?.name_en ?? result.itemId;
+    this.broadcast.next(toast('success', `Lot ${result.entry.buyDate} added to the timeline of ${name}.`));
+  }
+
+  protected onPushError(message: string) {
+    this.broadcast.next(toast('error', message));
+  }
 
   /** The item's current English name from item details; the row's saved name when the item is not there. */
   protected nameOf(item: StockItem): string {

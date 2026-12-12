@@ -2,6 +2,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 
 import { openDialog } from '../../dialog-config';
+import { MONTH_NAMES } from '../../date-format';
 import { ItemDetailsService, StoredItem } from '../item-details-page/item-details-table/add-item-details-dialog';
 import { ItemFileDialogComponent, ItemFileService } from './item-file-dialog';
 import { TimelineSpan, timelineSpans } from './timeline';
@@ -27,7 +28,7 @@ export class DashboardPageComponent {
 
   private readonly today = new Date();
   protected readonly year = this.today.getFullYear();
-  protected readonly months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  protected readonly months = MONTH_NAMES;
   /** Where one month ends and the next starts on the timeline: x = 1 to 11. */
   protected readonly monthEdges = Array.from({ length: 11 }, (_, i) => i + 1);
   /** Each item's file state, by item id. */

@@ -1,8 +1,7 @@
 // Meta file of update-timeline-pop: its interfaces, types and constants.
 import { TimelineEntry } from '../../pages/dashboard-page/timeline';
-import { dataApiUrl } from '../../stock/stock.config';
 
-/** What to pop: the lot bought on `buyDate` ("dd/MM/yyyy") from the timeline of item `itemId`. */
+/** What to pop: the lot bought on `buyDate` ("dd-MMM-yyyy") from the timeline of item `itemId`. */
 export interface UpdateTimelinePopPayload {
   itemId: string;
   buyDate: string;
@@ -14,9 +13,6 @@ export interface UpdateTimelinePopResult {
   timeline: TimelineEntry[];
   commitUrl: string;
 }
-
-/** Contents API url of an item file, items/<id>.json. */
-export const itemFileUrl = (itemId: string) => dataApiUrl(`items/${encodeURIComponent(itemId)}.json`);
 
 /** The item file or the lot is not there: nothing to pop. */
 export class NothingToPopError extends Error {}

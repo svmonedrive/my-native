@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 
 import { GithubApiService } from '../../../github/github-api.service';
-import { dataApiUrl } from '../../../stock/stock.config';
+import { itemFileApiUrl } from '../../../stock/stock.config';
 import { TimelineEntry } from '../timeline';
 
 /**
@@ -20,7 +20,7 @@ export class ItemFileService {
 
   /** The item's file, or null when it does not exist. */
   async get(id: string): Promise<ItemFile | null> {
-    const file = await this.github.getJson<ItemFile>(dataApiUrl(`items/${encodeURIComponent(id)}.json`));
+    const file = await this.github.getJson<ItemFile>(itemFileApiUrl(id));
     return file?.data ?? null;
   }
 }

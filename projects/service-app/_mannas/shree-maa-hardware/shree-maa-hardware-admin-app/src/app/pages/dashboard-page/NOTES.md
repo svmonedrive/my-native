@@ -25,7 +25,7 @@ Data lives in the data repo `svmonedrive/mannas-one-app-data`, folder `shree-maa
   or failed ("Could not load items/<id>.json" + Try again, in place of the bar, for that row only).
   A missing item file or one without `timeline` = empty bar. The item dialog still reads its file itself (fresh).
   A GraphQL batch read (all files in one call) is the fallback if this ever feels slow.
-- `timeline.ts`: `TimelineEntry` type, `parseBuyDate` (strict "dd/MM/yyyy", real dates only),
+- `timeline.ts`: `TimelineEntry` type (dates parsed with `parseAppDate` from `src/app/date-format.ts`),
   `timelineX(date)` (month index + (day - 1) / days in month), `timelineSpans(entries, year, today)`
   (sorts by buyDate, each span to the next buyDate, the newest to the end of today, clipped to the year;
   bad buyDates skipped).
@@ -38,7 +38,8 @@ Data lives in the data repo `svmonedrive/mannas-one-app-data`, folder `shree-maa
   tags, color), then a Lots section read fresh from the item file: a table, newest first (Buy date, Amount +
   unit, Price, Sell price, Old stock), or "No lots yet" / no file yet / failed + Try again.
 
-- Test data: `10_mm_bar_local.json` holds 5 sample lots (20/11/2025 to 25/11/2026, data repo commit `c78a10a`).
+- Test data: `10_mm_bar_local.json` holds 5 sample lots (20-Nov-2025 to 25-Nov-2026, data repo commits `c78a10a`,
+  `655ef1e` (dates moved to dd-MMM-yyyy)).
   Remove them once real lots are entered.
 
 ## Decided
@@ -66,7 +67,7 @@ One item collects many objects over time, e.g. bought on 01-Jan, 15-Jan, 03-Feb.
 
 | Field | Meaning |
 | --- | --- |
-| `buyDate` | `"dd/MM/yyyy"`. Also identifies the lot: no lot id is stored. |
+| `buyDate` | `"dd-MMM-yyyy"`, e.g. `"01-Dec-2026"`: the lot's name, used as it is (the project's one date style). Also identifies the lot: no lot id is stored. |
 | `amount` | Quantity bought, in the item's `unit`. Number. |
 | `price` | Buy price per unit: Rs per 1 kg or per 1 pc. Number. |
 | `sellPrice` | Per unit, after GST, transport, loading, unloading etc. plus 2% profit. Number. Actual sales can be above or below it. |
@@ -87,17 +88,16 @@ No wholesale / retail price in the timeline object.
 
 ## Still to decide
 
-- How timeline objects get added. Direction (user, 2026-12-12): the green Update (upload) button on each row of the
-  Stock details table (no click handler yet) will add that lot row to the item file's timeline (buyDate from the lot,
-  amount = quantity, price, sellPrice). Details still to come.
-  Built (not wired to the button yet): `src/app/directives/update-timeline-push` (payload `{ itemId, entry }`:
-  replaces the entry with the same buyDate or adds it, keeps the timeline oldest first, creates a missing file as
-  `{ id, timeline }`; outputs `successEvent` / `errorEvent`) and `update-timeline-pop` (payload `{ itemId, buyDate }`: removes
-  that lot; fails when the file or the lot is not there; outputs `successEvent` / `errorEvent`). Both read the file fresh
-  before each write, write one payload at a time, expose `apiProgress` / `timeline` / `error`, show no toasts.
-  A lot file has no date field: its name is the date (`01-Dec-2026`, the new-lot dialog's default, but free
-  text), so the caller must supply buyDate. Build it in the service -> directive -> component
-  pattern (architecture skill, `service-directive-component.md`).
+- How timeline objects get added: the green Update button on each Stock details row (title / aria-label "Add this
+  lot to the item timeline") pushes that row through `directives/update-timeline-push` (built 2026-12-12):
+  buyDate = the lot name as it is (it must be a real dd-MMM-yyyy date, checked with `parseAppDate`), amount =
+  quantity, price, sellPrice = the live sell price rounded to paise, oldStockAmount "", sellStory []. Disabled,
+  with the reason as its tooltip, while the lot name is not such a date, the lot has unsaved changes or outdated
+  saved prices, its sell prices do not match the lot (warnings), or the row has no sell price. Pushing the same
+  lot again replaces its entry but keeps its sellStory and oldStockAmount. Toast on success / error; the table's
+  progress bar runs while it writes. `update-timeline-pop` (payload `{ itemId, buyDate }`) is built but not
+  used anywhere yet. Both directives: outputs `successEvent` / `errorEvent`, signals `apiProgress` / `timeline` /
+  `error`; `directives/index.ts` re-exports both.
 - `sellStory` structure.
 - What `oldStockAmount` counts (all leftover stock, or only the previous lot's leftover) and its final form.
 - Span / line colors.

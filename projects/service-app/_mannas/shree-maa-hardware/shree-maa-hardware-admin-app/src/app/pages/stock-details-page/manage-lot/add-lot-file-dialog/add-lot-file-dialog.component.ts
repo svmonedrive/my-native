@@ -2,14 +2,12 @@ import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, readonly, required } from '@angular/forms/signals';
+import { formatAppDate } from '../../../../date-format';
 import { NewLot } from '../../../../stock/new-lot';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Today as "28-Nov-2026". */
 export function todayLotName(): string {
-  const d = new Date();
-  return `${String(d.getDate()).padStart(2, '0')}-${MONTHS[d.getMonth()]}-${d.getFullYear()}`;
+  return formatAppDate(new Date());
 }
 
 /** In dialog order; the grid has two columns, so each pair below is one row. */

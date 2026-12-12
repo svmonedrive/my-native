@@ -1,6 +1,8 @@
+import { parseAppDate } from '../../date-format';
+
 /** One entry of an item file's `timeline`: this item's part of one bought lot. See NOTES.md. */
 export interface TimelineEntry {
-  /** "dd/MM/yyyy"; also identifies the lot. */
+  /** "dd-MMM-yyyy" (e.g. "01-Dec-2026", the lot's name); also identifies the lot. */
   buyDate: string;
   /** Quantity bought, in the item's unit. */
   amount: number;
@@ -23,17 +25,6 @@ export interface TimelineSpan {
   startsThisYear: boolean;
 }
 
-const BUY_DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
-
-/** "dd/MM/yyyy" as a local date, or null when it is not a real date in that form. */
-export function parseBuyDate(text: string): Date | null {
-  const m = BUY_DATE.exec(text?.trim() ?? '');
-  if (!m) return null;
-  const [day, month, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
-}
-
 /**
  * A date's place on the timeline (0 to 12): its month's index plus how far through the month it is, so a mark
  * lines up under its month's column whatever the month's length.
@@ -51,7 +42,7 @@ export function timelineX(date: Date): number {
  */
 export function timelineSpans(entries: TimelineEntry[], year: number, today: Date): TimelineSpan[] {
   const dated = entries
-    .map((entry) => ({ entry, date: parseBuyDate(entry.buyDate) }))
+    .map((entry) => ({ entry, date: parseAppDate(entry.buyDate) }))
     .filter((d): d is { entry: TimelineEntry; date: Date } => d.date !== null)
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 

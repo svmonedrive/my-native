@@ -4,7 +4,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 
 import { STOCK_UNITS } from '../../../stock/stock-item';
 import { StoredItem, imageSrc } from '../../item-details-page/item-details-table/add-item-details-dialog';
-import { TimelineEntry, parseBuyDate } from '../timeline';
+import { parseAppDate } from '../../../date-format';
+import { TimelineEntry } from '../timeline';
 import { ItemFileService } from './item-file.service';
 
 /**
@@ -38,7 +39,7 @@ export class ItemFileDialogComponent {
     this.state.set('loading');
     try {
       const file = await this.files.get(this.item.id);
-      const time = (e: TimelineEntry) => parseBuyDate(e.buyDate)?.getTime() ?? 0;
+      const time = (e: TimelineEntry) => parseAppDate(e.buyDate)?.getTime() ?? 0;
       this.lots.set([...(file?.timeline ?? [])].sort((a, b) => time(b) - time(a)));
       this.state.set(file ? 'ready' : 'missing');
     } catch {
