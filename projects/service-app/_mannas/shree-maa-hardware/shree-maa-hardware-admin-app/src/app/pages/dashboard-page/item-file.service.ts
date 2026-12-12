@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 
-import { GithubApiService } from '../../../github-services';
-import { itemFileApiUrl } from '../../../stock/stock.config';
-import { TimelineEntry } from '../timeline';
+import { GithubApiService } from '../../github-services';
+import { itemFileApiUrl } from '../../stock/stock.config';
+import { TimelineEntry } from './timeline';
 
 /**
  * An item's own file, items/<id>.json: only its id and timeline. Everything else about the item (names, tags,

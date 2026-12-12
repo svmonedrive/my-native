@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, concatMap, map, of, switchMap, tap, throwError } from 'rxjs';
 
 import { saveErrorMessage } from '../../github-services';
-import { ItemFile } from '../../pages/dashboard-page/item-file-dialog';
+import { ItemFile } from '../../pages/dashboard-page/item-file.service';
 import { TimelineEntry } from '../../pages/dashboard-page/timeline';
 import { NothingToPopError, UpdateTimelinePopPayload, UpdateTimelinePopResult } from './update-timeline-pop';
 import { UpdateTimelinePopService } from './update-timeline-pop.service';

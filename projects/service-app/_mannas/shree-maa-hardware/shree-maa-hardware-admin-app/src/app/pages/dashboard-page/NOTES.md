@@ -9,8 +9,8 @@ Data lives in the data repo `svmonedrive/mannas-one-app-data`, folder `shree-maa
 ## Built
 
 - The page is a `<table>`, one row per item from `0_item-index.json`.
-  - Name column (sticky while the months scroll sideways): `name_en`, `name_bn` under it. Tapping it opens
-    the item's own file in `ItemFileDialogComponent`.
+  - Name column (sticky while the months scroll sideways): `name_en`, `name_bn` under it. Plain text
+    (the item dialog it used to open was removed).
   - Then one cell spanning the 12 month columns, holding an SVG bar: `viewBox="0 0 12 1"`, one unit per
     month (month `m` runs from `m` to `m + 1`), faint lines where months meet.
   - Header: the year, then one cell with the 12 month labels in a 12-column grid, padded like the timeline
@@ -23,7 +23,7 @@ Data lives in the data repo `svmonedrive/mannas-one-app-data`, folder `shree-maa
   time), the rows show at once, then every item file is read in parallel (`ItemFileService.get`, one API
   call each, no cache; the token allows 5000 calls / hour). Per row: loading (the empty bar breathes), drawn,
   or failed ("Could not load items/<id>.json" + Try again, in place of the bar, for that row only).
-  A missing item file or one without `timeline` = empty bar. The item dialog still reads its file itself (fresh).
+  A missing item file or one without `timeline` = empty bar.
   A GraphQL batch read (all files in one call) is the fallback if this ever feels slow.
 - `timeline.ts`: `TimelineEntry` type (dates parsed with `parseAppDate` from `src/app/date-format.ts`),
   `timelineX(date)` (month index + (day - 1) / days in month), `timelineSpans(entries, year, today)`
@@ -31,17 +31,15 @@ Data lives in the data repo `svmonedrive/mannas-one-app-data`, folder `shree-maa
   bad buyDates skipped).
 - Drawing (first try, colors not decided): each span a rect in the item's color, 45% / 28% alternating so
   neighbours differ; a 2px full-color line where a lot bought this year starts (none for one carried over
-  from last year); hovering a span shows a tooltip (buy date, amount, neutral price, sell price, old stock).
+  from last year); hovering a span shows a CDK overlay card above it (lot-popup/: item name, buy date, amount, neutral price,
+  sell price, old stock), in the item color; below the span when there is no room above.
 - Data: every item file got `"timeline": []` (data repo commit `7e82790`), then was cut down to only `id` and
   `timeline` (commit `0f27869`).
-- Item dialog (tap a name): the item's details from the index entry at once (picture, ID, Bengali name, unit,
-  tags, color), then a Lots section read fresh from the item file: a table, newest first (Buy date, Amount +
-  unit, Neutral price, Sell price, Old stock), or "No lots yet" / no file yet / failed + Try again.
+- Clicking a span opens `SellStoryDialogComponent` (sell-story-dialog/), passed `{ item, entry }` (the index
+  item and the whole timeline entry). For now it shows only the item name, the buy date and the sellStory count;
+  the user will say how it shows the data.
 
 - First real lot pushed: `z_angel_local` <- lot 01-Dec-2026 (data commit `f80007a`).
-- Test data: `10_mm_bar_local.json` holds 5 sample lots (20-Nov-2025 to 25-Nov-2026, data repo commits `c78a10a`,
-  `655ef1e` (dates moved to dd-MMM-yyyy)).
-  Remove them once real lots are entered.
 
 ## Decided
 
@@ -85,7 +83,6 @@ No wholesale / retail price in the timeline object.
 - Only Jan-Dec of the current year is shown. Objects from earlier years stay in the file but are not shown
   (the user will remove them some other way later), except that a span that started last year shows from
   1 Jan to the next `buyDate` (e.g. bought 10 Dec 2026, next 5 Feb 2027: the 2027 bar shows it 1 Jan to 5 Feb).
-- Tapping a span will open a dialog with more about that lot. Content to come.
 
 ## Still to decide
 
@@ -102,5 +99,5 @@ No wholesale / retail price in the timeline object.
 - `sellStory` structure.
 - What `oldStockAmount` counts (all leftover stock, or only the previous lot's leftover) and its final form.
 - Span / line colors.
-- The dialog opened by tapping a span.
+- How the sell story dialog shows the data.
 

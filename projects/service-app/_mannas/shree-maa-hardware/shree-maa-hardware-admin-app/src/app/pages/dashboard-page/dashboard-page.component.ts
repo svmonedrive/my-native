@@ -1,13 +1,19 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, inject, signal } from '@angular/core';
 
 import { openDialog } from '../../dialog-config';
 import { MONTH_NAMES } from '../../date-format';
 import { ItemDetailsService, StoredItem } from '../item-details-page/item-details-table/add-item-details-dialog';
-import { ItemFileDialogComponent, ItemFileService } from './item-file-dialog';
+import { ItemFileService } from './item-file.service';
+import { LotPopupComponent } from './lot-popup';
+import { SellStoryDialogComponent, SellStoryDialogData } from './sell-story-dialog';
 import { TimelineSpan, timelineSpans } from './timeline';
 
 /** One row's item file: loading, its lots to draw (none when the file is missing), or failed. */
+/** The span under the mouse, its item, and its <rect> to place the lot popup against. */
+type HoveredSpan = { origin: Element; span: TimelineSpan; item: StoredItem };
+
 type RowState = { status: 'loading' } | { status: 'ready'; spans: TimelineSpan[] } | { status: 'failed' };
 
 /**
@@ -20,6 +26,7 @@ type RowState = { status: 'loading' } | { status: 'ready'; spans: TimelineSpan[]
   selector: 'app-dashboard-page',
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.scss',
+  imports: [CdkConnectedOverlay, LotPopupComponent],
 })
 export class DashboardPageComponent {
   protected readonly details = inject(ItemDetailsService);
@@ -33,6 +40,12 @@ export class DashboardPageComponent {
   protected readonly monthEdges = Array.from({ length: 11 }, (_, i) => i + 1);
   /** Each item's file state, by item id. */
   protected readonly rows = signal<Record<string, RowState>>({});
+  protected readonly hovered = signal<HoveredSpan | null>(null);
+  /** Above the span, or below it when there is no room above. */
+  protected readonly popupPositions: ConnectedPosition[] = [
+    { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -8 },
+    { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 8 },
+  ];
 
   constructor() {
     this.loadAll();
@@ -60,15 +73,13 @@ export class DashboardPageComponent {
     this.rows.update((rows) => ({ ...rows, [id]: state }));
   }
 
-  /** Tooltip of a lot's span. */
-  protected spanTitle(span: TimelineSpan, item: StoredItem): string {
-    const unit = item.unit || 'unit';
-    const e = span.entry;
-    return `Bought ${e.buyDate}: ${e.amount} ${unit}, neutral Rs. ${e.neutralPrice}/${unit}, sell Rs. ${e.sellPrice}/${unit}` +
-      (e.oldStockAmount ? `; old stock ${e.oldStockAmount}` : '');
+  protected showLot(event: MouseEvent, span: TimelineSpan, item: StoredItem) {
+    this.hovered.set({ origin: event.target as Element, span, item });
   }
 
-  protected open(item: StoredItem) {
-    openDialog(this.dialog, ItemFileDialogComponent, '32rem', item);
+  protected openSellStory(span: TimelineSpan, item: StoredItem) {
+    this.hovered.set(null);
+    const data: SellStoryDialogData = { item, entry: span.entry };
+    openDialog(this.dialog, SellStoryDialogComponent, '90vw', data);
   }
 }

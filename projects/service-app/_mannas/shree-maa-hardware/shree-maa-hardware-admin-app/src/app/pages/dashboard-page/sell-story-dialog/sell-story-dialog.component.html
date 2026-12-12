@@ -1,0 +1,9 @@
+<header class="head" cdkDrag cdkDragHandle cdkDragRootElement=".app-dialog-panel">
+  <div>
+    <h3>{{ data.item.name_en }}</h3>
+    <p class="sub">Lot bought {{ data.entry.buyDate }}</p>
+  </div>
+  <button type="button" class="close" aria-label="Close" (click)="close()">&times;</button>
+</header>
+
+<p class="status">Sell story: {{ data.entry.sellStory.length }} entries.</p>

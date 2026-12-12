@@ -60,19 +60,12 @@ tbody {
   }
 }
 
-// The whole name cell is one button (a big touch target); overrides the global text-button look.
 .name {
-  display: block;
-  width: 100%;
   min-height: 3rem;
   padding: .5rem .75rem;
-  border: 0;
-  border-radius: inherit;
   color: var(--m-text);
   font-size: .95rem;
   font-weight: 500;
-  letter-spacing: normal;
-  text-align: left;
   overflow-wrap: anywhere;
 }
 
@@ -107,7 +100,7 @@ tbody {
 
 // One lot, in the item's color; neighbouring lots alternate in strength so they can be told apart.
 // (The colors are a first try: still to be decided, see NOTES.md.)
-.span { fill: color-mix(in srgb, var(--item-color, var(--m-primary)) 45%, transparent); }
+.span { fill: color-mix(in srgb, var(--item-color, var(--m-primary)) 45%, transparent); cursor: pointer; }
 .span.odd { fill: color-mix(in srgb, var(--item-color, var(--m-primary)) 28%, transparent); }
 
 // Where a lot bought this year starts: a 2px line in the item's full color.

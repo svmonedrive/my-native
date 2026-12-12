@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, defer } from 'rxjs';
 
 import { GithubApiService, PutResult } from '../../github-services';
-import { ItemFile } from '../../pages/dashboard-page/item-file-dialog';
+import { ItemFile } from '../../pages/dashboard-page/item-file.service';
 import { itemFileApiUrl } from '../../stock/stock.config';
 
 /** API calls for adding a lot to an item's timeline: read the item file, write it back. Nothing else. */

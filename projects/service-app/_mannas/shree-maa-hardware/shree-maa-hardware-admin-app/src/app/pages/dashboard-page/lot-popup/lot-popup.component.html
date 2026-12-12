@@ -1,0 +1,17 @@
+@let unit = item().unit || 'unit';
+<header>
+  <span class="name">{{ item().name_en }}</span>
+  <span class="date">Bought {{ entry().buyDate }}</span>
+</header>
+<dl>
+  <dt>Amount</dt>
+  <dd>{{ entry().amount }} {{ unit }}</dd>
+  <dt>Neutral price</dt>
+  <dd>Rs. {{ entry().neutralPrice }}/{{ unit }}</dd>
+  <dt>Sell price</dt>
+  <dd class="sell">Rs. {{ entry().sellPrice }}/{{ unit }}</dd>
+  @if (entry().oldStockAmount) {
+    <dt>Old stock</dt>
+    <dd>{{ entry().oldStockAmount }}</dd>
+  }
+</dl>

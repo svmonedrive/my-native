@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  min-width: 13rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, CanvasText 12%, transparent);
+  border-top: .3rem solid var(--item-color, var(--m-primary));
+  border-radius: .6rem;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+  font-size: .85rem;
+  animation: pop-in .12s ease-out;
+}
+
+header {
+  display: grid;
+  gap: .1rem;
+  padding: .55rem .75rem;
+  background: color-mix(in srgb, var(--item-color, var(--m-primary)) 10%, Canvas);
+}
+
+.name { font-weight: 600; }
+.date { font-size: .75rem; color: color-mix(in srgb, currentColor 70%, transparent); }
+
+dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: .3rem 1rem;
+  margin: 0;
+  padding: .55rem .75rem .65rem;
+}
+
+dt { color: color-mix(in srgb, currentColor 65%, transparent); }
+dd { margin: 0; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.sell { font-weight: 700; }
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host { animation: none; }
+}

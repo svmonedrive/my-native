@@ -24,12 +24,12 @@
           <!-- The item's color: a bar along the row's left edge and a light tint behind the whole row. -->
           <tr [style.--item-color]="item.color_code || null">
             <th scope="row" class="name-col">
-              <button type="button" class="name" (click)="open(item)">
+              <div class="name">
                 {{ item.name_en }}
                 @if (item.name_bn) {
                   <span class="name-bn" lang="bn">{{ item.name_bn }}</span>
                 }
-              </button>
+              </div>
             </th>
             <!-- Jan to Dec as one bar: 12 units wide, one unit per month. Each lot is a span from its buy date. -->
             @let row = rows()[item.id];
@@ -41,13 +41,12 @@
                 </p>
               } @else {
                 <svg class="timeline" [class.loading]="row?.status !== 'ready'" viewBox="0 0 12 1"
-                  preserveAspectRatio="none" aria-hidden="true">
+                  preserveAspectRatio="none" >
                   <rect class="bar" x="0" y="0" width="12" height="1" />
                   @if (row?.status === 'ready') {
                     @for (span of row.spans; track $index; let odd = $odd) {
-                      <rect class="span" [class.odd]="odd" [attr.x]="span.x1" y="0" [attr.width]="span.x2 - span.x1" height="1">
-                        <title>{{ spanTitle(span, item) }}</title>
-                      </rect>
+                      <rect class="span" [class.odd]="odd" [attr.x]="span.x1" y="0" [attr.width]="span.x2 - span.x1" height="1"
+                        (mouseenter)="showLot($event, span, item)" (mouseleave)="hovered.set(null)" (click)="openSellStory(span, item)" />
                     }
                   }
                   @for (x of monthEdges; track x) {
@@ -74,3 +73,12 @@
 @if (!details.loading() && !details.loadFailed() && !details.items().length) {
   <p class="status">No items yet: add them on the Item details tab.</p>
 }
+
+<!-- The lot under the mouse, as a card over its span. -->
+@let lot = hovered();
+<ng-template cdkConnectedOverlay [cdkConnectedOverlayOpen]="!!lot" [cdkConnectedOverlayOrigin]="lot?.origin!"
+  [cdkConnectedOverlayPositions]="popupPositions" [cdkConnectedOverlayPush]="true">
+  @if (lot) {
+    <app-lot-popup [item]="lot.item" [entry]="lot.span.entry" />
+  }
+</ng-template>
