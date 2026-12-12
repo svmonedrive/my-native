@@ -64,7 +64,7 @@ export class DashboardPageComponent {
   protected spanTitle(span: TimelineSpan, item: StoredItem): string {
     const unit = item.unit || 'unit';
     const e = span.entry;
-    return `Bought ${e.buyDate}: ${e.amount} ${unit} at Rs. ${e.price}/${unit}, sell Rs. ${e.sellPrice}/${unit}` +
+    return `Bought ${e.buyDate}: ${e.amount} ${unit}, neutral Rs. ${e.neutralPrice}/${unit}, sell Rs. ${e.sellPrice}/${unit}` +
       (e.oldStockAmount ? `; old stock ${e.oldStockAmount}` : '');
   }
 

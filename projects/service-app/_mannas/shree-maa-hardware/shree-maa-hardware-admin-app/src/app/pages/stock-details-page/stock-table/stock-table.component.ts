@@ -123,7 +123,7 @@ export class StockTableComponent {
       entry: {
         buyDate,
         amount: item.quantity,
-        price: item.price,
+        neutralPrice: sell.costPerUnit,
         sellPrice: Math.round(sell.sellPerUnit * 100) / 100,
         oldStockAmount: '',
         sellStory: [],

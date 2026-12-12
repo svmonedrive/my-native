@@ -6,8 +6,8 @@ export interface TimelineEntry {
   buyDate: string;
   /** Quantity bought, in the item's unit. */
   amount: number;
-  /** Buy price per unit (Rs per kg or per piece). */
-  price: number;
+  /** Cost per unit with all the lot's costs shared in, no profit (the lot file's neutralPrice), Rs per kg or per piece. */
+  neutralPrice: number;
   /** Sell price per unit, all costs and the profit included. */
   sellPrice: number;
   /** Free text for now, e.g. "35Kgs", "x+35Kgs", "17Pcs". */

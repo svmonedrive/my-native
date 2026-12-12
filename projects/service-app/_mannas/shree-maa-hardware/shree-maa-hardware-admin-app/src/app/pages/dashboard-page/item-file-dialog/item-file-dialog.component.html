@@ -68,7 +68,7 @@
               <tr>
                 <th scope="col">Buy date</th>
                 <th scope="col" class="num">Amount</th>
-                <th scope="col" class="num">Price</th>
+                <th scope="col" class="num">Neutral price</th>
                 <th scope="col" class="num">Sell price</th>
                 <th scope="col">Old stock</th>
               </tr>
@@ -78,7 +78,7 @@
                 <tr>
                   <td>{{ lot.buyDate }}</td>
                   <td class="num">{{ lot.amount }} {{ item.unit }}</td>
-                  <td class="num">Rs. {{ lot.price }}</td>
+                  <td class="num">Rs. {{ lot.neutralPrice }}</td>
                   <td class="num">Rs. {{ lot.sellPrice }}</td>
                   <td>{{ lot.oldStockAmount || '—' }}</td>
                 </tr>

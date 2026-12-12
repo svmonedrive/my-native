@@ -31,13 +31,14 @@ Data lives in the data repo `svmonedrive/mannas-one-app-data`, folder `shree-maa
   bad buyDates skipped).
 - Drawing (first try, colors not decided): each span a rect in the item's color, 45% / 28% alternating so
   neighbours differ; a 2px full-color line where a lot bought this year starts (none for one carried over
-  from last year); hovering a span shows a tooltip (buy date, amount, price, sell price, old stock).
+  from last year); hovering a span shows a tooltip (buy date, amount, neutral price, sell price, old stock).
 - Data: every item file got `"timeline": []` (data repo commit `7e82790`), then was cut down to only `id` and
   `timeline` (commit `0f27869`).
 - Item dialog (tap a name): the item's details from the index entry at once (picture, ID, Bengali name, unit,
   tags, color), then a Lots section read fresh from the item file: a table, newest first (Buy date, Amount +
-  unit, Price, Sell price, Old stock), or "No lots yet" / no file yet / failed + Try again.
+  unit, Neutral price, Sell price, Old stock), or "No lots yet" / no file yet / failed + Try again.
 
+- First real lot pushed: `z_angel_local` <- lot 01-Dec-2026 (data commit `f80007a`).
 - Test data: `10_mm_bar_local.json` holds 5 sample lots (20-Nov-2025 to 25-Nov-2026, data repo commits `c78a10a`,
   `655ef1e` (dates moved to dd-MMM-yyyy)).
   Remove them once real lots are entered.
@@ -69,7 +70,7 @@ One item collects many objects over time, e.g. bought on 01-Jan, 15-Jan, 03-Feb.
 | --- | --- |
 | `buyDate` | `"dd-MMM-yyyy"`, e.g. `"01-Dec-2026"`: the lot's name, used as it is (the project's one date style). Also identifies the lot: no lot id is stored. |
 | `amount` | Quantity bought, in the item's `unit`. Number. |
-| `price` | Buy price per unit: Rs per 1 kg or per 1 pc. Number. |
+| `neutralPrice` | Cost per unit with all the lot's costs shared in, no profit: the lot file's `neutralPrice` (`costPerUnit` of the sell price calculation), Rs per 1 kg or per 1 pc. Number. Not the buy price (user, 2026-12-12; was `price`, renamed in data commit `a3c5d65`). |
 | `sellPrice` | Per unit, after GST, transport, loading, unloading etc. plus 2% profit. Number. Actual sales can be above or below it. |
 | `oldStockAmount` | Free editable text for now, e.g. `"35Kgs"`, `"x+35Kgs"` (x = unknown), `"17Pcs"`. Pcs items are always counted exactly (never `x+`). |
 | `sellStory` | `[]`. Actual sales (wholesale / retail prices) go here. Structure to come. |
@@ -91,7 +92,7 @@ No wholesale / retail price in the timeline object.
 - How timeline objects get added: the green Update button on each Stock details row (title / aria-label "Add this
   lot to the item timeline") pushes that row through `directives/update-timeline-push` (built 2026-12-12):
   buyDate = the lot name as it is (it must be a real dd-MMM-yyyy date, checked with `parseAppDate`), amount =
-  quantity, price, sellPrice = the live sell price rounded to paise, oldStockAmount "", sellStory []. Disabled,
+  quantity, neutralPrice = the live costPerUnit, sellPrice = the live sell price rounded to paise, oldStockAmount "", sellStory []. Disabled,
   with the reason as its tooltip, while the lot name is not such a date, the lot has unsaved changes or outdated
   saved prices, its sell prices do not match the lot (warnings), or the row has no sell price. Pushing the same
   lot again replaces its entry but keeps its sellStory and oldStockAmount. Toast on success / error; the table's
