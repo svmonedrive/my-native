@@ -7,8 +7,7 @@ import { TimelineEntry } from '../timeline';
 @Component({
   selector: 'app-lot-popup',
   templateUrl: './lot-popup.component.html',
-  styleUrl: './lot-popup.component.scss',
-  host: { '[style.--item-color]': 'item().color_code || null' },
+  host: { class: 'popup-card', '[style.--item-color]': 'item().color_code || null' },
 })
 export class LotPopupComponent {
   readonly item = input.required<StoredItem>();

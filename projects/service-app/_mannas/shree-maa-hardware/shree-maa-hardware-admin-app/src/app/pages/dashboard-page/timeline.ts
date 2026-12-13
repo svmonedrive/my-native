@@ -12,8 +12,20 @@ export interface TimelineEntry {
   sellPrice: number;
   /** Free text for now, e.g. "35Kgs", "x+35Kgs", "17Pcs". */
   oldStockAmount: string;
-  /** Actual sales from this lot; structure to come. */
-  sellStory: unknown[];
+  /** Actual sales from this lot. */
+  sellStory: SellStoryEntry[];
+}
+
+/** One sale from a lot: how much went out, when, at what price. */
+export interface SellStoryEntry {
+  /** "dd-MMM-yyyy". */
+  sellDate: string;
+  /** Quantity sold, in the item's unit. */
+  amount: number;
+  /** Price per unit this sale got. */
+  sellPrice: number;
+  /** Placeholder for now. */
+  id: string;
 }
 
 /** One lot drawn on the bar: from `x1` to `x2` (0 to 12, one unit per month). */

@@ -36,8 +36,19 @@ Data lives in the data repo `svmonedrive/mannas-one-app-data`, folder `shree-maa
 - Data: every item file got `"timeline": []` (data repo commit `7e82790`), then was cut down to only `id` and
   `timeline` (commit `0f27869`).
 - Clicking a span opens `SellStoryDialogComponent` (sell-story-dialog/), passed `{ item, entry }` (the index
-  item and the whole timeline entry). For now it shows only the item name, the buy date and the sellStory count;
-  the user will say how it shows the data.
+  item and the whole timeline entry). Profit is measured against the lot's
+  neutral price (break-even); `sell-story.ts` works out each sale's profit per unit, profit and profit so far, and
+  the totals. The dialog (90vw, at least 85vh) shows: four tiles (Sold x / amount + left; average sale price vs
+  the sell price; profit so far; beyond the sell price), then `SellStoryChartComponent` (pixel SVG at the host's
+  width, x = buy date to the end of today): top panel price per unit, the neutral line solid, the sell price
+  dashed, the strip between them lightly tinted, each sale a dot (radius 4-12px by amount) on a stick from the
+  neutral line, green above / red below; bottom panel the profit so far as a step line, with a dashed
+  bank FD line (simple interest at BANK_FD_PERCENT = 7% a year on the lot's cost, amount x neutral price, from
+  the buy date; also in the profit tile and the sale popup) to compare with; hovering a dot shows a
+  `.popup-card` (sale date, amount, price, profit per unit, profit, profit so far) and a guide line across both
+  panels. Then a Sales table (the same data). No sales = the tiles + "No sales from this lot yet".
+- `.popup-card` in styles.scss is the one hover-card style (lot popup and sale popup).
+- Dummy sales: 7 on `12_mm_bar_local` lot 01-Dec-2026 (data commit `c9a4a73`); that lot itself is real.
 
 - First real lot pushed: `z_angel_local` <- lot 01-Dec-2026 (data commit `f80007a`).
 
@@ -71,7 +82,7 @@ One item collects many objects over time, e.g. bought on 01-Jan, 15-Jan, 03-Feb.
 | `neutralPrice` | Cost per unit with all the lot's costs shared in, no profit: the lot file's `neutralPrice` (`costPerUnit` of the sell price calculation), Rs per 1 kg or per 1 pc. Number. Not the buy price (user, 2026-12-12; was `price`, renamed in data commit `a3c5d65`). |
 | `sellPrice` | Per unit, after GST, transport, loading, unloading etc. plus 2% profit. Number. Actual sales can be above or below it. |
 | `oldStockAmount` | Free editable text for now, e.g. `"35Kgs"`, `"x+35Kgs"` (x = unknown), `"17Pcs"`. Pcs items are always counted exactly (never `x+`). |
-| `sellStory` | `[]`. Actual sales (wholesale / retail prices) go here. Structure to come. |
+| `sellStory` | The lot's actual sales: `{ sellDate: "dd-MMM-yyyy", amount, sellPrice (per unit), id: "" (placeholder) }` (`SellStoryEntry` in timeline.ts). |
 
 No wholesale / retail price in the timeline object.
 
@@ -96,8 +107,7 @@ No wholesale / retail price in the timeline object.
   progress bar runs while it writes. `update-timeline-pop` (payload `{ itemId, buyDate }`) is built but not
   used anywhere yet. Both directives: outputs `successEvent` / `errorEvent`, signals `apiProgress` / `timeline` /
   `error`; `directives/index.ts` re-exports both.
-- `sellStory` structure.
 - What `oldStockAmount` counts (all leftover stock, or only the previous lot's leftover) and its final form.
 - Span / line colors.
-- How the sell story dialog shows the data.
+- What `id` in a sellStory entry will be; how sales get added.
 

@@ -1,0 +1,86 @@
+@if (width() > left + 120) {
+  @let price = priceScale();
+  @let profit = profitScale();
+  @let hover = hovered();
+  <svg [attr.viewBox]="'0 0 ' + width() + ' ' + height" [attr.width]="width()" [attr.height]="height"
+    role="img" aria-label="Sales of this lot: price per unit and profit so far over time. The table below has the same data.">
+    <text class="panel-title" [attr.x]="left" [attr.y]="priceTop - 12">Price (Rs./{{ unit() }})</text>
+    @for (t of price.ticks; track t) {
+      <line class="grid" [attr.x1]="left" [attr.x2]="right()" [attr.y1]="priceY(t)" [attr.y2]="priceY(t)" />
+      <text class="axis-label" [attr.x]="left - 8" [attr.y]="priceY(t) + 4" text-anchor="end">{{ t | number: '1.0-2' }}</text>
+    }
+    @for (t of dateTicks(); track t.x) {
+      <line class="grid" [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="priceTop" [attr.y2]="priceBottom" />
+      <line class="grid" [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="profitTop" [attr.y2]="profitBottom" />
+    }
+
+    <!-- Between break-even and target: sales here made money but missed the lot's sell price. -->
+    <rect class="target-band" [attr.x]="left" [attr.width]="right() - left"
+      [attr.y]="Math.min(neutralY(), targetY())" [attr.height]="Math.abs(neutralY() - targetY())" />
+    <line class="target-line" [attr.x1]="left" [attr.x2]="right()" [attr.y1]="targetY()" [attr.y2]="targetY()" />
+    <line class="neutral-line" [attr.x1]="left" [attr.x2]="right()" [attr.y1]="neutralY()" [attr.y2]="neutralY()" />
+    <text class="line-label" [attr.x]="right() + 8" [attr.y]="priceLabelY()[1]">Sell {{ targetPrice() | number: '1.0-2' }}</text>
+    <text class="line-label strong" [attr.x]="right() + 8" [attr.y]="priceLabelY()[0]">Neutral {{ neutralPrice() | number: '1.0-2' }}</text>
+
+    @if (hover) {
+      <line class="guide" [attr.x1]="hover.dot.x" [attr.x2]="hover.dot.x" [attr.y1]="priceTop" [attr.y2]="profitBottom" />
+    }
+
+    @for (d of dots(); track $index) {
+      <line class="stick" [class.loss]="d.loss" [attr.x1]="d.x" [attr.x2]="d.x" [attr.y1]="neutralY()" [attr.y2]="d.y" />
+    }
+    @for (d of dots(); track $index) {
+      <circle class="dot" [class.loss]="d.loss" [class.active]="hover?.dot === d" [attr.cx]="d.x" [attr.cy]="d.y" [attr.r]="d.r" />
+    }
+
+    <text class="panel-title" [attr.x]="left" [attr.y]="profitTop - 12">Profit so far (Rs.)</text>
+    @for (t of profit.ticks; track t) {
+      <line class="grid" [class.zero]="t === 0" [attr.x1]="left" [attr.x2]="right()" [attr.y1]="profitY(t)" [attr.y2]="profitY(t)" />
+      <text class="axis-label" [attr.x]="left - 8" [attr.y]="profitY(t) + 4" text-anchor="end">{{ t | number: '1.0-0' }}</text>
+    }
+    <path class="profit-area" [attr.d]="profitArea()" />
+    <path class="fd-line" [attr.d]="fdPath()" />
+    <path class="profit-line" [attr.d]="profitPath()" />
+    @if (hover) {
+      <circle class="profit-point" [attr.cx]="hover.dot.x" [attr.cy]="profitY(hover.dot.row.profitSoFar)" r="4" />
+    }
+    <text class="line-label strong" [attr.x]="right() + 8" [attr.y]="profitLabelY()[0]">{{ finalProfit() | number: '1.0-2' }}</text>
+    <text class="line-label" [attr.x]="right() + 8" [attr.y]="profitLabelY()[1]">FD {{ fdPercent }}% {{ fdEnd() | number: '1.0-2' }}</text>
+
+    @for (t of dateTicks(); track t.x) {
+      <text class="axis-label" [attr.x]="t.x" [attr.y]="profitBottom + 20" text-anchor="middle">{{ t.label }}</text>
+    }
+
+    <!-- Hover targets, drawn last and bigger than the dots so small sales are easy to hit. -->
+    @for (d of dots(); track $index) {
+      <circle class="hit" [attr.cx]="d.x" [attr.cy]="d.y" [attr.r]="Math.max(d.r + 4, 12)"
+        (mouseenter)="showSale($event, d)" (mouseleave)="hovered.set(null)" />
+    }
+  </svg>
+
+  <ng-template cdkConnectedOverlay [cdkConnectedOverlayOpen]="!!hover" [cdkConnectedOverlayOrigin]="hover?.origin!"
+    [cdkConnectedOverlayPositions]="popupPositions" [cdkConnectedOverlayPush]="true">
+    @if (hover) {
+      @let r = hover.dot.row;
+      <div class="popup-card" [style.--item-color]="itemColor() || null">
+        <header>
+          <span class="title">Sold {{ r.sale.sellDate }}</span>
+        </header>
+        <dl>
+          <dt>Amount</dt>
+          <dd>{{ r.sale.amount | number: '1.0-2' }} {{ unit() }}</dd>
+          <dt>Price</dt>
+          <dd class="strong">Rs. {{ r.sale.sellPrice | number: '1.0-2' }}/{{ unit() }}</dd>
+          <dt>Profit per {{ unit() }}</dt>
+          <dd>{{ r.profitPerUnit >= 0 ? '+' : '−' }}Rs. {{ Math.abs(r.profitPerUnit) | number: '1.0-2' }}</dd>
+          <dt>Profit</dt>
+          <dd class="strong">{{ r.profit >= 0 ? '+' : '−' }}Rs. {{ Math.abs(r.profit) | number: '1.0-2' }}</dd>
+          <dt>Profit so far</dt>
+          <dd>{{ r.profitSoFar >= 0 ? '+' : '−' }}Rs. {{ Math.abs(r.profitSoFar) | number: '1.0-2' }}</dd>
+          <dt>Bank FD {{ fdPercent }}% by then</dt>
+          <dd>+Rs. {{ fdAt(r.date) | number: '1.0-2' }}</dd>
+        </dl>
+      </div>
+    }
+  </ng-template>
+}

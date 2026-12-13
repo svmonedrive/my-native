@@ -1,9 +1,78 @@
+@let e = data.entry;
+@let s = summary;
 <header class="head" cdkDrag cdkDragHandle cdkDragRootElement=".app-dialog-panel">
   <div>
     <h3>{{ data.item.name_en }}</h3>
-    <p class="sub">Lot bought {{ data.entry.buyDate }}</p>
+    <p class="sub">
+      Lot bought {{ e.buyDate }} · {{ e.amount | number: '1.0-2' }} {{ unit }} · neutral Rs. {{ e.neutralPrice | number: '1.0-2' }}/{{ unit }}
+      · sell Rs. {{ e.sellPrice | number: '1.0-2' }}/{{ unit }}
+    </p>
   </div>
   <button type="button" class="close" aria-label="Close" (click)="close()">&times;</button>
 </header>
 
-<p class="status">Sell story: {{ data.entry.sellStory.length }} entries.</p>
+<div class="tiles">
+  <div class="tile">
+    <span class="tile-label">Sold</span>
+    <span class="tile-value">{{ s.sold | number: '1.0-2' }} <small>/ {{ e.amount | number: '1.0-2' }} {{ unit }}</small></span>
+    <span class="tile-note">{{ s.left | number: '1.0-2' }} {{ unit }} left</span>
+  </div>
+  <div class="tile">
+    <span class="tile-label">Average sale price</span>
+    <span class="tile-value">
+      @if (s.averagePrice !== null) {
+        Rs. {{ s.averagePrice | number: '1.0-2' }}<small>/{{ unit }}</small>
+      } @else {
+        —
+      }
+    </span>
+    <span class="tile-note">Sell price Rs. {{ e.sellPrice | number: '1.0-2' }}</span>
+  </div>
+  <div class="tile">
+    <span class="tile-label">Profit so far</span>
+    <span class="tile-value" [class.loss]="s.profit < 0">{{ s.profit < 0 ? '−' : '' }}Rs. {{ Math.abs(s.profit) | number: '1.0-2' }}</span>
+    <span class="tile-note">Bank FD {{ fdPercent }}%: Rs. {{ fdInterest | number: '1.0-2' }}</span>
+  </div>
+  <div class="tile">
+    <span class="tile-label">Beyond sell price</span>
+    <span class="tile-value" [class.loss]="s.beyondTarget < 0">{{ s.beyondTarget < 0 ? '−' : '+' }}Rs. {{ Math.abs(s.beyondTarget) | number: '1.0-2' }}</span>
+    <span class="tile-note">{{ s.beyondTarget < 0 ? 'Below' : 'Above' }} the lot's sell price</span>
+  </div>
+</div>
+
+@if (rows.length) {
+  <app-sell-story-chart [rows]="rows" [neutralPrice]="e.neutralPrice" [targetPrice]="e.sellPrice" [start]="start"
+    [end]="end" [unit]="unit" [invested]="invested" [itemColor]="data.item.color_code" />
+
+  <section>
+    <h4>Sales ({{ rows.length }})</h4>
+    <div class="table-scroll">
+      <table class="sales">
+        <thead>
+          <tr>
+            <th scope="col">Sell date</th>
+            <th scope="col" class="num">Amount</th>
+            <th scope="col" class="num">Price</th>
+            <th scope="col" class="num">Profit / {{ unit }}</th>
+            <th scope="col" class="num">Profit</th>
+            <th scope="col" class="num">Profit so far</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows; track $index) {
+            <tr>
+              <td>{{ r.sale.sellDate }}</td>
+              <td class="num">{{ r.sale.amount | number: '1.0-2' }} {{ unit }}</td>
+              <td class="num">Rs. {{ r.sale.sellPrice | number: '1.0-2' }}</td>
+              <td class="num" [class.loss]="r.profitPerUnit < 0">{{ r.profitPerUnit < 0 ? '−' : '+' }}{{ Math.abs(r.profitPerUnit) | number: '1.0-2' }}</td>
+              <td class="num" [class.loss]="r.profit < 0">{{ r.profit < 0 ? '−' : '+' }}{{ Math.abs(r.profit) | number: '1.0-2' }}</td>
+              <td class="num">{{ r.profitSoFar < 0 ? '−' : '' }}{{ Math.abs(r.profitSoFar) | number: '1.0-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else {
+  <p class="status">No sales from this lot yet.</p>
+}
