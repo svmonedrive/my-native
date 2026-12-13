@@ -23,8 +23,7 @@ export interface SellStoryDialogData {
   selector: 'app-sell-story-dialog',
   imports: [CdkDrag, CdkDragHandle, DecimalPipe, SellStoryChartComponent],
   templateUrl: './sell-story-dialog.component.html',
-  styleUrl: './sell-story-dialog.component.scss',
-  host: { class: 'dialog-card large', '[style.--item-color]': 'data.item.color_code || null' },
+  host: { class: 'dialog-card large report', '[style.--item-color]': 'data.item.color_code || null' },
 })
 export class SellStoryDialogComponent {
   private readonly ref = inject(DialogRef);

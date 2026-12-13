@@ -1,0 +1,61 @@
+<div class="tiles">
+  <div class="tile">
+    <span class="tile-label">Business profit</span>
+    <span class="tile-value">Rs. {{ rupees(business()) }}</span>
+    <span class="tile-note">{{ sales().length }} sales since {{ formatAppDate(start()) }}</span>
+  </div>
+  <div class="tile">
+    <span class="tile-label">Bank FD {{ fdPercent }}%</span>
+    <span class="tile-value">Rs. {{ rupees(fdNow()) }}</span>
+    <span class="tile-note">On Rs. {{ rupees(settings().capital) }}: Rs. {{ rupees(fdPerDay()) }} a day</span>
+  </div>
+  <div class="tile">
+    <span class="tile-label">{{ gap() < 0 ? 'Behind FD' : 'Ahead of FD' }}</span>
+    <span class="tile-value" [class.loss]="gap() < 0">{{ gap() < 0 ? '−' : '+' }}Rs. {{ rupees(Math.abs(gap())) }}</span>
+    <span class="tile-note">Business profit − bank FD, so far</span>
+  </div>
+  <div class="tile">
+    <span class="tile-label">FD by year end</span>
+    <span class="tile-value">Rs. {{ rupees(fdYearEnd()) }}</span>
+    <span class="tile-note">The profit to beat by 31-Dec-{{ yearEnd.getFullYear() - 1 }}</span>
+  </div>
+</div>
+
+<app-business-fd-chart [steps]="steps()" [capital]="settings().capital" [start]="start()" [today]="today" [yearEnd]="yearEnd" />
+
+<p class="note">
+  Profit = sale price − the lot's neutral price (which includes GST, transport, loading and unloading), before the
+  shop's running costs such as rent, salaries and electricity.
+</p>
+
+<section>
+  <h4>Profit by item</h4>
+  @if (byItem().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col" class="num">Sales</th>
+            <th scope="col" class="num">Sold</th>
+            <th scope="col" class="num">Profit</th>
+            <th scope="col" class="num">Share</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of byItem(); track row.item.id) {
+            <tr>
+              <td><span class="swatch" [style.background]="row.item.color_code || null"></span>{{ row.item.name_en }}</td>
+              <td class="num">{{ row.sales }}</td>
+              <td class="num">{{ rupees(row.sold) }} {{ row.item.unit }}</td>
+              <td class="num" [class.loss]="row.profit < 0">{{ row.profit < 0 ? '−' : '' }}Rs. {{ rupees(Math.abs(row.profit)) }}</td>
+              <td class="num">{{ business() ? rupees(Math.round((row.profit / business()) * 1000) / 10) + '%' : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="status">No sales recorded since {{ formatAppDate(start()) }}.</p>
+  }
+</section>

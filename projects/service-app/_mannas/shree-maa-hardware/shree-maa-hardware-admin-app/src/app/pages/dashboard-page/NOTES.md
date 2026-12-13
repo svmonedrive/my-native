@@ -47,7 +47,20 @@ Data lives in the data repo `svmonedrive/mannas-one-app-data`, folder `shree-maa
   the buy date; also in the profit tile and the sale popup) to compare with; hovering a dot shows a
   `.popup-card` (sale date, amount, price, profit per unit, profit, profit so far) and a guide line across both
   panels. Then a Sales table (the same data). No sales = the tiles + "No sales from this lot yet".
-- `.popup-card` in styles.scss is the one hover-card style (lot popup and sale popup).
+- `.popup-card` in styles.scss is the one hover-card style (lot popup, sale popup, Business vs FD day card). `.report`
+  in styles.scss is the shared look of the big report dialogs (tiles, `.data-table`, statuses, min-height 85vh).
+- Business vs FD (user, 2026-12-13): the dashboard's "Business vs FD" button (above the table, disabled while
+  any item file loads) opens `BusinessFdDialogComponent` (business-fd-dialog/) with every loaded item's timeline
+  (failed items are named in the dialog, not counted). The question it answers: does the shop's capital earn more
+  in the business than in a bank FD? The dialog only wires: the `shop-settings-get` directive
+  (directives/shop-settings-get/, reads `settings/shop.json` in the data repo fresh: `{ capital, capitalSince }`,
+  now 50,00,000 since 01-Dec-2026, data commit `48ef7b7`) and `BusinessFdReportComponent`. Business profit = every
+  sale of every lot, (sale price - lot neutral price) x amount, before running costs (rent, salaries...); FD = simple
+  interest at BANK_FD_PERCENT (7%) on the whole capital (idle cash counts too). Both from 1 Jan or capitalSince,
+  whichever is later. Tiles: business profit, bank FD so far (+ per day), ahead / behind FD, FD by year end. Chart
+  (`BusinessFdChartComponent`): x = start to 31 Dec, business step line to today, FD dashed to today then dotted to
+  the year end, a Today line; hovering shows the day's business / FD / gap. Then a Profit by item table.
+  The per-lot FD in the sell story dialog stays as it is for now (to be discussed again).
 - Dummy sales: 7 on `12_mm_bar_local` lot 01-Dec-2026 (data commit `c9a4a73`); that lot itself is real.
 
 - First real lot pushed: `z_angel_local` <- lot 01-Dec-2026 (data commit `f80007a`).

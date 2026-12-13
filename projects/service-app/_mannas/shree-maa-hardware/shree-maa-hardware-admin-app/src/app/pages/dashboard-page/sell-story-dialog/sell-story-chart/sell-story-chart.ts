@@ -1,4 +1,4 @@
-import { SaleRow } from '../sell-story';
+import { DAY_MS, SaleRow } from '../sell-story';
 
 export interface Scale {
   /** Ends of the axis, widened to tick steps. */
@@ -37,6 +37,15 @@ export function apart(a: number, b: number, min = 14): [number, number] {
   if (gap <= 0) return [a + 4, b + 4];
   const dir = a <= b ? -1 : 1;
   return [a + 4 + (dir * gap) / 2, b + 4 - (dir * gap) / 2];
+}
+
+/** Days from `start` for date labels at least ~110px apart over `plotWidth` px. */
+export function tickDates(start: Date, end: Date, plotWidth: number): Date[] {
+  const days = Math.max(1, Math.round((end.getTime() - start.getTime()) / DAY_MS));
+  const step = Math.ceil(days / Math.max(1, Math.floor(plotWidth / 110)));
+  const dates: Date[] = [];
+  for (let i = 0; i < days; i += step) dates.push(new Date(start.getTime() + i * DAY_MS));
+  return dates;
 }
 
 function niceStep(rough: number): number {

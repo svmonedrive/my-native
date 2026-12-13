@@ -6,7 +6,7 @@ import { formatAppDate } from '../../../../date-format';
 import { BANK_FD_PERCENT, DAY_MS, SaleRow, bankFdInterest } from '../sell-story';
 import {
   CHART_HEIGHT, DOT_RADIUS, DateTick, MARGIN, PRICE_HEIGHT, PRICE_TOP, PROFIT_HEIGHT, PROFIT_TOP, SaleDot,
-  apart, niceScale,
+  apart, niceScale, tickDates,
 } from './sell-story-chart';
 
 /**
@@ -94,17 +94,9 @@ export class SellStoryChartComponent {
   );
 
   /** Date labels at least ~110px apart, starting at the buy date. */
-  protected readonly dateTicks = computed<DateTick[]>(() => {
-    const days = Math.max(1, Math.round((this.end().getTime() - this.start().getTime()) / DAY_MS));
-    const room = Math.max(1, Math.floor((this.right() - this.left) / 110));
-    const step = Math.ceil(days / room);
-    const ticks: DateTick[] = [];
-    for (let i = 0; i < days; i += step) {
-      const date = new Date(this.start().getTime() + i * DAY_MS);
-      ticks.push({ x: this.x(date), label: formatAppDate(date) });
-    }
-    return ticks;
-  });
+  protected readonly dateTicks = computed<DateTick[]>(() =>
+    tickDates(this.start(), this.end(), this.right() - this.left).map((d) => ({ x: this.x(d), label: formatAppDate(d) })),
+  );
 
   constructor() {
     const host = inject(ElementRef<HTMLElement>).nativeElement;

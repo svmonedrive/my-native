@@ -2,6 +2,8 @@
 
 .status { margin: 0; padding: 1rem 0; text-align: center; }
 
+.toolbar { display: flex; justify-content: flex-end; }
+
 // The table is wider than a phone: it scrolls sideways inside this box.
 .scroller { overflow-x: auto; }
 

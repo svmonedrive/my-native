@@ -3,6 +3,12 @@
 }
 
 @if (details.items().length) {
+  <div class="toolbar">
+    <button type="button" class="ghost" [disabled]="anyRowLoading()" (click)="openBusinessFd()"
+      [title]="anyRowLoading() ? 'Wait until every item is loaded' : 'Compare the shop profit with a bank FD on its capital'">
+      Business vs FD
+    </button>
+  </div>
   <!-- Scrolls sideways on a phone; the name column stays put. -->
   <div class="scroller">
     <table class="timeline-table">

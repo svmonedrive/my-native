@@ -1,0 +1,58 @@
+@if (width() > left + 160) {
+  @let hover = hovered();
+  <svg [attr.viewBox]="'0 0 ' + width() + ' ' + height" [attr.width]="width()" [attr.height]="height"
+    role="img" aria-label="Business profit so far against bank FD interest on the shop capital, over the year. The tiles above have the totals.">
+    <text class="panel-title" [attr.x]="left" [attr.y]="top - 12">Rs.</text>
+    @for (t of scale().ticks; track t) {
+      <line class="grid" [class.zero]="t === 0" [attr.x1]="left" [attr.x2]="right()" [attr.y1]="y(t)" [attr.y2]="y(t)" />
+      <text class="axis-label" [attr.x]="left - 8" [attr.y]="y(t) + 4" text-anchor="end">{{ rupees(t) }}</text>
+    }
+    @for (t of dateTicks(); track t.x) {
+      <line class="grid" [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="top" [attr.y2]="bottom" />
+      <text class="axis-label" [attr.x]="t.x" [attr.y]="bottom + 20" text-anchor="middle">{{ t.label }}</text>
+    }
+
+    <line class="today" [attr.x1]="todayX()" [attr.x2]="todayX()" [attr.y1]="top" [attr.y2]="bottom" />
+    <text class="axis-label" [attr.x]="todayX()" [attr.y]="top - 12" text-anchor="middle">Today</text>
+
+    <path class="business-area" [attr.d]="businessArea()" />
+    <path class="fd-line" [attr.d]="fdPathToday()" />
+    <path class="fd-line ahead" [attr.d]="fdPathAhead()" />
+    <path class="business-line" [attr.d]="businessPath()" />
+
+    <text class="line-label strong" [attr.x]="todayX() + 8" [attr.y]="todayLabelY()[0]">Business {{ rupees(businessNow()) }}</text>
+    <text class="line-label" [attr.x]="todayX() + 8" [attr.y]="todayLabelY()[1]">FD {{ rupees(fdNow()) }}</text>
+    <text class="line-label" [attr.x]="right() + 8" [attr.y]="y(fdYearEnd()) + 4">FD by year end</text>
+    <text class="line-label" [attr.x]="right() + 8" [attr.y]="y(fdYearEnd()) + 18">{{ rupees(fdYearEnd()) }}</text>
+
+    @if (hover) {
+      <line class="guide" [attr.x1]="hover.x" [attr.x2]="hover.x" [attr.y1]="top" [attr.y2]="bottom" />
+      <circle class="point fd" [attr.cx]="hover.x" [attr.cy]="y(hover.fd)" r="4" />
+      <circle class="point business" [attr.cx]="hover.x" [attr.cy]="y(hover.business)" r="4" />
+    }
+
+    <rect class="hit" [attr.x]="left" [attr.y]="top" [attr.width]="right() - left" [attr.height]="bottom - top"
+      (mousemove)="onMove($event)" (mouseleave)="hovered.set(null)" />
+  </svg>
+
+  <ng-template cdkConnectedOverlay [cdkConnectedOverlayOpen]="!!hover" [cdkConnectedOverlayOrigin]="hover?.origin!"
+    [cdkConnectedOverlayPositions]="popupPositions" [cdkConnectedOverlayPush]="true">
+    @if (hover) {
+      @let gap = hover.business - hover.fd;
+      <div class="popup-card">
+        <header>
+          <span class="title">{{ label(hover.date) }}</span>
+          <span class="sub">So far, since {{ label(start()) }}</span>
+        </header>
+        <dl>
+          <dt>Business profit</dt>
+          <dd class="strong">Rs. {{ rupees(hover.business) }}</dd>
+          <dt>Bank FD {{ fdPercent }}%</dt>
+          <dd>Rs. {{ rupees(hover.fd) }}</dd>
+          <dt>{{ gap < 0 ? 'Behind FD' : 'Ahead of FD' }}</dt>
+          <dd class="strong">Rs. {{ rupees(Math.abs(gap)) }}</dd>
+        </dl>
+      </div>
+    }
+  </ng-template>
+}

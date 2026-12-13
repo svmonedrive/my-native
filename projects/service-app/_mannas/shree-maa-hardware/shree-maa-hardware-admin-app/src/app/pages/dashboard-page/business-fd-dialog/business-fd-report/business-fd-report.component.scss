@@ -1,0 +1,12 @@
+:host { display: flex; flex-direction: column; gap: 1rem; }
+
+.note { margin: 0; font-size: .8rem; color: color-mix(in srgb, currentColor 65%, transparent); }
+.swatch {
+  display: inline-block;
+  width: .75rem;
+  height: .75rem;
+  margin-right: .5rem;
+  border-radius: .2rem;
+  background: var(--m-divider);
+  vertical-align: -.05rem;
+}

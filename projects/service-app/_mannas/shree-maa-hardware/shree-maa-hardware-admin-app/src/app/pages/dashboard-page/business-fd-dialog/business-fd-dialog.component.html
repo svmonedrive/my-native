@@ -1,0 +1,27 @@
+<ng-container appShopSettingsGet #shop="shopSettingsGet" [payload]="settingsRequest()" />
+
+<header class="head" cdkDrag cdkDragHandle cdkDragRootElement=".app-dialog-panel">
+  <div>
+    <h3>Business vs bank FD</h3>
+    <p class="sub">This year, all items: the shop's profit against what its capital would earn in a bank FD.</p>
+  </div>
+  <button type="button" class="close" aria-label="Close" (click)="close()">&times;</button>
+</header>
+
+@if (data.notLoaded.length) {
+  <p class="status error">
+    Not counted (their files could not be read): {{ data.notLoaded.join(', ') }}. Close, retry them on the dashboard,
+    then open this again.
+  </p>
+}
+
+@if (shop.apiProgress()) {
+  <p class="status">Loading the shop settings…</p>
+} @else if (shop.error()) {
+  <p class="status error">{{ shop.error() }}</p>
+  <div>
+    <button type="button" class="ghost" (click)="retry()">Try again</button>
+  </div>
+} @else if (shop.settings(); as settings) {
+  <app-business-fd-report [settings]="settings" [items]="data.items" />
+}
