@@ -17,6 +17,7 @@
     "start:host:namkhana": "ng serve namkhana-app --port 7202",
     "start:host:mannas-one": "ng serve mannas-one-app --port 9200",
     "start": "concurrently -k -n trendhub,matrimony,landhub,doctors,kakdwip,namkhana \"npm:start:service:trendhub\" \"npm:start:service:matrimony\" \"npm:start:service:landhub\" \"npm:start:service:doctors\" \"npm:start:host:kakdwip\" \"npm:start:host:namkhana\"",
+    "start:all:service": "concurrently -k -n trendhub,matrimony,landhub,doctors \"npm:start:service:trendhub\" \"npm:start:service:matrimony\" \"npm:start:service:landhub\" \"npm:start:service:doctors\"",
     "start:mannas": "concurrently -k -n mannas-one,shree-maa-hardware-client,shree-maa-hardware-manager,shree-maa-hardware-admin,khata-book \"npm:start:host:mannas-one\" \"npm:start:service:shree-maa-hardware-client\" \"npm:start:service:shree-maa-hardware-manager\" \"npm:start:service:shree-maa-hardware-admin\" \"npm:start:service:khata-book\"",
     "seed:matrimony": "node scripts/seed-matrimony.mjs",
     "seed:matrimony:clear": "node scripts/seed-matrimony.mjs --clear",
