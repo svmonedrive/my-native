@@ -9,17 +9,24 @@
     ctaTarget="services"
     [videoId]="heroVideoId"
   />
-  <lib-services-section
-    id="services"
-    titleKey="services.title"
-    subtitleKey="services.subtitle"
-    [services]="apps"
+  <lib-about-section
+    id="about"
+    titleKey="about.title"
+    subtitleKey="about.subtitle"
+    [paragraphKeys]="aboutParagraphs"
+    [facts]="aboutFacts"
   />
   <lib-event-timeline
     id="events"
     titleKey="events.title"
     subtitleKey="events.subtitle"
     [events]="events"
+  />
+  <lib-services-section
+    id="services"
+    titleKey="services.title"
+    subtitleKey="services.subtitle"
+    [services]="apps"
   />
   <lib-map-section
     id="location"

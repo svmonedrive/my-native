@@ -1,0 +1,20 @@
+<div class="inner">
+  <lib-section-heading [titleKey]="titleKey()" [subtitleKey]="subtitleKey()" libReveal />
+  <div class="body" [class.with-facts]="facts().length">
+    <div class="text" libReveal>
+      @for (key of paragraphKeys(); track key) {
+        <p>{{ key | t }}</p>
+      }
+    </div>
+    @if (facts().length) {
+      <ul class="facts">
+        @for (fact of facts(); track fact.labelKey) {
+          <li libReveal>
+            <strong>{{ fact.valueKey ? (fact.valueKey | t) : fact.value }}</strong>
+            <span>{{ fact.labelKey | t }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</div>

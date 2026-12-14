@@ -1,6 +1,7 @@
 import { Component, DOCUMENT, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import {
+  AboutSectionComponent,
   ContactFormComponent,
   ContactFormValue,
   EventTimelineComponent,
@@ -15,15 +16,16 @@ import {
 } from 'a-common-lib';
 
 import { KAKDWIP_CATALOG } from './app-catalog';
-import { CONTACT_EMAIL, EVENTS, HERO_VIDEO_ID, LOCATION } from './app.content';
+import { ABOUT_FACTS, ABOUT_PARAGRAPHS, CONTACT_EMAIL, EVENTS, HERO_VIDEO_ID, LOCATION } from './app.content';
 
 @Component({
   imports: [
     RouterOutlet,
     SiteHeaderComponent,
     HeroSectionComponent,
-    ServicesSectionComponent,
+    AboutSectionComponent,
     EventTimelineComponent,
+    ServicesSectionComponent,
     MapSectionComponent,
     ContactFormComponent,
     TranslatePipe,
@@ -38,11 +40,14 @@ export class AppComponent {
 
   protected readonly links: SiteLink[] = [
     { id: 'home', labelKey: 'nav.home' },
-    { id: 'services', labelKey: 'nav.services' },
+    { id: 'about', labelKey: 'nav.about' },
     { id: 'events', labelKey: 'nav.events' },
+    { id: 'services', labelKey: 'nav.services' },
     { id: 'location', labelKey: 'nav.location' },
     { id: 'contact', labelKey: 'nav.contact' },
   ];
+  protected readonly aboutParagraphs = ABOUT_PARAGRAPHS;
+  protected readonly aboutFacts = ABOUT_FACTS;
   protected readonly apps = resolveServiceApps(KAKDWIP_CATALOG);
   protected readonly heroVideoId = HERO_VIDEO_ID;
   protected readonly events = EVENTS;

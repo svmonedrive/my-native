@@ -4,7 +4,8 @@ lib-site-header {
 }
 
 // Alternate the section backgrounds: the sections read --section-bg.
-lib-event-timeline,
+lib-about-section,
+lib-services-section,
 lib-contact-form {
   --section-bg: var(--color-surface);
 }

@@ -17,6 +17,7 @@ export * from './lib/site/scroll';
 export * from './lib/site/site-header/site-header.component';
 export * from './lib/site/hero-section/hero-section.component';
 export * from './lib/site/section-heading/section-heading.component';
+export * from './lib/site/about-section/about-section.component';
 export * from './lib/site/services-section/services-section.component';
 export * from './lib/site/site-events';
 export * from './lib/site/event-timeline/event-timeline.component';
