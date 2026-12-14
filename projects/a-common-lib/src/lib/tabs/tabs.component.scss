@@ -87,6 +87,12 @@
   }
 }
 
+// ----- stretch: equal tabs over the full width -----
+:host(.stretch) .bar:not(.stepper) .tab {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 // ----- Body -----
 .panels {
   padding: 1rem;

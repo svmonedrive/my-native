@@ -37,13 +37,15 @@ let nextId = 0;
   templateUrl: './tabs.component.html',
   styleUrl: './tabs.component.scss',
   providers: [{ provide: TABS_HOST, useExisting: TabsComponent }],
-  host: { '[class.fill]': 'fill()' },
+  host: { '[class.fill]': 'fill()', '[class.stretch]': 'stretch()' },
 })
 export class TabsComponent implements TabsHost {
   readonly variant = input<TabsVariant>('tabs');
   /** `true`: take the parent's full height; the header stays put and only the body scrolls. */
   readonly fill = input<boolean>(false);
   readonly linear = input<boolean>(false);
+  /** `true`: the tabs share the bar's full width equally (2 tabs = 50% each). */
+  readonly stretch = input<boolean>(false);
   readonly selectedIndex = model<number>(0);
 
   readonly tabs = contentChildren(TabComponent);

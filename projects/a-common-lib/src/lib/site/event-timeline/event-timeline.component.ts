@@ -1,22 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { I18nService, Lang } from '../../i18n/i18n.service';
+import { I18nService } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
+import { TabComponent, TabsComponent } from '../../tabs';
+import { EventCalendarComponent } from '../event-calendar/event-calendar.component';
 import { RevealDirective } from '../reveal.directive';
 import { SectionHeadingComponent } from '../section-heading/section-heading.component';
+import { DATE_LOCALES, TimelineEvent } from '../site-events';
 
-export interface TimelineEvent {
-  /** ISO date, e.g. `2026-12-12`. Shown in the visitor's language. */
-  date: string;
-  titleKey: string;
-  descriptionKey: string;
-}
-
-const LOCALES: Record<Lang, string> = { en: 'en-IN', bn: 'bn-IN', hi: 'hi-IN' };
-
-/** Vertical timeline of events. Give the element `id="events"` to anchor it. */
+/** Events section: heading, then List (vertical timeline) and Calendar tabs. Give the element `id="events"` to anchor it. */
 @Component({
   selector: 'lib-event-timeline',
-  imports: [TranslatePipe, SectionHeadingComponent, RevealDirective],
+  imports: [TranslatePipe, SectionHeadingComponent, RevealDirective, TabsComponent, TabComponent, EventCalendarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './event-timeline.component.html',
   styleUrl: './event-timeline.component.scss',
@@ -31,7 +25,7 @@ export class EventTimelineComponent {
   protected formatDate(iso: string): string {
     const date = new Date(`${iso}T00:00:00`);
     if (Number.isNaN(date.getTime())) return iso;
-    return new Intl.DateTimeFormat(LOCALES[this.i18n.lang()], {
+    return new Intl.DateTimeFormat(DATE_LOCALES[this.i18n.lang()], {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

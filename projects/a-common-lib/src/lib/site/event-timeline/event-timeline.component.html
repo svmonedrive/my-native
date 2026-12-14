@@ -1,12 +1,19 @@
 <div class="inner">
   <lib-section-heading [titleKey]="titleKey()" [subtitleKey]="subtitleKey()" libReveal />
-  <ol>
-    @for (event of events(); track event.titleKey) {
-      <li libReveal>
-        <time [attr.datetime]="event.date">{{ formatDate(event.date) }}</time>
-        <h3>{{ event.titleKey | t }}</h3>
-        <p>{{ event.descriptionKey | t }}</p>
-      </li>
-    }
-  </ol>
+  <lib-tabs [stretch]="true" libReveal>
+    <lib-tab [label]="'common.listView' | t">
+      <ol>
+        @for (event of events(); track event.titleKey) {
+          <li libReveal>
+            <time [attr.datetime]="event.date">{{ formatDate(event.date) }}</time>
+            <h3>{{ event.titleKey | t }}</h3>
+            <p>{{ event.descriptionKey | t }}</p>
+          </li>
+        }
+      </ol>
+    </lib-tab>
+    <lib-tab [label]="'common.calendarView' | t">
+      <lib-event-calendar [events]="events()" />
+    </lib-tab>
+  </lib-tabs>
 </div>

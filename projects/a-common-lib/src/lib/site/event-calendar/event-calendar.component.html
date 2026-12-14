@@ -1,0 +1,22 @@
+<div class="head">
+  <button type="button" class="nav" [attr.aria-label]="'common.previousMonth' | t" (click)="shift(-1)">‹</button>
+  <h3 aria-live="polite">{{ monthLabel() }}</h3>
+  <button type="button" class="nav" [attr.aria-label]="'common.nextMonth' | t" (click)="shift(1)">›</button>
+</div>
+<div class="grid">
+  @for (name of weekdays(); track $index) {
+    <div class="weekday">{{ name }}</div>
+  }
+  @for (cell of cells(); track $index) {
+    @if (cell) {
+      <div class="day" [class.today]="cell.today" [class.has-events]="cell.events.length">
+        <time [attr.datetime]="cell.iso">{{ cell.day }}</time>
+        @for (event of cell.events; track event.titleKey) {
+          <span class="event">{{ event.titleKey | t }}</span>
+        }
+      </div>
+    } @else {
+      <div class="blank" aria-hidden="true"></div>
+    }
+  }
+</div>
