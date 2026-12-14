@@ -1,0 +1,28 @@
+@if (user()) {
+  <button type="button" class="badge" [attr.aria-label]="'Menu, signed in as ' + (name() || email())"
+    aria-haspopup="menu" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+    @if (photo(); as src) {
+      <!-- no-referrer: Google's photo server can refuse requests that carry another site's referrer. -->
+      <img [src]="src" alt="" referrerpolicy="no-referrer" (error)="photoFailed.set(true)" />
+    } @else {
+      {{ initial() || '?' }}
+    }
+  </button>
+  @if (open()) {
+    <!-- Invisible, over the whole screen: a tap outside the menu closes it. -->
+    <div class="backdrop" aria-hidden="true" (click)="open.set(false)"></div>
+    <div class="panel" role="menu">
+      <div class="who">
+        @if (name()) {
+          <span class="name">{{ name() }}</span>
+        }
+        @if (email()) {
+          <span class="email">{{ email() }}</span>
+        }
+      </div>
+      <a class="menu-link" role="menuitem" routerLink="/profile-page" (click)="open.set(false)">My profile</a>
+      <lib-preferences class="prefs" />
+      <button type="button" class="sign-out" role="menuitem" (click)="onSignOut()">Sign out</button>
+    </div>
+  }
+}

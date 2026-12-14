@@ -8,7 +8,7 @@ import { PreferencesComponent } from '../preferences/preferences.component';
  * `<lib-app-shell titleKey="app.title"> ...page... </lib-app-shell>`
  *
  * A host app can put a template named `#headerActions` inside it; it is shown at the right of the header,
- * before the preferences: `<lib-app-shell ...><ng-template #headerActions>...</ng-template> ...page... </lib-app-shell>`.
+ * before the preferences (hidden with `[showPreferences]="false"`): `<lib-app-shell ...><ng-template #headerActions>...</ng-template> ...page... </lib-app-shell>`.
  */
 @Component({
   selector: 'lib-app-shell',
@@ -25,6 +25,8 @@ export class AppShellComponent {
    * (e.g. `<lib-tabs [fill]="true">`, whose body then scrolls). Default: the whole content area scrolls.
    */
   readonly fill = input<boolean>(false);
+  /** `false`: no language / light-dark picker in the header (an app that shows it elsewhere, e.g. in a user menu). */
+  readonly showPreferences = input<boolean>(true);
   /** Optional `<ng-template #headerActions>` from the host: rendered in the header, right side, before the preferences. */
   protected readonly headerTemplate = contentChild<TemplateRef<unknown>>('headerActions');
 }

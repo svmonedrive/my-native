@@ -1,3 +1,4 @@
-<lib-app-shell [titleKey]="titleKey">
+<lib-app-shell [titleKey]="titleKey" [showPreferences]="!signedIn()">
+  <ng-template #headerActions><app-user-menu /></ng-template>
   <router-outlet />
 </lib-app-shell>

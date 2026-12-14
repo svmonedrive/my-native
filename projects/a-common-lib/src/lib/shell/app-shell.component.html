@@ -4,7 +4,9 @@
     @if (headerTemplate(); as tpl) {
       <ng-container [ngTemplateOutlet]="tpl" />
     }
-    <lib-preferences />
+    @if (showPreferences()) {
+      <lib-preferences />
+    }
   </div>
 </header>
 <main><div class="content"><ng-content /></div></main>

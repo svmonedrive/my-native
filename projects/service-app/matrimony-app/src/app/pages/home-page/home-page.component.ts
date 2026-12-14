@@ -1,5 +1,4 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
 import { AuthService } from 'a-common-lib';
 import { MARITAL_STATUS_OPTIONS, ProfileDoc } from '../../models/profile';
 import { ProfilesService } from '../../services/profiles';
@@ -9,14 +8,12 @@ type ProfileCard = ProfileDoc & { id: string };
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
 })
 export class HomePageComponent implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly profiles = inject(ProfilesService);
-  private readonly router = inject(Router);
 
   protected readonly list = signal<ProfileCard[]>([]);
   protected readonly loading = signal(true);
@@ -45,10 +42,5 @@ export class HomePageComponent implements OnInit {
 
   protected marital(value: ProfileDoc['maritalStatus']): string {
     return MARITAL_STATUS_OPTIONS.find((o) => o.value === value)?.label ?? value;
-  }
-
-  protected async logout() {
-    await this.auth.signOut();
-    this.router.navigate(['/login-page']);
   }
 }
