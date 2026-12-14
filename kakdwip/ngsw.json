@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1797255765341,
+  "timestamp": 1797263944051,
   "index": "/my-native/kakdwip/index.html",
   "assetGroups": [
     {
@@ -13,7 +13,7 @@
       "urls": [
         "/my-native/kakdwip/favicon.ico",
         "/my-native/kakdwip/index.html",
-        "/my-native/kakdwip/main-55D5PD4J.js",
+        "/my-native/kakdwip/main-KHF4JDK2.js",
         "/my-native/kakdwip/manifest.webmanifest",
         "/my-native/kakdwip/styles-5INURTSO.css"
       ],
@@ -50,8 +50,8 @@
     "/my-native/kakdwip/icons/icon-512x512.png": "1de182f76f7329dfa8f9fcdd1fdcdd695bea6a99",
     "/my-native/kakdwip/icons/icon-72x72.png": "aa88a6096bd973be7f6d7a5489bfa6bc2463f8c4",
     "/my-native/kakdwip/icons/icon-96x96.png": "7fb8f59c30ce2ff12c700321a0b39e14b3dc8f95",
-    "/my-native/kakdwip/index.html": "6ef8abb3a1d6fcaa11445c0f18cc75e592fc95b4",
-    "/my-native/kakdwip/main-55D5PD4J.js": "2cef83ac546943232bc24006a9d667577dc71447",
+    "/my-native/kakdwip/index.html": "f69c523e23b6bc991ff42c94061dd91308705e36",
+    "/my-native/kakdwip/main-KHF4JDK2.js": "5e921363c312b1c6618254cdf21847ee921256f3",
     "/my-native/kakdwip/manifest.webmanifest": "2e372bef92f7a3217935094f6118927a52e1adde",
     "/my-native/kakdwip/styles-5INURTSO.css": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
   },
