@@ -1,22 +1,59 @@
 <div class="head">
-  <button type="button" class="nav" [attr.aria-label]="'common.previousMonth' | t" (click)="shift(-1)">‹</button>
-  <h3 aria-live="polite">{{ monthLabel() }}</h3>
-  <button type="button" class="nav" [attr.aria-label]="'common.nextMonth' | t" (click)="shift(1)">›</button>
+  <button type="button" class="nav"
+    [attr.aria-label]="(view() === 'year' ? 'common.previousYear' : 'common.previousMonth') | t"
+    (click)="shift(-1)">‹</button>
+  <h3 aria-live="polite">{{ label() }}</h3>
+  <button type="button" class="nav"
+    [attr.aria-label]="(view() === 'year' ? 'common.nextYear' : 'common.nextMonth') | t"
+    (click)="shift(1)">›</button>
+  <div class="switch" role="group">
+    <button type="button" [class.on]="view() === 'month'" [attr.aria-pressed]="view() === 'month'"
+      (click)="setView('month')">{{ 'common.monthView' | t }}</button>
+    <button type="button" [class.on]="view() === 'year'" [attr.aria-pressed]="view() === 'year'"
+      (click)="setView('year')">{{ 'common.yearView' | t }}</button>
+  </div>
 </div>
-<div class="grid">
-  @for (name of weekdays(); track $index) {
-    <div class="weekday">{{ name }}</div>
-  }
-  @for (cell of cells(); track $index) {
-    @if (cell) {
-      <div class="day" [class.today]="cell.today" [class.has-events]="cell.events.length">
-        <time [attr.datetime]="cell.iso">{{ cell.day }}</time>
-        @for (event of cell.events; track event.titleKey) {
-          <span class="event">{{ event.titleKey | t }}</span>
-        }
-      </div>
-    } @else {
-      <div class="blank" aria-hidden="true"></div>
+
+@if (view() === 'month') {
+  <div class="grid">
+    @for (name of weekdays(); track $index) {
+      <div class="weekday">{{ name }}</div>
     }
-  }
-</div>
+    @for (cell of month().cells; track $index) {
+      @if (cell) {
+        <div class="day" [class.today]="cell.today" [class.has-events]="cell.events.length">
+          <time [attr.datetime]="cell.iso">{{ cell.day }}</time>
+          @for (event of cell.events; track event.titleKey) {
+            <span class="event">{{ event.titleKey | t }}</span>
+          }
+        </div>
+      } @else {
+        <div aria-hidden="true"></div>
+      }
+    }
+  </div>
+} @else {
+  <div class="year">
+    @for (m of year(); track m.month) {
+      <section class="mini">
+        <button type="button" class="mini-name" (click)="openMonth(m.month)">{{ m.name }}</button>
+        <div class="mini-grid">
+          @for (name of weekdayInitials(); track $index) {
+            <span class="mini-weekday" aria-hidden="true">{{ name }}</span>
+          }
+          @for (cell of m.cells; track $index) {
+            @if (!cell) {
+              <span aria-hidden="true"></span>
+            } @else if (cell.events.length) {
+              <button type="button" class="mini-day has-events" [class.today]="cell.today"
+                [attr.title]="eventTitles(cell)" [attr.aria-label]="cell.day + ' ' + m.name + ': ' + eventTitles(cell)"
+                (click)="openMonth(m.month)">{{ cell.day }}</button>
+            } @else {
+              <span class="mini-day" [class.today]="cell.today">{{ cell.day }}</span>
+            }
+          }
+        </div>
+      </section>
+    }
+  </div>
+}

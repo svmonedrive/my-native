@@ -6,13 +6,15 @@
 .head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
 
   h3 {
+    flex: 1;
     margin: 0;
     font-size: 1.1rem;
+    text-align: center;
     text-transform: capitalize;
   }
 }
@@ -27,12 +29,53 @@
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
+}
 
+.switch {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+
+  button {
+    min-height: 40px;
+    padding: 0 1rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    &.on {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+  }
+}
+
+.nav,
+.switch button:not(.on),
+.mini-name,
+.mini-day.has-events {
   &:active {
     background: color-mix(in srgb, var(--color-primary) 14%, transparent);
   }
 }
 
+/* Small screens: the switch gets its own line under ‹ month ›. */
+@media (max-width: 480px) {
+  .switch {
+    order: 1;
+    width: 100%;
+
+    button {
+      flex: 1;
+    }
+  }
+}
+
+/* ----- Month view ----- */
 .grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -88,5 +131,101 @@
 @media (max-width: 480px) {
   .day {
     min-height: 3rem;
+  }
+}
+
+/* ----- Year view ----- */
+.year {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.mini {
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.mini-name {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.25rem;
+  padding: 0.35rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+
+.mini-weekday {
+  color: var(--color-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.mini-day {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+
+  &.has-events {
+    background: var(--color-accent);
+    color: var(--color-on-primary);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &.today {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  &.today:not(.has-events) {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+}
+
+/* Phones: 3 small months still side by side, so less padding and smaller text. */
+@media (max-width: 600px) {
+  .year {
+    gap: 0.4rem;
+  }
+
+  .mini {
+    padding: 0.25rem;
+  }
+
+  .mini-name {
+    padding: 0.25rem 0;
+    font-size: 0.8rem;
+  }
+
+  .mini-grid {
+    gap: 1px;
+  }
+
+  .mini-weekday,
+  .mini-day {
+    font-size: 0.6rem;
   }
 }
