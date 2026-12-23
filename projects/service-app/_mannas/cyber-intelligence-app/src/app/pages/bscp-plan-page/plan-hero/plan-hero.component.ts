@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TypingTerminalComponent } from '../../../components/typing-terminal';
 import { PLAN_CADENCE, PLAN_CATCHPHRASES, PLAN_PHASES, PLAN_TARGET } from '../bscp-plan';
 
 @Component({
-  imports: [RouterLink, TypingTerminalComponent],
+  imports: [TypingTerminalComponent],
   selector: 'app-plan-hero',
   templateUrl: './plan-hero.component.html',
   styleUrl: './plan-hero.component.scss',

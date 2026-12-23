@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NeuralNetworkComponent } from '../../components/neural-network';
 import { TypingTerminalComponent } from '../../components/typing-terminal';
 import { HOME_CATCHPHRASES, SECURITY_TOPICS, STUDY_PLANS, SecurityTopic, StudyPlan } from './security-topics';
 
 @Component({
-  imports: [RouterLink, TypingTerminalComponent],
+  imports: [NeuralNetworkComponent, RouterLink, TypingTerminalComponent],
   selector: 'app-home-page',
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
