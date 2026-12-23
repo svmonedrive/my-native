@@ -1,3 +1,5 @@
+<ng-container appBookIndex #index="bookIndex" [payload]="bookIndex()" />
+
 <app-split-panel class="chapters-split" [label]="'study.resizeChapters' | t">
   <nav panelStart class="chapters" [attr.aria-label]="'study.chapters' | t">
     <div class="chapters-head">
@@ -7,14 +9,20 @@
         <option [value]="c">{{ 'subject.math' | t }}-{{ c }}</option>
         }
       </select>
+      <lib-progress-bar [active]="index.apiProgress()" />
     </div>
+    @if (index.error()) {
+    <p class="list-note load-error">{{ 'study.loadError' | t }}</p>
+    } @else if (!index.apiProgress() && !index.chapters().length) {
+    <p class="list-note">{{ 'study.noChapters' | t }}</p>
+    }
     <ol>
-      @for (chapter of chapters(); track chapter; let i = $index) {
+      @for (chapter of index.chapters(); track chapter.number; let i = $index) {
       <li>
         <button type="button" class="chapter" [class.selected]="selected() === i"
-          [attr.aria-current]="selected() === i ? 'true' : null" [title]="chapter" (click)="selected.set(i)">
-          <span class="number">{{ i + 1 }}</span>
-          <span class="name">{{ chapter }}</span>
+          [attr.aria-current]="selected() === i ? 'true' : null" [title]="chapter.name" (click)="selected.set(i)">
+          <span class="number">{{ chapter.number }}</span>
+          <span class="name">{{ chapter.name }}</span>
         </button>
       </li>
       }
@@ -22,7 +30,12 @@
   </nav>
 
   <section class="chapter-body">
-    <h3>{{ selected() + 1 }}. {{ chapters()[selected()] }}</h3>
-    <p>{{ 'common.comingSoon' | t }}</p>
+    <ng-container appMarkdownDoc #doc="markdownDoc" [payload]="bookIndex()" />
+    <lib-progress-bar [active]="doc.apiProgress()" />
+    @if (doc.error()) {
+    <p class="load-error">{{ 'study.loadError' | t }}</p>
+    } @else {
+    <div class="markdown" [innerHTML]="doc.html()"></div>
+    }
   </section>
 </app-split-panel>
