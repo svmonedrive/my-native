@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
-import { SectionViewService } from '../../../../components/section-panel';
+import { PageSectionDirective, SectionViewService } from '../../../../components/section-panel';
 import { StudyLabsComponent } from '../../../../components/study-labs';
 import { StudyLinksComponent } from '../../../../components/study-links';
 import { countLabs } from '../../../../components/study-types';
 import { XSS_LABS, XSS_LINKS } from './xss-content';
 
-/** Library topic: cross-site scripting. Loaded by the topic shell; shows the chapter picked in its panel. */
+/** Library topic: cross-site scripting. Loaded by the topic shell; shows all its chapters in one scroll. */
 @Component({
-  imports: [StudyLabsComponent, StudyLinksComponent],
+  imports: [PageSectionDirective, StudyLabsComponent, StudyLinksComponent],
   selector: 'app-xss-topic',
   templateUrl: './xss-topic.component.html',
 })

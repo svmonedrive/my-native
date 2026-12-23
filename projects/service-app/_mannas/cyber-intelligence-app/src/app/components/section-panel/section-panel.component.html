@@ -1,13 +1,15 @@
 <span class="tag">{{ label() }}</span>
-<ol>
+<ol #list>
   @for (section of view.sections(); track section.id; let i = $index) {
+    @let active = section.id === view.active()?.id;
     <li>
       <button
         type="button"
-        [class.active]="section.id === view.selected()?.id"
-        [attr.aria-current]="section.id === view.selected()?.id ? 'true' : null"
+        [attr.data-section]="section.id"
+        [class.active]="active"
+        [attr.aria-current]="active ? 'location' : null"
         [title]="section.title"
-        (click)="pick(section.id)"
+        (click)="view.scrollTo(section.id)"
       >
         <span class="num">{{ i + 1 }}</span>
         <span class="name">{{ section.title }}</span>

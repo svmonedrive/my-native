@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SectionViewService } from '../../../../components/section-panel';
+import { PageSectionDirective, SectionViewService } from '../../../../components/section-panel';
 import { StudyLinksComponent } from '../../../../components/study-links';
 import { countLabs } from '../../../../components/study-types';
 import { topicRoute } from '../../../appsec-page/appsec-topics';
@@ -13,7 +13,7 @@ import { ANGULAR_DOC_LINKS, ANGULAR_PATTERNS, LAB_TABLE_COLUMNS, WEEK_1_GENERAL_
  * itself lives in the library topics XSS and DOM-based, linked from here.
  */
 @Component({
-  imports: [RouterLink, StudyLinksComponent],
+  imports: [PageSectionDirective, RouterLink, StudyLinksComponent],
   selector: 'app-week-1-page',
   templateUrl: './week-1-page.component.html',
 })

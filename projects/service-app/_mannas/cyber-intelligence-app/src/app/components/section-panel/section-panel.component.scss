@@ -1,12 +1,17 @@
+/* Phones: a sticky chip row below the fixed app name and light/dark button; the label is left out to save height. */
 :host {
+  position: sticky;
+  top: 4.25rem;
+  z-index: 2;
   display: grid;
   gap: 0.5rem;
   align-content: start;
-  padding: 0.75rem;
+  padding: 0.5rem;
   border-radius: 16px;
 }
 
 .tag {
+  display: none;
   padding: 0 0.25rem;
 }
 
@@ -70,10 +75,14 @@ button.active .num {
 /* below the fixed app name and light/dark button */
 @media (min-width: 760px) {
   :host {
-    position: sticky;
     top: 4.5rem;
+    padding: 0.75rem;
     max-height: calc(100dvh - 5.5rem);
     overflow-y: auto;
+  }
+
+  .tag {
+    display: block;
   }
 
   ol {

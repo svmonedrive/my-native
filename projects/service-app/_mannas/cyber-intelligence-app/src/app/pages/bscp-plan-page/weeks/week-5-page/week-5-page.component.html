@@ -1,8 +1,8 @@
-@if (view.selected(); as topic) {
-  <section aria-labelledby="topic-title">
+@for (topic of view.sections(); track topic.id; let i = $index) {
+  <section class="study" [appPageSection]="topic.id" [attr.aria-labelledby]="topic.id + '-title'">
     <div class="section-head">
-      <span class="tag">Week 5 · Topic {{ view.selectedIndex() + 1 }}</span>
-      <h2 id="topic-title">{{ topic.title }}</h2>
+      <span class="tag">Week 5 · Topic {{ i + 1 }}</span>
+      <h2 [id]="topic.id + '-title'">{{ topic.title }}</h2>
     </div>
     <div class="placeholder glass">
       <span class="placeholder-icon" aria-hidden="true">📝</span>

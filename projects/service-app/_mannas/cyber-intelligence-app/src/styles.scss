@@ -35,8 +35,13 @@ html[data-theme='dark'] {
     linear-gradient(160deg, #060818 0%, #130b33 45%, #04202b 100%);
 }
 
-/* The hero's glow orbs reach past the screen edge; clip keeps the page from scrolling sideways. */
-html {
+/*
+ * The orbs and the full-width (100vw, scrollbar included) sheets reach past the screen edge; clip keeps the page from
+ * scrolling sideways. On the app root, not html: on html Chromium hands it to the viewport, which can still be
+ * scrolled sideways by a script (an #anchor jump, scrollIntoView).
+ */
+app-root {
+  display: block;
   overflow-x: clip;
 }
 
@@ -620,5 +625,16 @@ code {
   }
   to {
     background-color: var(--ci-sheet);
+  }
+}
+
+/* One section of a one-scroll page (appPageSection): a jump to it stops below the fixed pills and the sticky chip row. */
+.page-section {
+  scroll-margin-top: 8.5rem;
+}
+
+@media (min-width: 760px) {
+  .page-section {
+    scroll-margin-top: 4.5rem;
   }
 }

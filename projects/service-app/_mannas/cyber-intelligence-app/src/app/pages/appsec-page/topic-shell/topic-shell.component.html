@@ -30,10 +30,10 @@
   <div class="sheet" #sheet>
     <div class="panel-layout" [class.with-panel]="t.sections.length > 1">
       @if (t.sections.length > 1) {
-        <app-section-panel label="Chapters" [content]="content" />
+        <app-section-panel label="Chapters" />
       }
 
-      <div class="panel-content" #content>
+      <div class="panel-content">
         <router-outlet />
 
         <nav class="pager" aria-label="Topics">
