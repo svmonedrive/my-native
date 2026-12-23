@@ -10,6 +10,7 @@ html {
   --ci-violet: #7c3aed;
   --ci-pink: #db2777;
   --ci-amber: #d97706;
+  --ci-sheet: rgb(255 255 255 / 88%);
   --ci-bg: radial-gradient(60rem 40rem at 10% -10%, #c7d2fe 0%, transparent 60%),
     radial-gradient(50rem 35rem at 110% 20%, #fbcfe8 0%, transparent 55%),
     radial-gradient(50rem 40rem at 30% 110%, #a5f3fc 0%, transparent 55%),
@@ -27,6 +28,7 @@ html[data-theme='dark'] {
   --ci-violet: #a78bfa;
   --ci-pink: #f472b6;
   --ci-amber: #fbbf24;
+  --ci-sheet: rgb(17 20 52 / 90%);
   --ci-bg: radial-gradient(60rem 40rem at 10% -10%, rgb(79 70 229 / 45%) 0%, transparent 60%),
     radial-gradient(50rem 35rem at 110% 20%, rgb(219 39 119 / 30%) 0%, transparent 55%),
     radial-gradient(50rem 40rem at 30% 110%, rgb(8 145 178 / 35%) 0%, transparent 55%),
@@ -517,4 +519,106 @@ code {
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
+}
+
+/*
+ * Full-screen hero with a slow-scroll parallax (appParallaxHero adds .hero-parallax and puts its height on the parent as
+ * --hero-h): at least one screen (svh: sized with the phone's address bar showing), content centred, room at the
+ * bottom for the scroll cue. The .sheet after it holds the page's sections and scrolls over it at normal speed.
+ */
+.hero-parallax {
+  z-index: 0;
+  box-sizing: border-box;
+  min-height: calc(100svh - 1.25rem);
+  align-content: center;
+  padding-bottom: 5rem;
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.4rem 1rem;
+  border: 0;
+  background: none;
+  color: var(--ci-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.scroll-arrow {
+  font-size: 1.2rem;
+  color: var(--ci-violet);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-arrow {
+    animation: cue-bounce 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes cue-bounce {
+  50% { transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    /*
+     * Pushing the hero down by 85% of the scroll leaves it moving at 15% of the page's speed. A hero taller than the
+     * screen scrolls normally until its bottom edge is in view, so its last lines are seen before the sheet covers them.
+     */
+    .hero-parallax {
+      --slow-range: min(var(--hero-h, 100dvh), 100dvh);
+      animation: hero-slow linear both;
+      animation-timeline: scroll(root);
+      animation-range: max(0px, calc(var(--hero-h, 100dvh) - 100dvh)) var(--hero-h, 100dvh);
+    }
+  }
+}
+
+@keyframes hero-slow {
+  to { transform: translateY(calc(var(--slow-range) * 0.85)); }
+}
+
+/* Full screen width, frosted, so the hero shows through blurred as the sheet covers it. */
+.sheet {
+  position: relative;
+  z-index: 1;
+  margin: 0 calc(50% - 50vw) -3rem;
+  padding: 0.5rem calc(50vw - 50%) 3rem;
+  border-top: 1px solid var(--ci-glass-border);
+  border-radius: 28px 28px 0 0;
+  background: var(--ci-glass);
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 12%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+
+/* The sheet starts see-through and deepens as it covers the hero (without scroll-driven animations it stays glass). */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .sheet {
+      animation: sheet-deepen linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 var(--hero-h, 100vh);
+    }
+  }
+}
+
+@keyframes sheet-deepen {
+  from {
+    background-color: transparent;
+    box-shadow: none;
+    backdrop-filter: blur(0) saturate(100%);
+  }
+  to {
+    background-color: var(--ci-sheet);
+  }
 }
