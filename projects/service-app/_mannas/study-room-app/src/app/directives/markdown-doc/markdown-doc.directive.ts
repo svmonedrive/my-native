@@ -38,7 +38,8 @@ export class MarkdownDocDirective {
     this._error.set(false);
     this.api.getMarkdown(path).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (markdown) => {
-        const html = marked.parse(markdown, { async: false });
+        // breaks: a single line break in the .md file is a line break on screen, as the notes are written.
+        const html = marked.parse(markdown, { async: false, breaks: true });
         this._html.set(html);
         this._apiProgress.set(false);
         this.successEvent.emit(html);

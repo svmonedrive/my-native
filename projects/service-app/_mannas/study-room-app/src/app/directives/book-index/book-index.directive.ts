@@ -57,16 +57,23 @@ export class BookIndexDirective {
     this._error.set(false);
   }
 
-  /** Every table row whose first cell is a number is a chapter: | number | name | page |. */
+  /**
+   * Every table row whose first cell is a number is a chapter: | number | name | page |.
+   * A link on the name, [name](chapter-01.md), gives the chapter's file.
+   */
   private toChapters(markdown: string): BookChapter[] {
     return lexer(markdown)
       .filter((token): token is Tokens.Table => token.type === 'table')
       .flatMap((table) => table.rows)
       .filter((row) => /^\d+$/.test(row[0]?.text.trim() ?? ''))
-      .map((row) => ({
-        number: Number(row[0].text.trim()),
-        name: row[1]?.text.trim() ?? '',
-        page: Number(row[2]?.text.trim()),
-      }));
+      .map((row) => {
+        const link = row[1]?.tokens.find((token): token is Tokens.Link => token.type === 'link');
+        return {
+          number: Number(row[0].text.trim()),
+          name: (link ? link.text : row[1]?.text ?? '').trim(),
+          page: Number(row[2]?.text.trim()),
+          file: link ? link.href : null,
+        };
+      });
   }
 }

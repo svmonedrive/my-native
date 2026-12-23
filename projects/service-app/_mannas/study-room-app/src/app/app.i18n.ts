@@ -7,6 +7,8 @@ export const APP_MESSAGES: MessageBundle = {
   'study.class': { en: 'Class', bn: 'শ্রেণি', hi: 'कक्षा' },
   'study.loadError': { en: 'Could not load this page. Check the connection and try again.', bn: 'পাতাটি খোলা গেল না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।', hi: 'यह पेज नहीं खुल सका। इंटरनेट कनेक्शन देखकर फिर से कोशिश करें।' },
   'study.noChapters': { en: 'No chapters yet.', bn: 'এখনও কোনো অধ্যায় নেই।', hi: 'अभी कोई अध्याय नहीं है।' },
+  'study.chapterComingSoon': { en: 'This chapter is coming soon.', bn: 'এই অধ্যায়টি শীঘ্রই আসছে।', hi: 'यह अध्याय जल्द आ रहा है।' },
+  'study.contents': { en: 'Contents', bn: 'সূচিপত্র', hi: 'विषय-सूची' },
   'study.chapters': { en: 'Chapters', bn: 'অধ্যায়', hi: 'अध्याय' },
   'study.resizeChapters': { en: 'Resize the chapter list', bn: 'অধ্যায়ের তালিকার মাপ বদলান', hi: 'अध्याय सूची का आकार बदलें' },
   'subject.physics': { en: 'Physics', bn: 'পদার্থবিদ্যা', hi: 'भौतिकी' },

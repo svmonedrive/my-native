@@ -17,10 +17,20 @@
     <p class="list-note">{{ 'study.noChapters' | t }}</p>
     }
     <ol>
-      @for (chapter of index.chapters(); track chapter.number; let i = $index) {
+      @if (index.chapters().length) {
       <li>
-        <button type="button" class="chapter" [class.selected]="selected() === i"
-          [attr.aria-current]="selected() === i ? 'true' : null" [title]="chapter.name" (click)="selected.set(i)">
+        <button type="button" class="chapter" [class.selected]="selected() === null"
+          [attr.aria-current]="selected() === null ? 'true' : null" (click)="selected.set(null)">
+          <span class="number" aria-hidden="true">☰</span>
+          <span class="name">{{ 'study.contents' | t }}</span>
+        </button>
+      </li>
+      }
+      @for (chapter of index.chapters(); track chapter.number) {
+      <li>
+        <button type="button" class="chapter" [class.selected]="selected() === chapter.number"
+          [attr.aria-current]="selected() === chapter.number ? 'true' : null" [title]="chapter.name"
+          (click)="selected.set(chapter.number)">
           <span class="number">{{ chapter.number }}</span>
           <span class="name">{{ chapter.name }}</span>
         </button>
@@ -30,12 +40,15 @@
   </nav>
 
   <section class="chapter-body">
-    <ng-container appMarkdownDoc #doc="markdownDoc" [payload]="bookIndex()" />
+    <ng-container appMarkdownDoc #doc="markdownDoc" [payload]="docPayload()" />
     <lib-progress-bar [active]="doc.apiProgress()" />
     @if (doc.error()) {
     <p class="load-error">{{ 'study.loadError' | t }}</p>
+    } @else if (selectedChapter() && !docPayload()) {
+    <h2>{{ selectedChapter()!.number }}. {{ selectedChapter()!.name }}</h2>
+    <p>{{ 'study.chapterComingSoon' | t }}</p>
     } @else {
-    <div class="markdown" [innerHTML]="doc.html()"></div>
+    <div class="markdown" [innerHTML]="doc.html()" (click)="onDocClick($event)"></div>
     }
   </section>
 </app-split-panel>

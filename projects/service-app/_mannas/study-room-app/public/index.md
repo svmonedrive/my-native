@@ -6,9 +6,9 @@
 
 | অধ্যায় | বিষয় | পৃষ্ঠা |
 |---|---|---|
-| 1 | বাস্তব সংখ্যা (Real Numbers) | 1 |
-| 2 | সূচকের নিয়মাবলি (Laws of Indices) | 21 |
-| 3 | লেখচিত্র (Graph) | 29 |
+| 1 | [বাস্তব সংখ্যা (Real Numbers)](chapter-01.md) | 1 |
+| 2 | [সূচকের নিয়মাবলি (Laws of Indices)](chapter-02.md) | 21 |
+| 3 | [লেখচিত্র (Graph)](chapter-03.md) | 29 |
 | 4 | স্থানাঙ্ক জ্যামিতি : দূরত্ব নির্ণয় (Co-ordinate Geometry : Distance Formula) | 41 |
 | 5 | রৈখিক সহ সমীকরণ (দুই চল বিশিষ্ট) (Linear Simultaneous Equations) | 47 |
 | 6 | সামান্তরিকের ধর্ম (Properties of Parallelogram) | 72 |
