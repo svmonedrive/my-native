@@ -20,6 +20,7 @@ export const MANNAS_SERVICES: readonly ServiceApp[] = [
   { path: 'shree-maa-hardware-manager', devPort: 9202 },
   { path: 'shree-maa-hardware-admin', devPort: 9203 },
   { path: 'khata-book', devPort: 9204 },
+  { path: 'investment-history', devPort: 9205 },
   // create-app:services
 ];
 
@@ -57,6 +58,13 @@ export const SERVICE_CARDS: Record<string, ServiceCardContent> = {
     icon: '📒',
     accent: '#d97706',
     description: 'Keep track of credit, payments and balances with every customer.',
+  },
+  'investment-history': {
+    title: 'Investment History',
+    tag: 'Portfolio',
+    icon: '📈',
+    accent: '#16a34a',
+    description: 'Keep a record of every investment and how it has grown.',
   },
   // create-app:cards
 };
