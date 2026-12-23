@@ -1,40 +1,37 @@
-/* The header stays put and only <main> scrolls. */
-:host {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
+/* Both stay at the top while the page scrolls under them: the app name on the left, light/dark on the right. */
+.brand,
+.mode {
+  position: fixed;
+  top: 0.75rem;
+  z-index: 10;
+  height: 44px;
+  border: 1px solid var(--ci-glass-border);
+  border-radius: 999px;
+  background: var(--ci-glass);
+  color: var(--ci-text);
+  box-shadow: var(--ci-shadow);
+  backdrop-filter: blur(14px);
 }
 
-header {
-  flex: none;
+.brand {
+  left: 0.75rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.9rem 1.25rem;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  border-bottom: 4px solid var(--color-accent);
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0 1rem 0 0.75rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
 }
 
-h1 {
-  margin: 0;
-  font-size: 1.25rem;
+.brand-icon {
+  font-size: 1.15rem;
 }
 
 .mode {
-  min-width: 44px;
-  min-height: 44px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
+  right: 0.75rem;
+  width: 44px;
   font-size: 1.1rem;
   cursor: pointer;
-}
-
-main {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
 }

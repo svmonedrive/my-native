@@ -1,0 +1,38 @@
+<span class="orb orb-1" aria-hidden="true"></span>
+<span class="orb orb-2" aria-hidden="true"></span>
+<span class="orb orb-3" aria-hidden="true"></span>
+
+<a class="back-link" routerLink="/home-page">‹ All topics</a>
+
+<p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Study plan · Application Security</p>
+
+<p class="slogan" aria-label="From UI to CI"><span class="from">UI</span><span class="arrow" aria-hidden="true">⟶</span><span class="gradient-text">CI</span></p>
+
+<h1>
+  <span class="gradient-text">12-Week</span>
+  BSCP Execution Plan
+</h1>
+<p class="lead">{{ target }}</p>
+
+<app-typing-terminal [phrases]="catchphrases" />
+
+<div class="stats">
+  @for (stat of stats; track stat.label) {
+    <div class="stat glass">
+      <strong class="gradient-text">{{ stat.value }}</strong>
+      <span>{{ stat.label }}</span>
+    </div>
+  }
+</div>
+
+<p class="cadence glass"><span aria-hidden="true">⏱️</span> {{ cadence }}</p>
+
+<nav class="phase-nav" aria-label="Phases">
+  @for (phase of phases; track phase.number) {
+    <button type="button" class="phase-chip" [attr.data-phase]="phase.number" (click)="scrollTo('phase-' + phase.number)">
+      <span class="bar" aria-hidden="true"></span>
+      <span class="chip-tag">Phase {{ phase.number }} · {{ phase.weeks }}</span>
+      <span class="chip-title">{{ phase.title }}</span>
+    </button>
+  }
+</nav>

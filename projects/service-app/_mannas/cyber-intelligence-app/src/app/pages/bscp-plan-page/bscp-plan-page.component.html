@@ -1,0 +1,49 @@
+<ng-template #richText let-parts>
+  @for (part of parts; track $index) {
+    @if (part.code) {<code>{{ part.text }}</code>} @else {{{ part.text }}}
+  }
+</ng-template>
+
+<app-plan-hero />
+
+@for (phase of phases; track phase.number) {
+  <section class="phase" [id]="'phase-' + phase.number" [attr.data-phase]="phase.number" [attr.aria-labelledby]="'phase-title-' + phase.number">
+    <div class="phase-head reveal">
+      <span class="phase-number" aria-hidden="true">0{{ phase.number }}</span>
+      <div>
+        <span class="tag">Phase {{ phase.number }} · {{ phase.weeks }}</span>
+        <h2 [id]="'phase-title-' + phase.number">{{ phase.title }}</h2>
+        <p class="motto">{{ phase.motto }}</p>
+        <p class="goal">{{ phase.goal }}</p>
+      </div>
+    </div>
+
+    <ol class="timeline">
+      @for (item of phase.items; track item.week) {
+        <li class="reveal">
+          <span class="dot" aria-hidden="true">{{ item.week }}</span>
+          <article class="card glass">
+            <div class="card-top">
+              <span class="tag">Week {{ item.week }}</span>
+              <span class="icon" aria-hidden="true">{{ item.icon }}</span>
+            </div>
+            <h3>{{ item.title }}</h3>
+            <p><ng-container *ngTemplateOutlet="richText; context: { $implicit: item.detail }" /></p>
+          </article>
+        </li>
+      }
+    </ol>
+  </section>
+}
+
+<div class="finish reveal">
+  <span class="finish-badge" aria-hidden="true">🛡️</span>
+  <p>Goal · <strong class="gradient-text">BSCP Certified</strong></p>
+  <p class="closing">{{ closing }}</p>
+</div>
+
+<aside class="parallel glass reveal">
+  <span class="tag">Alongside every week · {{ parallel.weeks }}</span>
+  <h2>{{ parallel.title }}</h2>
+  <p><ng-container *ngTemplateOutlet="richText; context: { $implicit: parallel.detail }" /></p>
+</aside>

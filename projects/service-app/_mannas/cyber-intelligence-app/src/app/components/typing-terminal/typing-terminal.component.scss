@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 12px;
+  font: 600 0.9rem ui-monospace, Consolas, monospace;
+}
+
+.prompt {
+  color: var(--ci-cyan);
+}
+
+/* The width grows in steps of 1ch (monospace) up to the phrase length --n. */
+.typed {
+  overflow: hidden;
+  white-space: nowrap;
+  width: calc(var(--n) * 1ch + 2px);
+  border-right: 2px solid var(--ci-cyan);
+  animation: type 1.2s steps(var(--n)) both, caret 0.8s step-end infinite;
+}
+
+@keyframes type { from { width: 0; } }
+@keyframes caret { 50% { border-color: transparent; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .typed { animation: none; }
+}

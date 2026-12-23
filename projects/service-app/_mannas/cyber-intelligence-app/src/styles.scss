@@ -1,1 +1,225 @@
-/* You can add global styles to this file, and also import other style files */
+/* Cyber Intelligence has its own look; the club palette from a-common-lib is not used for colours here. */
+html {
+  --ci-text: #1e1b4b;
+  --ci-muted: #5b5f86;
+  --ci-glass: rgb(255 255 255 / 62%);
+  --ci-glass-border: rgb(255 255 255 / 85%);
+  --ci-shadow: 0 10px 30px rgb(76 29 149 / 10%);
+  --ci-grid: rgb(79 70 229 / 7%);
+  --ci-cyan: #0891b2;
+  --ci-violet: #7c3aed;
+  --ci-pink: #db2777;
+  --ci-amber: #d97706;
+  --ci-bg: radial-gradient(60rem 40rem at 10% -10%, #c7d2fe 0%, transparent 60%),
+    radial-gradient(50rem 35rem at 110% 20%, #fbcfe8 0%, transparent 55%),
+    radial-gradient(50rem 40rem at 30% 110%, #a5f3fc 0%, transparent 55%),
+    linear-gradient(160deg, #eef2ff 0%, #f5f3ff 45%, #ecfeff 100%);
+}
+
+html[data-theme='dark'] {
+  --ci-text: #e8e9ff;
+  --ci-muted: #a3a8d6;
+  --ci-glass: rgb(17 20 52 / 55%);
+  --ci-glass-border: rgb(167 139 250 / 22%);
+  --ci-shadow: 0 10px 40px rgb(0 0 0 / 45%);
+  --ci-grid: rgb(129 140 248 / 8%);
+  --ci-cyan: #22d3ee;
+  --ci-violet: #a78bfa;
+  --ci-pink: #f472b6;
+  --ci-amber: #fbbf24;
+  --ci-bg: radial-gradient(60rem 40rem at 10% -10%, rgb(79 70 229 / 45%) 0%, transparent 60%),
+    radial-gradient(50rem 35rem at 110% 20%, rgb(219 39 119 / 30%) 0%, transparent 55%),
+    radial-gradient(50rem 40rem at 30% 110%, rgb(8 145 178 / 35%) 0%, transparent 55%),
+    linear-gradient(160deg, #060818 0%, #130b33 45%, #04202b 100%);
+}
+
+/* The hero's glow orbs reach past the screen edge; clip keeps the page from scrolling sideways. */
+html {
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--ci-bg) fixed;
+  color: var(--ci-text);
+}
+
+/* A faint grid over the gradient, fading out towards the bottom. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(var(--ci-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ci-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+  pointer-events: none;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.glass {
+  border: 1px solid var(--ci-glass-border);
+  border-radius: 18px;
+  background: var(--ci-glass);
+  box-shadow: var(--ci-shadow);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Shared by the pages: phase colours, gradient text, tags, inline code, scroll reveal. */
+[data-phase='1'] { --accent: var(--ci-cyan); --accent-2: var(--ci-violet); }
+[data-phase='2'] { --accent: var(--ci-violet); --accent-2: var(--ci-pink); }
+[data-phase='3'] { --accent: var(--ci-pink); --accent-2: var(--ci-amber); }
+
+.gradient-text {
+  background: linear-gradient(90deg, var(--ci-cyan), var(--ci-violet), var(--ci-pink));
+  background-clip: text;
+  color: transparent;
+}
+
+code {
+  padding: 0.05em 0.35em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent, var(--ci-violet)) 16%, transparent);
+  color: var(--accent, var(--ci-violet));
+  font-size: 0.88em;
+}
+
+.tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent, var(--ci-violet));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+/* Every page: one centred column. */
+.page {
+  display: block;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  line-height: 1.55;
+}
+
+/* Page hero, shared by the home page and the study-plan pages: glow orbs, eyebrow pill, big title, stat tiles. */
+.hero {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  /* top room for the fixed app name and light/dark button */
+  padding: 4rem 0 1.5rem;
+  isolation: isolate;
+
+  h1 {
+    font-size: clamp(2.2rem, 8vw, 3.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  h1 .gradient-text {
+    display: block;
+  }
+}
+
+.orb {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(50px);
+  opacity: 0.55;
+  animation: float 14s ease-in-out infinite alternate;
+}
+.orb-1 { top: -2rem; left: -3rem; width: 14rem; height: 14rem; background: var(--ci-violet); }
+.orb-2 { top: 4rem; right: -4rem; width: 12rem; height: 12rem; background: var(--ci-pink); animation-delay: -5s; }
+.orb-3 { top: 16rem; left: 30%; width: 10rem; height: 10rem; background: var(--ci-cyan); animation-delay: -9s; }
+
+@keyframes float {
+  to { transform: translate(2rem, 1.5rem) scale(1.15); }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--ci-glass-border);
+  border-radius: 999px;
+  background: var(--ci-glass);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ci-muted);
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ci-cyan);
+  box-shadow: 0 0 0 0 var(--ci-cyan);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  70% { box-shadow: 0 0 0 8px transparent; }
+}
+
+.lead {
+  font-size: 1.05rem;
+  color: var(--ci-muted);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+}
+
+.stat {
+  display: grid;
+  justify-items: center;
+  padding: 0.75rem 0.25rem;
+  border-radius: 14px;
+  text-align: center;
+
+  strong { font-size: 1.6rem; line-height: 1.1; }
+  span { font-size: 0.75rem; color: var(--ci-muted); }
+}
+
+/* Section heading on a page: small tag above a title. */
+.section-head {
+  display: grid;
+  gap: 0.2rem;
+  margin: 2.5rem 0 1rem;
+
+  h2 { font-size: 1.4rem; line-height: 1.2; }
+}
+
+@media (max-width: 520px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb, .pulse { animation: none; }
+}

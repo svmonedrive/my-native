@@ -1,1 +1,75 @@
-<p>Coming soon</p>
+<header class="hero">
+  <span class="orb orb-1" aria-hidden="true"></span>
+  <span class="orb orb-2" aria-hidden="true"></span>
+  <span class="orb orb-3" aria-hidden="true"></span>
+
+  <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Study notes · Labs · Plans</p>
+  <h1>
+    <span class="gradient-text">Cyber</span>
+    Intelligence
+  </h1>
+  <p class="lead">One place to learn security end to end: applications, pipelines, cloud, networks, identity, and the people who attack them.</p>
+
+  <app-typing-terminal [phrases]="catchphrases" />
+
+  <div class="stats">
+    @for (stat of stats; track stat.label) {
+      <div class="stat glass">
+        <strong class="gradient-text">{{ stat.value }}</strong>
+        <span>{{ stat.label }}</span>
+      </div>
+    }
+  </div>
+</header>
+
+<section aria-labelledby="plans-title">
+  <div class="section-head reveal">
+    <span class="tag">Start here</span>
+    <h2 id="plans-title">Study plans</h2>
+  </div>
+
+  <div class="plans">
+    @for (plan of plans; track plan.id) {
+      @let topic = topicOf(plan);
+      <a class="plan glass reveal" [routerLink]="plan.route" [style.--accent]="accentVar(topic)">
+        <span class="plan-icon" aria-hidden="true">{{ topic?.icon }}</span>
+        <span class="plan-body">
+          <span class="tag">{{ topic?.name }}</span>
+          <strong class="plan-title">{{ plan.title }}</strong>
+          <span class="plan-summary">{{ plan.summary }}</span>
+          <span class="facts">
+            @for (fact of plan.facts; track fact) {
+              <span class="fact">{{ fact }}</span>
+            }
+          </span>
+        </span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    }
+  </div>
+</section>
+
+<section aria-labelledby="topics-title">
+  <div class="section-head reveal">
+    <span class="tag">Explore</span>
+    <h2 id="topics-title">Security topics</h2>
+  </div>
+
+  <ul class="topics">
+    @for (topic of topics; track topic.id) {
+      @let topicPlans = plansOf(topic);
+      <li class="topic glass reveal" [style.--accent]="accentVar(topic)">
+        <span class="topic-icon" aria-hidden="true">{{ topic.icon }}</span>
+        <h3>{{ topic.name }}</h3>
+        <p>{{ topic.summary }}</p>
+        @if (topicPlans.length) {
+          <a class="status ready" [routerLink]="topicPlans[0].route">
+            {{ topicPlans.length }} study plan{{ topicPlans.length === 1 ? '' : 's' }} →
+          </a>
+        } @else {
+          <span class="status">Coming soon</span>
+        }
+      </li>
+    }
+  </ul>
+</section>

@@ -1,1 +1,116 @@
-:host { display: block; padding: 1rem; }
+.plans {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.plan {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  border-left: 4px solid var(--accent);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.plan-icon,
+.topic-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  font-size: 1.5rem;
+}
+
+.plan-body {
+  flex: 1;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.plan-title { font-size: 1.1rem; line-height: 1.3; }
+.plan-summary { font-size: 0.92rem; color: var(--ci-muted); }
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.fact {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.go {
+  font-size: 1.4rem;
+  color: var(--accent);
+}
+
+.topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding: 1rem;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  h3 { margin-top: 0.25rem; font-size: 1.02rem; line-height: 1.3; }
+  p { font-size: 0.88rem; color: var(--ci-muted); }
+}
+
+.status {
+  justify-self: start;
+  margin-top: 0.35rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px dashed color-mix(in srgb, var(--ci-muted) 45%, transparent);
+  border-radius: 999px;
+  color: var(--ci-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status.ready {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .plan:hover,
+  .topic:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ci-shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}

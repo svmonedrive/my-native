@@ -1,0 +1,4 @@
+<span class="prompt" aria-hidden="true">&gt;</span>
+@for (text of [phrase()]; track text) {
+  <span class="typed" [style.--n]="text.length">{{ text }}</span>
+}
