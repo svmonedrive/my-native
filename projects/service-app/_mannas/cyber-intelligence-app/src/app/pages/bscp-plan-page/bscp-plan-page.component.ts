@@ -1,17 +1,25 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { Component } from '@angular/core';
-import { PlanHeroComponent } from './plan-hero';
+import { Component, inject } from '@angular/core';
 import { PLAN_CLOSING, PLAN_PARALLEL, PLAN_PHASES } from './bscp-plan';
+import { PlanHeroComponent } from './plan-hero';
+import { PlanLayout, PlanViewService } from './plan-view.service';
+import { RichTextComponent } from './rich-text';
+import { WeekFocusComponent } from './week-focus';
 
 @Component({
-  imports: [NgTemplateOutlet, PlanHeroComponent],
+  imports: [PlanHeroComponent, RichTextComponent, WeekFocusComponent],
   selector: 'app-bscp-plan-page',
   templateUrl: './bscp-plan-page.component.html',
   styleUrl: './bscp-plan-page.component.scss',
   host: { class: 'page' },
+  providers: [PlanViewService],
 })
 export class BscpPlanPageComponent {
+  protected readonly view = inject(PlanViewService);
   protected readonly phases = PLAN_PHASES;
   protected readonly parallel = PLAN_PARALLEL;
   protected readonly closing = PLAN_CLOSING;
+  protected readonly layouts: { id: PlanLayout; icon: string; label: string }[] = [
+    { id: 'timeline', icon: '☰', label: 'Timeline' },
+    { id: 'focus', icon: '◧', label: 'One by one' },
+  ];
 }

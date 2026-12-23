@@ -1,39 +1,51 @@
-<ng-template #richText let-parts>
-  @for (part of parts; track $index) {
-    @if (part.code) {<code>{{ part.text }}</code>} @else {{{ part.text }}}
-  }
-</ng-template>
-
 <app-plan-hero />
 
-@for (phase of phases; track phase.number) {
-  <section class="phase" [id]="'phase-' + phase.number" [attr.data-phase]="phase.number" [attr.aria-labelledby]="'phase-title-' + phase.number">
-    <div class="phase-head reveal">
-      <span class="phase-number" aria-hidden="true">0{{ phase.number }}</span>
-      <div>
-        <span class="tag">Phase {{ phase.number }} · {{ phase.weeks }}</span>
-        <h2 [id]="'phase-title-' + phase.number">{{ phase.title }}</h2>
-        <p class="motto">{{ phase.motto }}</p>
-        <p class="goal">{{ phase.goal }}</p>
-      </div>
-    </div>
+<div class="layout-bar" id="plan-view">
+  <div class="section-head">
+    <span class="tag">12 weeks</span>
+    <h2>Weekly plan</h2>
+  </div>
+  <div class="layout-toggle glass" role="group" aria-label="Layout">
+    @for (l of layouts; track l.id) {
+      <button type="button" [class.active]="view.layout() === l.id" [attr.aria-pressed]="view.layout() === l.id" (click)="view.layout.set(l.id)">
+        <span aria-hidden="true">{{ l.icon }}</span> {{ l.label }}
+      </button>
+    }
+  </div>
+</div>
 
-    <ol class="timeline">
-      @for (item of phase.items; track item.week) {
-        <li class="reveal">
-          <span class="dot" aria-hidden="true">{{ item.week }}</span>
-          <article class="card glass">
-            <div class="card-top">
-              <span class="tag">Week {{ item.week }}</span>
-              <span class="icon" aria-hidden="true">{{ item.icon }}</span>
-            </div>
-            <h3>{{ item.title }}</h3>
-            <p><ng-container *ngTemplateOutlet="richText; context: { $implicit: item.detail }" /></p>
-          </article>
-        </li>
-      }
-    </ol>
-  </section>
+@if (view.layout() === 'focus') {
+  <app-week-focus />
+} @else {
+  @for (phase of phases; track phase.number) {
+    <section class="phase" [id]="'phase-' + phase.number" [attr.data-phase]="phase.number" [attr.aria-labelledby]="'phase-title-' + phase.number">
+      <div class="phase-head reveal">
+        <span class="phase-number" aria-hidden="true">0{{ phase.number }}</span>
+        <div>
+          <span class="tag">Phase {{ phase.number }} · {{ phase.weeks }}</span>
+          <h2 [id]="'phase-title-' + phase.number">{{ phase.title }}</h2>
+          <p class="motto">{{ phase.motto }}</p>
+          <p class="goal">{{ phase.goal }}</p>
+        </div>
+      </div>
+  
+      <ol class="timeline">
+        @for (item of phase.items; track item.week) {
+          <li class="reveal">
+            <span class="dot" aria-hidden="true">{{ item.week }}</span>
+            <article class="card glass">
+              <div class="card-top">
+                <span class="tag">Week {{ item.week }}</span>
+                <span class="icon" aria-hidden="true">{{ item.icon }}</span>
+              </div>
+              <h3>{{ item.title }}</h3>
+              <p><app-rich-text [parts]="item.detail" /></p>
+            </article>
+          </li>
+        }
+      </ol>
+    </section>
+  }
 }
 
 <div class="finish reveal">
@@ -45,5 +57,5 @@
 <aside class="parallel glass reveal">
   <span class="tag">Alongside every week · {{ parallel.weeks }}</span>
   <h2>{{ parallel.title }}</h2>
-  <p><ng-container *ngTemplateOutlet="richText; context: { $implicit: parallel.detail }" /></p>
+  <p><app-rich-text [parts]="parallel.detail" /></p>
 </aside>

@@ -27,7 +27,7 @@
 
 <nav class="phase-nav" aria-label="Phases">
   @for (phase of phases; track phase.number) {
-    <button type="button" class="phase-chip" [attr.data-phase]="phase.number" (click)="scrollTo('phase-' + phase.number)">
+    <button type="button" class="phase-chip" [attr.data-phase]="phase.number" (click)="showPhase(phase.number)">
       <span class="bar" aria-hidden="true"></span>
       <span class="chip-tag">Phase {{ phase.number }} · {{ phase.weeks }}</span>
       <span class="chip-title">{{ phase.title }}</span>

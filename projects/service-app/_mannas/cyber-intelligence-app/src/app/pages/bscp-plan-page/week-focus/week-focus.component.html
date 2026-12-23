@@ -1,0 +1,42 @@
+<nav class="progress" aria-label="Weeks">
+  @for (n of weeks; track n) {
+    <button
+      type="button"
+      class="step"
+      [attr.data-phase]="phaseOf(n)"
+      [class.current]="n === week()"
+      [class.done]="n < week()"
+      [attr.aria-current]="n === week() ? 'step' : null"
+      [attr.aria-label]="'Week ' + n"
+      (click)="go(n)"
+    ></button>
+  }
+</nav>
+
+@if (entry(); as e) {
+  @for (w of [e.item.week]; track w) {
+    <article class="week glass">
+      <div class="week-top">
+        <span class="tag">Phase {{ e.phase.number }} · {{ e.phase.title }}</span>
+        <span class="count">{{ e.item.week }} / {{ weeks.length }}</span>
+      </div>
+      <h3>
+        <span class="week-label">Week {{ e.item.week }} <span class="week-icon" aria-hidden="true">{{ e.item.icon }}</span></span>
+        {{ e.item.title }}
+      </h3>
+      <p class="detail"><app-rich-text [parts]="e.item.detail" /></p>
+      <p class="motto">“{{ e.phase.motto }}”</p>
+    </article>
+  }
+}
+
+<div class="pager">
+  <button type="button" class="pager-btn glass" [disabled]="!previous()" (click)="go(week() - 1)">
+    <span class="tag">‹ Previous</span>
+    <span class="pager-title">{{ previous()?.title ?? 'Start of the plan' }}</span>
+  </button>
+  <button type="button" class="pager-btn next glass" [disabled]="!next()" (click)="go(week() + 1)">
+    <span class="tag">Next ›</span>
+    <span class="pager-title">{{ next()?.title ?? 'Exam day: good luck!' }}</span>
+  </button>
+</div>

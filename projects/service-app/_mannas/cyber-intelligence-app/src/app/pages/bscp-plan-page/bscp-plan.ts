@@ -110,3 +110,18 @@ export const PLAN_PARALLEL = {
     'Audit your current Angular codebase for `bypassSecurityTrustHtml`, implement strict Content Security Policy (CSP) headers, and add Snyk or Semgrep scanning to your CI pipeline so you can list concrete AppSec ownership on your resume.',
   ),
 };
+
+export const PLAN_WEEK_COUNT = PLAN_PHASES.reduce((sum, phase) => sum + phase.items.length, 0);
+
+export interface PlanWeekEntry {
+  phase: PlanPhase;
+  item: PlanWeek;
+}
+
+export const findPlanWeek = (week: number): PlanWeekEntry | undefined => {
+  for (const phase of PLAN_PHASES) {
+    const item = phase.items.find((i) => i.week === week);
+    if (item) return { phase, item };
+  }
+  return undefined;
+};
