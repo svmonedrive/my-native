@@ -1,0 +1,83 @@
+@if (entry(); as e) {
+  <header class="hero">
+    <span class="orb orb-1" aria-hidden="true"></span>
+    <span class="orb orb-2" aria-hidden="true"></span>
+
+    <a class="crumb" routerLink="/bscp-plan-page">‹ BSCP plan</a>
+
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Phase {{ e.phase.number }} · {{ e.phase.title }}</p>
+
+    <h1>
+      <span class="week-label">Week {{ e.item.week }} <span class="week-icon" aria-hidden="true">{{ e.item.icon }}</span></span>
+      {{ e.item.title }}
+    </h1>
+
+    <p class="lead"><app-rich-text [parts]="e.item.detail" /></p>
+    <p class="motto">“{{ e.phase.motto }}”</p>
+
+    <nav class="progress" aria-label="Weeks">
+      @for (n of weeks; track n) {
+        <a
+          class="step"
+          [attr.data-phase]="phaseOf(n)"
+          [class.current]="n === e.item.week"
+          [class.done]="n < e.item.week"
+          [attr.aria-current]="n === e.item.week ? 'page' : null"
+          [attr.aria-label]="'Week ' + n"
+          [routerLink]="weekRoute(n)"
+        ></a>
+      }
+    </nav>
+  </header>
+
+  <div class="week-layout">
+    <nav class="topics glass" aria-label="Topics">
+      <span class="tag">Topics</span>
+      <ol>
+        @for (topic of view.topics(); track topic.id; let i = $index) {
+          <li>
+            <button
+              type="button"
+              [class.active]="topic.id === view.topic()?.id"
+              [attr.aria-current]="topic.id === view.topic()?.id ? 'true' : null"
+              [title]="topic.title"
+              (click)="pick(topic.id)"
+            >
+              <span class="num">{{ i + 1 }}</span>
+              <span class="name">{{ topic.title }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+    </nav>
+
+    <div class="week-content" #content>
+      <router-outlet />
+
+      <nav class="pager" aria-label="Weeks">
+        @if (previous(); as p) {
+          <a class="pager-link glass" [routerLink]="weekRoute(p.week)">
+            <span class="tag">‹ Week {{ p.week }}</span>
+            <span class="pager-title">{{ p.title }}</span>
+          </a>
+        } @else {
+          <a class="pager-link glass" routerLink="/bscp-plan-page">
+            <span class="tag">‹ Plan</span>
+            <span class="pager-title">12-Week BSCP Execution Plan</span>
+          </a>
+        }
+        @if (next(); as n) {
+          <a class="pager-link next glass" [routerLink]="weekRoute(n.week)">
+            <span class="tag">Week {{ n.week }} ›</span>
+            <span class="pager-title">{{ n.title }}</span>
+          </a>
+        } @else {
+          <a class="pager-link next glass" routerLink="/bscp-plan-page">
+            <span class="tag">Plan ›</span>
+            <span class="pager-title">Back to the 12-week plan</span>
+          </a>
+        }
+      </nav>
+    </div>
+  </div>
+}

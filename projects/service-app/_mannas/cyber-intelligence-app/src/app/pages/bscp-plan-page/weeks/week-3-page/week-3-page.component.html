@@ -1,0 +1,12 @@
+@if (view.topic(); as topic) {
+  <section aria-labelledby="topic-title">
+    <div class="section-head">
+      <span class="tag">Week 3 · Topic {{ view.topicIndex() + 1 }}</span>
+      <h2 id="topic-title">{{ topic.title }}</h2>
+    </div>
+    <div class="placeholder glass">
+      <span class="placeholder-icon" aria-hidden="true">📝</span>
+      <p>Dummy content for week 3, topic "{{ topic.title }}". The study material comes here.</p>
+    </div>
+  </section>
+}

@@ -122,6 +122,11 @@ code {
   line-height: 1.55;
 }
 
+/* A page with a side panel needs more room. */
+.page.page-wide {
+  max-width: 1100px;
+}
+
 /* Page hero, shared by the home page and the study-plan pages: glow orbs, eyebrow pill, big title, stat tiles. */
 .hero {
   position: relative;
@@ -222,4 +227,18 @@ code {
 
 @media (prefers-reduced-motion: reduce) {
   .orb, .pulse { animation: none; }
+}
+
+/* "Content comes here" box, e.g. on the dummy week pages. */
+.placeholder {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.25rem;
+  border-left: 4px solid var(--accent, var(--ci-violet));
+  color: var(--ci-muted);
+}
+
+.placeholder-icon {
+  font-size: 1.8rem;
 }

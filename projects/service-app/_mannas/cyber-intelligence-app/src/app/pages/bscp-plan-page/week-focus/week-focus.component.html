@@ -15,7 +15,7 @@
 
 @if (entry(); as e) {
   @for (w of [e.item.week]; track w) {
-    <article class="week glass">
+    <a class="week glass" [routerLink]="weekRoute(e.item.week)">
       <div class="week-top">
         <span class="tag">Phase {{ e.phase.number }} · {{ e.phase.title }}</span>
         <span class="count">{{ e.item.week }} / {{ weeks.length }}</span>
@@ -26,7 +26,8 @@
       </h3>
       <p class="detail"><app-rich-text [parts]="e.item.detail" /></p>
       <p class="motto">“{{ e.phase.motto }}”</p>
-    </article>
+      <span class="open">Open week →</span>
+    </a>
   }
 }
 

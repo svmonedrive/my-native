@@ -125,3 +125,5 @@ export const findPlanWeek = (week: number): PlanWeekEntry | undefined => {
   }
   return undefined;
 };
+
+export const planWeekRoute = (week: number): string => `/bscp-plan-page/week-${week}-page`;

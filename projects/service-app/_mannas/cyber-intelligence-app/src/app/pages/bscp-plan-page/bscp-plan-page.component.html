@@ -33,14 +33,15 @@
         @for (item of phase.items; track item.week) {
           <li class="reveal">
             <span class="dot" aria-hidden="true">{{ item.week }}</span>
-            <article class="card glass">
+            <a class="card glass" [routerLink]="weekRoute(item.week)">
               <div class="card-top">
                 <span class="tag">Week {{ item.week }}</span>
                 <span class="icon" aria-hidden="true">{{ item.icon }}</span>
               </div>
               <h3>{{ item.title }}</h3>
               <p><app-rich-text [parts]="item.detail" /></p>
-            </article>
+              <span class="open">Open week →</span>
+            </a>
           </li>
         }
       </ol>

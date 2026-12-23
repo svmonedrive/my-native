@@ -103,6 +103,8 @@
   gap: 0.35rem;
   padding: 1rem 1.1rem;
   overflow: hidden;
+  color: inherit;
+  text-decoration: none;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   &::before {
     content: '';
@@ -123,6 +125,7 @@
 }
 
 .card-top { display: flex; justify-content: space-between; align-items: center; }
+.open { justify-self: end; font-size: 0.82rem; font-weight: 700; color: var(--accent); }
 .icon { font-size: 1.35rem; }
 
 .finish {
