@@ -1,5 +1,5 @@
 @if (entry(); as e) {
-  <header class="hero">
+  <header class="hero" appParallaxHero>
     <span class="orb orb-1" aria-hidden="true"></span>
     <span class="orb orb-2" aria-hidden="true"></span>
 
@@ -39,38 +39,44 @@
         ></a>
       }
     </nav>
+
+    <button type="button" class="scroll-cue" (click)="sheet.scrollIntoView({ behavior: 'smooth' })">
+      Scroll <span class="scroll-arrow" aria-hidden="true">↓</span>
+    </button>
   </header>
 
-  <div class="panel-layout with-panel">
-    <app-section-panel label="Topics" [content]="content" />
+  <div class="sheet" #sheet>
+    <div class="panel-layout with-panel">
+      <app-section-panel label="Topics" [content]="content" />
 
-    <div class="panel-content" #content>
-      <router-outlet />
+      <div class="panel-content" #content>
+        <router-outlet />
 
-      <nav class="pager" aria-label="Weeks">
-        @if (previous(); as p) {
-          <a class="pager-link glass" [routerLink]="weekRoute(p.week)">
-            <span class="tag">‹ Week {{ p.week }}</span>
-            <span class="pager-title">{{ p.title }}</span>
-          </a>
-        } @else {
-          <a class="pager-link glass" routerLink="/bscp-plan-page">
-            <span class="tag">‹ Plan</span>
-            <span class="pager-title">12-Week BSCP Execution Plan</span>
-          </a>
-        }
-        @if (next(); as n) {
-          <a class="pager-link next glass" [routerLink]="weekRoute(n.week)">
-            <span class="tag">Week {{ n.week }} ›</span>
-            <span class="pager-title">{{ n.title }}</span>
-          </a>
-        } @else {
-          <a class="pager-link next glass" routerLink="/bscp-plan-page">
-            <span class="tag">Plan ›</span>
-            <span class="pager-title">Back to the 12-week plan</span>
-          </a>
-        }
-      </nav>
+        <nav class="pager" aria-label="Weeks">
+          @if (previous(); as p) {
+            <a class="pager-link glass" [routerLink]="weekRoute(p.week)">
+              <span class="tag">‹ Week {{ p.week }}</span>
+              <span class="pager-title">{{ p.title }}</span>
+            </a>
+          } @else {
+            <a class="pager-link glass" routerLink="/bscp-plan-page">
+              <span class="tag">‹ Plan</span>
+              <span class="pager-title">12-Week BSCP Execution Plan</span>
+            </a>
+          }
+          @if (next(); as n) {
+            <a class="pager-link next glass" [routerLink]="weekRoute(n.week)">
+              <span class="tag">Week {{ n.week }} ›</span>
+              <span class="pager-title">{{ n.title }}</span>
+            </a>
+          } @else {
+            <a class="pager-link next glass" routerLink="/bscp-plan-page">
+              <span class="tag">Plan ›</span>
+              <span class="pager-title">Back to the 12-week plan</span>
+            </a>
+          }
+        </nav>
+      </div>
     </div>
   </div>
 }

@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterOutlet } from '@angular/router';
+import { ParallaxHeroDirective } from '../../../../components/parallax-hero';
 import { SectionPanelComponent, SectionViewService } from '../../../../components/section-panel';
 import { findTopic, topicRoute } from '../../../appsec-page/appsec-topics';
 import { PLAN_WEEK_COUNT, PLAN_WEEK_TOPICS, findPlanWeek, planWeekRoute } from '../../bscp-plan';
@@ -12,7 +13,7 @@ import { WEEK_TOPICS } from '../week-topics';
  * has its own route.
  */
 @Component({
-  imports: [RichTextComponent, RouterLink, RouterOutlet, SectionPanelComponent],
+  imports: [ParallaxHeroDirective, RichTextComponent, RouterLink, RouterOutlet, SectionPanelComponent],
   selector: 'app-week-shell',
   templateUrl: './week-shell.component.html',
   styleUrl: './week-shell.component.scss',
