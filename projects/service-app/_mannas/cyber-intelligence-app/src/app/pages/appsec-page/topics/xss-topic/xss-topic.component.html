@@ -1,0 +1,57 @@
+@if (view.selected(); as section) {
+  <section class="study" aria-labelledby="section-title">
+    <div class="section-head">
+      <span class="tag">XSS · Chapter {{ view.selectedIndex() + 1 }}</span>
+      <h2 id="section-title">{{ section.title }}</h2>
+    </div>
+
+    @switch (section.id) {
+      @case ('overview') {
+        <p class="intro">
+          Cross-site scripting lets an attacker get their own JavaScript to run in another user's browser, inside the
+          vulnerable site. The script then acts as that user: it can read their data, change it, or do anything they
+          could do.
+        </p>
+
+        <div class="facts">
+          <div class="fact glass"><strong>3</strong><span>types</span></div>
+          <div class="fact glass"><strong>{{ labCount }}</strong><span>labs</span></div>
+          <div class="fact glass"><strong>4</strong><span>contexts</span></div>
+        </div>
+
+        <h3>The three types</h3>
+        <ul>
+          <li><strong>Reflected:</strong> the payload comes from the current request (for example a URL parameter) and is echoed straight back in the response.</li>
+          <li><strong>Stored:</strong> the application saves the payload (a comment, a profile field) and serves it to other users later.</li>
+          <li><strong>DOM-based:</strong> the page's own JavaScript takes data from a source it should not trust and writes it to a dangerous sink. See the DOM-based vulnerabilities topic.</li>
+        </ul>
+
+        <h3>Context decides the payload</h3>
+        <p>
+          Where the input lands decides what breaks out of it: between HTML tags, inside an HTML attribute, inside a
+          JavaScript string, or inside a template literal. Find the context first, then pick the payload.
+        </p>
+
+        <h3>Defences</h3>
+        <ul>
+          <li>Encode output for the context it lands in; validate input where it arrives.</li>
+          <li>Use the framework's safe bindings and avoid raw HTML sinks.</li>
+          <li>A strict Content Security Policy as a second layer.</li>
+        </ul>
+      }
+
+      @case ('sources') {
+        <p class="intro">Written from memory and not checked: if a link has moved, search for its title.</p>
+        <app-study-links [groups]="links" />
+      }
+
+      @case ('labs') {
+        <p class="intro">
+          {{ labCount }} Apprentice and Practitioner labs, Apprentice first. The names are as I remember them: compare
+          with the <a href="https://portswigger.net/web-security/all-labs" target="_blank" rel="noopener noreferrer">all-labs page ↗</a>.
+        </p>
+        <app-study-labs [groups]="labs" />
+      }
+    }
+  </section>
+}

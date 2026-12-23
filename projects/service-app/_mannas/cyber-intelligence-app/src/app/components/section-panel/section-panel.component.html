@@ -1,0 +1,17 @@
+<span class="tag">{{ label() }}</span>
+<ol>
+  @for (section of view.sections(); track section.id; let i = $index) {
+    <li>
+      <button
+        type="button"
+        [class.active]="section.id === view.selected()?.id"
+        [attr.aria-current]="section.id === view.selected()?.id ? 'true' : null"
+        [title]="section.title"
+        (click)="pick(section.id)"
+      >
+        <span class="num">{{ i + 1 }}</span>
+        <span class="name">{{ section.title }}</span>
+      </button>
+    </li>
+  }
+</ol>

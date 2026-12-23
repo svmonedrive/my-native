@@ -15,6 +15,17 @@
     <p class="lead"><app-rich-text [parts]="e.item.detail" /></p>
     <p class="motto">“{{ e.phase.motto }}”</p>
 
+    @if (libraryTopics.length) {
+      <div class="library">
+        <span class="tag">Study in the library</span>
+        <div class="library-links">
+          @for (t of libraryTopics; track t.id) {
+            <a class="status ready" [routerLink]="topicRoute(t.id)">{{ t.icon }} {{ t.title }} →</a>
+          }
+        </div>
+      </div>
+    }
+
     <nav class="progress" aria-label="Weeks">
       @for (n of weeks; track n) {
         <a
@@ -30,28 +41,10 @@
     </nav>
   </header>
 
-  <div class="week-layout">
-    <nav class="topics glass" aria-label="Topics">
-      <span class="tag">Topics</span>
-      <ol>
-        @for (topic of view.topics(); track topic.id; let i = $index) {
-          <li>
-            <button
-              type="button"
-              [class.active]="topic.id === view.topic()?.id"
-              [attr.aria-current]="topic.id === view.topic()?.id ? 'true' : null"
-              [title]="topic.title"
-              (click)="pick(topic.id)"
-            >
-              <span class="num">{{ i + 1 }}</span>
-              <span class="name">{{ topic.title }}</span>
-            </button>
-          </li>
-        }
-      </ol>
-    </nav>
+  <div class="panel-layout with-panel">
+    <app-section-panel label="Topics" [content]="content" />
 
-    <div class="week-content" #content>
+    <div class="panel-content" #content>
       <router-outlet />
 
       <nav class="pager" aria-label="Weeks">

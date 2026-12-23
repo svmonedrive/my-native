@@ -381,3 +381,140 @@ code {
 
   tr:last-child td { border-bottom: 0; }
 }
+
+/* Shell pages (week, library topic): back link, a section panel beside the content, previous / next links. */
+.crumb {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -0.75rem 0 -0.5rem;
+  color: var(--ci-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.panel-layout {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.panel-content {
+  min-width: 0;
+  scroll-margin-top: 4.5rem;
+}
+
+@media (min-width: 760px) {
+  .panel-layout.with-panel {
+    grid-template-columns: 240px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.pager-link {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.25s ease;
+
+  &.next {
+    text-align: right;
+  }
+}
+
+.pager-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@media (hover: hover) {
+  .pager-link:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Cards in a grid: home topics, library topics. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic-card {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding: 1rem;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2, var(--accent)));
+  }
+
+  h3 { margin-top: 0.25rem; font-size: 1.02rem; line-height: 1.3; }
+  p { font-size: 0.88rem; color: var(--ci-muted); }
+}
+
+@media (hover: hover) {
+  .topic-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ci-shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+
+.icon-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  font-size: 1.5rem;
+}
+
+/* Small status pill: dashed = not there yet; .ready = there (and often a link). */
+.status {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.35rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px dashed color-mix(in srgb, var(--ci-muted) 45%, transparent);
+  border-radius: 999px;
+  color: var(--ci-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.status.ready {
+  min-height: 32px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}

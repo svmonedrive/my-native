@@ -1,0 +1,15 @@
+<section class="study" aria-labelledby="section-title">
+  <div class="section-head">
+    <span class="tag">Overview</span>
+    <h2 id="section-title">Material coming soon</h2>
+  </div>
+  <div class="placeholder glass">
+    <span class="placeholder-icon" aria-hidden="true">📝</span>
+    <p>
+      Notes, links and a lab checklist for this topic come here. Until then, start from the topic on
+      @if (topic(); as t) {
+        <a [href]="t.url" target="_blank" rel="noopener noreferrer">PortSwigger ↗</a>.
+      }
+    </p>
+  </div>
+</section>

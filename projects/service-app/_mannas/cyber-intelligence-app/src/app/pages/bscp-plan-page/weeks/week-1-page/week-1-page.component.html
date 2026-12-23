@@ -1,27 +1,38 @@
-@if (view.topic(); as topic) {
+@if (view.selected(); as topic) {
   <section class="study" aria-labelledby="topic-title">
     <div class="section-head">
-      <span class="tag">Week 1 · Topic {{ view.topicIndex() + 1 }}</span>
+      <span class="tag">Week 1 · Topic {{ view.selectedIndex() + 1 }}</span>
       <h2 id="topic-title">{{ topic.title }}</h2>
     </div>
 
     @switch (topic.id) {
       @case ('overview') {
         <p class="intro">
-          Do all the Apprentice and Practitioner XSS labs, and match each finding to how Angular's
-          <code>DomSanitizer</code> and <code>[innerHTML]</code> block or allow it. Almost everything is free, from three
-          places: PortSwigger (labs and theory), the Angular docs (the mapping) and OWASP (the defensive view).
+          Do all the Apprentice and Practitioner labs of two library topics, and match each finding to how Angular's
+          <code>DomSanitizer</code> and <code>[innerHTML]</code> block or allow it.
         </p>
 
         <div class="facts">
-          <div class="fact glass"><strong>~{{ labCount }}</strong><span>labs</span></div>
+          <div class="fact glass"><strong>{{ xssLabs + domLabs }}</strong><span>labs</span></div>
           <div class="fact glass"><strong>15–18 h</strong><span>this week</span></div>
           <div class="fact glass"><strong>1</strong><span>mapping table</span></div>
         </div>
 
+        <h3>Study these library topics</h3>
+        <ul class="links">
+          <li>
+            <a [routerLink]="topicRoute('xss')">⚡ Cross-site scripting (XSS) →</a>
+            <span class="note">Theory, sources and {{ xssLabs }} labs</span>
+          </li>
+          <li>
+            <a [routerLink]="topicRoute('dom-based')">🧩 DOM-based vulnerabilities →</a>
+            <span class="note">Sources and sinks, links and {{ domLabs }} labs</span>
+          </li>
+        </ul>
+
         <h3>Scope</h3>
         <ul>
-          <li>The Apprentice and Practitioner labs in <em>Cross-site scripting</em> and <em>DOM-based vulnerabilities</em>. Skip the Expert labs for now.</li>
+          <li>The Apprentice and Practitioner labs only. Skip the Expert labs for now.</li>
           <li>Make a free account at portswigger.net so your lab progress is saved.</li>
         </ul>
 
@@ -31,61 +42,23 @@
           <li>Solve the labs in Burp's built-in browser; it has <strong>DOM Invader</strong> for finding DOM XSS.</li>
         </ul>
 
+        <app-study-links [groups]="generalLinks" />
+
         <h3>Output of the week</h3>
         <p>
           A table: lab → source → sink → context → payload → does Angular block it by default? → which Angular pattern
           would reopen the hole. It carries straight into the parallel on-the-job task: auditing your codebase for
-          <code>bypassSecurityTrustHtml</code>.
+          <code>bypassSecurityTrustHtml</code>. See the Angular mapping topic.
         </p>
 
         <div class="callout">
           <strong>AngularJS is not Angular.</strong>
-          The "AngularJS" labs are about AngularJS 1.x, which evaluates <code>{{ curlyBraces }}</code> expressions it finds in the page
-          at runtime. Modern Angular is safe from that because its templates come only from your source code: user data is
-          never compiled as a template, with ahead-of-time or just-in-time compilation. The hole comes back if you build
-          templates from user input at runtime, or if an old AngularJS script still runs on a page with user content.
+          The "AngularJS" labs are about AngularJS 1.x, which evaluates <code>{{ curlyBraces }}</code> expressions it finds in
+          the page at runtime. Modern Angular is safe from that because its templates come only from your source code: user
+          data is never compiled as a template, with ahead-of-time or just-in-time compilation. The hole comes back if you
+          build templates from user input at runtime, or if an old AngularJS script still runs on a page with user content.
           Write down why it works on 1.x and not on modern Angular: a good interview answer.
         </div>
-      }
-
-      @case ('sources') {
-        <p class="intro">Written from memory and not checked: if a link has moved, search for its title.</p>
-        @for (group of linkGroups; track group.title) {
-          <h3>{{ group.title }}</h3>
-          <ul class="links">
-            @for (link of group.links; track link.url) {
-              <li>
-                <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.title }} ↗</a>
-                @if (link.note) {
-                  <span class="note">{{ link.note }}</span>
-                }
-              </li>
-            }
-          </ul>
-        }
-        <div class="callout">
-          <strong>Ideas to take from the Angular docs:</strong>
-          the 4 security contexts (HTML, style, URL, resource URL), what <code>[innerHTML]</code> strips by itself, what the
-          <code>bypassSecurityTrust*</code> methods switch off, and which code goes around Angular completely.
-        </div>
-      }
-
-      @case ('labs') {
-        <p class="intro">
-          {{ labCount }} labs, Apprentice first. The names are as I remember them: compare with the
-          <a href="https://portswigger.net/web-security/all-labs" target="_blank" rel="noopener noreferrer">all-labs page ↗</a>.
-        </p>
-        @for (group of labGroups; track group.title) {
-          <h3>{{ group.title }} <span class="count">{{ group.labs.length }}</span></h3>
-          <ol class="labs">
-            @for (lab of group.labs; track lab.title) {
-              <li>
-                <span class="level" [class.practitioner]="lab.level === 'Practitioner'">{{ lab.level }}</span>
-                <span>{{ lab.title }}</span>
-              </li>
-            }
-          </ol>
-        }
       }
 
       @case ('mapping') {
@@ -137,6 +110,14 @@
             <li>{{ column }}</li>
           }
         </ol>
+
+        <app-study-links [groups]="angularLinks" />
+
+        <div class="callout">
+          <strong>Ideas to take from the Angular docs:</strong>
+          the 4 security contexts (HTML, style, URL, resource URL), what <code>[innerHTML]</code> strips by itself, what the
+          <code>bypassSecurityTrust*</code> methods switch off, and which code goes around Angular completely.
+        </div>
       }
     }
   </section>

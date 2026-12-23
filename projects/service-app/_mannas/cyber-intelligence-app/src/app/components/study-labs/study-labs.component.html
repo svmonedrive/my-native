@@ -1,0 +1,11 @@
+@for (group of groups(); track group.title) {
+  <h3>{{ group.title }} <span class="count">{{ group.labs.length }}</span></h3>
+  <ol class="labs">
+    @for (lab of group.labs; track lab.title) {
+      <li>
+        <span class="level" [class.practitioner]="lab.level === 'Practitioner'">{{ lab.level }}</span>
+        <span>{{ lab.title }}</span>
+      </li>
+    }
+  </ol>
+}

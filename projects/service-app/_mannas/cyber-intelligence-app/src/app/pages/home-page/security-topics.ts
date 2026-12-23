@@ -15,6 +15,9 @@ export interface SecurityTopic {
   name: string;
   summary: string;
   accent: Accent;
+  /** The topic's own page (its library), once it has one. */
+  route?: string;
+  linkText?: string;
 }
 
 export const HOME_CATCHPHRASES = [
@@ -29,7 +32,7 @@ export const HOME_CATCHPHRASES = [
 ];
 
 export const SECURITY_TOPICS: SecurityTopic[] = [
-  { id: 'appsec', icon: '🕸️', name: 'Application Security', accent: 'cyan',
+  { id: 'appsec', icon: '🕸️', name: 'Application Security', accent: 'cyan', route: '/appsec-page', linkText: '32 topics →',
     summary: 'Web and API vulnerabilities, secure code, OWASP Top 10.' },
   { id: 'devsecops', icon: '♾️', name: 'DevSecOps', accent: 'violet',
     summary: 'CI/CD security, SAST and DAST, secrets, supply chain, IaC scanning.' },

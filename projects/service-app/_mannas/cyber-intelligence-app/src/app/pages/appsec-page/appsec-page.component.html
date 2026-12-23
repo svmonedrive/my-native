@@ -1,0 +1,68 @@
+<header class="hero">
+  <span class="orb orb-1" aria-hidden="true"></span>
+  <span class="orb orb-2" aria-hidden="true"></span>
+  <span class="orb orb-3" aria-hidden="true"></span>
+
+  <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Topic library · PortSwigger Web Security Academy</p>
+  <h1>
+    <span class="gradient-text">Application</span>
+    Security
+  </h1>
+  <p class="lead">
+    Every web security topic in one place, grouped like PortSwigger's academy. Study plans link here; the material
+    lives once, in the topic.
+  </p>
+
+  <div class="stats">
+    @for (stat of stats; track stat.label) {
+      <div class="stat glass">
+        <strong class="gradient-text">{{ stat.value }}</strong>
+        <span>{{ stat.label }}</span>
+      </div>
+    }
+  </div>
+
+  <a class="plan-link glass" routerLink="/bscp-plan-page">
+    <span class="icon-tile" aria-hidden="true">🎓</span>
+    <span>
+      <span class="tag">Study plan</span>
+      <strong>12-Week BSCP Execution Plan</strong>
+    </span>
+    <span class="go" aria-hidden="true">→</span>
+  </a>
+</header>
+
+@for (group of groups; track group.id) {
+  <section [attr.aria-labelledby]="'group-' + group.id" [style.--accent]="group.accent" [style.--accent-2]="group.accent2">
+    <div class="section-head reveal">
+      <span class="tag">{{ group.topics.length }} topics</span>
+      <h2 [id]="'group-' + group.id">{{ group.title }}</h2>
+    </div>
+
+    <ul class="card-grid">
+      @for (topic of group.topics; track topic.id) {
+        @let weeks = weeksOf(topic);
+        <li class="reveal">
+          <a class="topic-card glass" [routerLink]="topicRoute(topic.id)">
+            <span class="icon-tile" aria-hidden="true">{{ topic.icon }}</span>
+            <h3>{{ topic.title }}</h3>
+            <p>{{ topic.summary }}</p>
+            <span class="pills">
+              @for (week of weeks; track week) {
+                <span class="status ready">Week {{ week }}</span>
+              } @empty {
+                <span class="status">Not in plan</span>
+              }
+              @if (topic.sections.length > 1) {
+                <span class="status ready">Material ✓</span>
+              }
+              @if (topic.badge) {
+                <span class="status ready">{{ topic.badge }}</span>
+              }
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}

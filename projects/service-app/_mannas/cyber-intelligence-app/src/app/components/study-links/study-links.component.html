@@ -1,0 +1,13 @@
+@for (group of groups(); track group.title) {
+  <h3>{{ group.title }}</h3>
+  <ul class="links">
+    @for (link of group.links; track link.url) {
+      <li>
+        <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.title }} ↗</a>
+        @if (link.note) {
+          <span class="note">{{ link.note }}</span>
+        }
+      </li>
+    }
+  </ul>
+}

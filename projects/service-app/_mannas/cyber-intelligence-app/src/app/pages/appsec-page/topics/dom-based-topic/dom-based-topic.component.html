@@ -1,0 +1,63 @@
+@if (view.selected(); as section) {
+  <section class="study" aria-labelledby="section-title">
+    <div class="section-head">
+      <span class="tag">DOM-based · Chapter {{ view.selectedIndex() + 1 }}</span>
+      <h2 id="section-title">{{ section.title }}</h2>
+    </div>
+
+    @switch (section.id) {
+      @case ('overview') {
+        <p class="intro">
+          DOM-based vulnerabilities live in the page's own JavaScript: it takes a value an attacker can control (the
+          <strong>source</strong>) and passes it to a function or property that does something dangerous with it (the
+          <strong>sink</strong>). The server may never see the payload.
+        </p>
+
+        <div class="facts">
+          <div class="fact glass"><strong>{{ labCount }}</strong><span>labs</span></div>
+          <div class="fact glass"><strong>Source</strong><span>where it comes from</span></div>
+          <div class="fact glass"><strong>Sink</strong><span>where it lands</span></div>
+        </div>
+
+        <h3>Common sources</h3>
+        <ul>
+          <li><code>location.search</code>, <code>location.hash</code>, <code>location.href</code></li>
+          <li><code>document.referrer</code>, <code>document.cookie</code></li>
+          <li>Data from <code>postMessage</code> web messages</li>
+        </ul>
+
+        <h3>Common sinks</h3>
+        <ul>
+          <li>HTML: <code>innerHTML</code>, <code>outerHTML</code>, <code>document.write</code>, jQuery <code>$()</code> and <code>.html()</code></li>
+          <li>JavaScript: <code>eval</code>, <code>new Function</code>, <code>setTimeout</code> / <code>setInterval</code> with a string</li>
+          <li>Navigation: <code>location</code>, <code>location.href</code>, <code>window.open</code> (open redirection)</li>
+          <li><code>document.cookie</code> (cookie manipulation)</li>
+        </ul>
+
+        <h3>More than XSS</h3>
+        <p>
+          The same source-to-sink pattern gives DOM XSS, open redirection, cookie manipulation and web-message bugs.
+          DOM clobbering (HTML that overwrites JavaScript variables) is part of the topic too; its labs are Expert.
+        </p>
+
+        <div class="callout">
+          <strong>Tool tip</strong>
+          DOM Invader, in Burp's built-in browser, follows values from sources to sinks for you.
+        </div>
+      }
+
+      @case ('sources') {
+        <p class="intro">Written from memory and not checked: if a link has moved, search for its title.</p>
+        <app-study-links [groups]="links" />
+      }
+
+      @case ('labs') {
+        <p class="intro">
+          {{ labCount }} Practitioner labs. The names are as I remember them: compare with the
+          <a href="https://portswigger.net/web-security/all-labs" target="_blank" rel="noopener noreferrer">all-labs page ↗</a>.
+        </p>
+        <app-study-labs [groups]="labs" />
+      }
+    }
+  </section>
+}

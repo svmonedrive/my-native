@@ -127,3 +127,24 @@ export const findPlanWeek = (week: number): PlanWeekEntry | undefined => {
 };
 
 export const planWeekRoute = (week: number): string => `/bscp-plan-page/week-${week}-page`;
+
+/** Library topics (ids of APPSEC_TOPICS in pages/appsec-page) each week covers; weeks 11-12 are exam practice. */
+export const PLAN_WEEK_TOPICS: Record<number, string[]> = {
+  1: ['xss', 'dom-based'],
+  2: ['cors', 'csrf'],
+  3: ['jwt'],
+  4: ['oauth', 'authentication'],
+  5: ['sql-injection', 'nosql-injection'],
+  6: ['ssrf', 'xxe'],
+  7: ['path-traversal', 'command-injection', 'file-upload'],
+  8: ['deserialization', 'ssti'],
+  9: ['web-cache-poisoning', 'request-smuggling'],
+  10: ['business-logic', 'api-testing', 'race-conditions', 'access-control'],
+  11: [],
+  12: [],
+};
+
+export const planWeeksOfTopic = (topicId: string): number[] =>
+  Object.entries(PLAN_WEEK_TOPICS)
+    .filter(([, ids]) => ids.includes(topicId))
+    .map(([week]) => Number(week));

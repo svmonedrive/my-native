@@ -1,0 +1,60 @@
+@if (topic(); as t) {
+  <header class="hero">
+    <span class="orb orb-1" aria-hidden="true"></span>
+    <span class="orb orb-2" aria-hidden="true"></span>
+
+    <a class="crumb" routerLink="/appsec-page">‹ Application Security</a>
+
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>{{ group()?.title }}</p>
+
+    <h1><span class="topic-icon" aria-hidden="true">{{ t.icon }}</span> {{ t.title }}</h1>
+    <p class="lead">{{ t.summary }}</p>
+
+    <div class="chips">
+      @for (week of planWeeks; track week) {
+        <a class="status ready" [routerLink]="weekRoute(week)">BSCP plan · Week {{ week }}</a>
+      } @empty {
+        <span class="status">Not in the 12-week plan</span>
+      }
+      @if (t.badge) {
+        <span class="status ready">{{ t.badge }}</span>
+      }
+      <a class="status ready" [href]="t.url" target="_blank" rel="noopener noreferrer">PortSwigger topic ↗</a>
+    </div>
+  </header>
+
+  <div class="panel-layout" [class.with-panel]="t.sections.length > 1">
+    @if (t.sections.length > 1) {
+      <app-section-panel label="Chapters" [content]="content" />
+    }
+
+    <div class="panel-content" #content>
+      <router-outlet />
+
+      <nav class="pager" aria-label="Topics">
+        @if (previous; as p) {
+          <a class="pager-link glass" [routerLink]="topicRoute(p.id)">
+            <span class="tag">‹ Previous topic</span>
+            <span class="pager-title">{{ p.title }}</span>
+          </a>
+        } @else {
+          <a class="pager-link glass" routerLink="/appsec-page">
+            <span class="tag">‹ Library</span>
+            <span class="pager-title">All 32 topics</span>
+          </a>
+        }
+        @if (next; as n) {
+          <a class="pager-link next glass" [routerLink]="topicRoute(n.id)">
+            <span class="tag">Next topic ›</span>
+            <span class="pager-title">{{ n.title }}</span>
+          </a>
+        } @else {
+          <a class="pager-link next glass" routerLink="/appsec-page">
+            <span class="tag">Library ›</span>
+            <span class="pager-title">All 32 topics</span>
+          </a>
+        }
+      </nav>
+    </div>
+  </div>
+}

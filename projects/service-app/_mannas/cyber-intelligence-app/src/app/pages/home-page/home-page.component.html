@@ -33,7 +33,7 @@
     @for (plan of plans; track plan.id) {
       @let topic = topicOf(plan);
       <a class="plan glass reveal" [routerLink]="plan.route" [style.--accent]="accentVar(topic)">
-        <span class="plan-icon" aria-hidden="true">{{ topic?.icon }}</span>
+        <span class="icon-tile" aria-hidden="true">{{ topic?.icon }}</span>
         <span class="plan-body">
           <span class="tag">{{ topic?.name }}</span>
           <strong class="plan-title">{{ plan.title }}</strong>
@@ -56,14 +56,16 @@
     <h2 id="topics-title">Security topics</h2>
   </div>
 
-  <ul class="topics">
+  <ul class="card-grid">
     @for (topic of topics; track topic.id) {
       @let topicPlans = plansOf(topic);
-      <li class="topic glass reveal" [style.--accent]="accentVar(topic)">
-        <span class="topic-icon" aria-hidden="true">{{ topic.icon }}</span>
+      <li class="topic-card glass reveal" [style.--accent]="accentVar(topic)">
+        <span class="icon-tile" aria-hidden="true">{{ topic.icon }}</span>
         <h3>{{ topic.name }}</h3>
         <p>{{ topic.summary }}</p>
-        @if (topicPlans.length) {
+        @if (topic.route) {
+          <a class="status ready" [routerLink]="topic.route">{{ topic.linkText ?? 'Open →' }}</a>
+        } @else if (topicPlans.length) {
           <a class="status ready" [routerLink]="topicPlans[0].route">
             {{ topicPlans.length }} study plan{{ topicPlans.length === 1 ? '' : 's' }} →
           </a>

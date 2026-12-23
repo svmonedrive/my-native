@@ -1,8 +1,10 @@
-import { Component, ElementRef, computed, inject, viewChild } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterOutlet } from '@angular/router';
-import { PLAN_WEEK_COUNT, findPlanWeek, planWeekRoute } from '../../bscp-plan';
+import { SectionPanelComponent, SectionViewService } from '../../../../components/section-panel';
+import { findTopic, topicRoute } from '../../../appsec-page/appsec-topics';
+import { PLAN_WEEK_COUNT, PLAN_WEEK_TOPICS, findPlanWeek, planWeekRoute } from '../../bscp-plan';
 import { RichTextComponent } from '../../rich-text';
-import { WeekViewService } from '../week-view.service';
+import { WEEK_TOPICS } from '../week-topics';
 
 /**
  * Route component of /bscp-plan-page/week-N-page (N from the route data): the week header, a left panel with the
@@ -10,32 +12,26 @@ import { WeekViewService } from '../week-view.service';
  * has its own route.
  */
 @Component({
-  imports: [RichTextComponent, RouterLink, RouterOutlet],
+  imports: [RichTextComponent, RouterLink, RouterOutlet, SectionPanelComponent],
   selector: 'app-week-shell',
   templateUrl: './week-shell.component.html',
   styleUrl: './week-shell.component.scss',
   host: { class: 'page page-wide', '[attr.data-phase]': 'entry()?.phase?.number' },
-  providers: [WeekViewService],
+  providers: [SectionViewService],
 })
 export class WeekShellComponent {
-  protected readonly view = inject(WeekViewService);
-  private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
+  protected readonly week: number = inject(ActivatedRoute).snapshot.data['week'];
 
-  protected readonly entry = computed(() => findPlanWeek(this.view.week()));
-  protected readonly previous = computed(() => findPlanWeek(this.view.week() - 1)?.item);
-  protected readonly next = computed(() => findPlanWeek(this.view.week() + 1)?.item);
+  protected readonly entry = computed(() => findPlanWeek(this.week));
+  protected readonly previous = computed(() => findPlanWeek(this.week - 1)?.item);
+  protected readonly next = computed(() => findPlanWeek(this.week + 1)?.item);
   protected readonly weeks = Array.from({ length: PLAN_WEEK_COUNT }, (_, i) => i + 1);
   protected readonly weekRoute = planWeekRoute;
+  protected readonly topicRoute = topicRoute;
+  protected readonly libraryTopics = (PLAN_WEEK_TOPICS[this.week] ?? []).map((id) => findTopic(id)).filter((t) => !!t);
 
   constructor() {
-    this.view.week.set(inject(ActivatedRoute).snapshot.data['week']);
-  }
-
-  protected pick(topicId: string): void {
-    this.view.topicId.set(topicId);
-    // After picking from far down a long topic, bring the new topic's start into view.
-    const box = this.content().nativeElement;
-    if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    inject(SectionViewService).sections.set(WEEK_TOPICS[this.week] ?? []);
   }
 
   protected phaseOf(week: number): number | undefined {
