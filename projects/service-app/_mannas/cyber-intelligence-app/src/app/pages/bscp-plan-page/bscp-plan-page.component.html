@@ -1,62 +1,68 @@
-<app-plan-hero />
+<app-plan-hero appParallaxHero>
+  <button type="button" class="scroll-cue" (click)="sheet.scrollIntoView({ behavior: 'smooth' })">
+    Scroll <span class="scroll-arrow" aria-hidden="true">↓</span>
+  </button>
+</app-plan-hero>
 
-<div class="layout-bar" id="plan-view">
-  <div class="section-head">
-    <span class="tag">12 weeks</span>
-    <h2>Weekly plan</h2>
+<div class="sheet" #sheet>
+  <div class="layout-bar" id="plan-view">
+    <div class="section-head">
+      <span class="tag">12 weeks</span>
+      <h2>Weekly plan</h2>
+    </div>
+    <div class="layout-toggle glass" role="group" aria-label="Layout">
+      @for (l of layouts; track l.id) {
+        <button type="button" [class.active]="view.layout() === l.id" [attr.aria-pressed]="view.layout() === l.id" (click)="view.layout.set(l.id)">
+          <span aria-hidden="true">{{ l.icon }}</span> {{ l.label }}
+        </button>
+      }
+    </div>
   </div>
-  <div class="layout-toggle glass" role="group" aria-label="Layout">
-    @for (l of layouts; track l.id) {
-      <button type="button" [class.active]="view.layout() === l.id" [attr.aria-pressed]="view.layout() === l.id" (click)="view.layout.set(l.id)">
-        <span aria-hidden="true">{{ l.icon }}</span> {{ l.label }}
-      </button>
-    }
-  </div>
-</div>
 
-@if (view.layout() === 'focus') {
-  <app-week-focus />
-} @else {
-  @for (phase of phases; track phase.number) {
-    <section class="phase" [id]="'phase-' + phase.number" [attr.data-phase]="phase.number" [attr.aria-labelledby]="'phase-title-' + phase.number">
-      <div class="phase-head reveal">
-        <span class="phase-number" aria-hidden="true">0{{ phase.number }}</span>
-        <div>
-          <span class="tag">Phase {{ phase.number }} · {{ phase.weeks }}</span>
-          <h2 [id]="'phase-title-' + phase.number">{{ phase.title }}</h2>
-          <p class="motto">{{ phase.motto }}</p>
-          <p class="goal">{{ phase.goal }}</p>
+  @if (view.layout() === 'focus') {
+    <app-week-focus />
+  } @else {
+    @for (phase of phases; track phase.number) {
+      <section class="phase" [id]="'phase-' + phase.number" [attr.data-phase]="phase.number" [attr.aria-labelledby]="'phase-title-' + phase.number">
+        <div class="phase-head reveal">
+          <span class="phase-number" aria-hidden="true">0{{ phase.number }}</span>
+          <div>
+            <span class="tag">Phase {{ phase.number }} · {{ phase.weeks }}</span>
+            <h2 [id]="'phase-title-' + phase.number">{{ phase.title }}</h2>
+            <p class="motto">{{ phase.motto }}</p>
+            <p class="goal">{{ phase.goal }}</p>
+          </div>
         </div>
-      </div>
-  
-      <ol class="timeline">
-        @for (item of phase.items; track item.week) {
-          <li class="reveal">
-            <span class="dot" aria-hidden="true">{{ item.week }}</span>
-            <a class="card glass" [routerLink]="weekRoute(item.week)">
-              <div class="card-top">
-                <span class="tag">Week {{ item.week }}</span>
-                <span class="icon" aria-hidden="true">{{ item.icon }}</span>
-              </div>
-              <h3>{{ item.title }}</h3>
-              <p><app-rich-text [parts]="item.detail" /></p>
-              <span class="open">Open week →</span>
-            </a>
-          </li>
-        }
-      </ol>
-    </section>
+
+        <ol class="timeline">
+          @for (item of phase.items; track item.week) {
+            <li class="reveal">
+              <span class="dot" aria-hidden="true">{{ item.week }}</span>
+              <a class="card glass" [routerLink]="weekRoute(item.week)">
+                <div class="card-top">
+                  <span class="tag">Week {{ item.week }}</span>
+                  <span class="icon" aria-hidden="true">{{ item.icon }}</span>
+                </div>
+                <h3>{{ item.title }}</h3>
+                <p><app-rich-text [parts]="item.detail" /></p>
+                <span class="open">Open week →</span>
+              </a>
+            </li>
+          }
+        </ol>
+      </section>
+    }
   }
-}
 
-<div class="finish reveal">
-  <span class="finish-badge" aria-hidden="true">🛡️</span>
-  <p>Goal · <strong class="gradient-text">BSCP Certified</strong></p>
-  <p class="closing">{{ closing }}</p>
+  <div class="finish reveal">
+    <span class="finish-badge" aria-hidden="true">🛡️</span>
+    <p>Goal · <strong class="gradient-text">BSCP Certified</strong></p>
+    <p class="closing">{{ closing }}</p>
+  </div>
+
+  <aside class="parallel glass reveal">
+    <span class="tag">Alongside every week · {{ parallel.weeks }}</span>
+    <h2>{{ parallel.title }}</h2>
+    <p><app-rich-text [parts]="parallel.detail" /></p>
+  </aside>
 </div>
-
-<aside class="parallel glass reveal">
-  <span class="tag">Alongside every week · {{ parallel.weeks }}</span>
-  <h2>{{ parallel.title }}</h2>
-  <p><app-rich-text [parts]="parallel.detail" /></p>
-</aside>

@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ParallaxHeroDirective } from '../../components/parallax-hero';
 import { PLAN_CLOSING, PLAN_PARALLEL, PLAN_PHASES, planWeekRoute } from './bscp-plan';
 import { PlanHeroComponent } from './plan-hero';
 import { PlanLayout, PlanViewService } from './plan-view.service';
@@ -7,7 +8,7 @@ import { RichTextComponent } from './rich-text';
 import { WeekFocusComponent } from './week-focus';
 
 @Component({
-  imports: [PlanHeroComponent, RichTextComponent, RouterLink, WeekFocusComponent],
+  imports: [ParallaxHeroDirective, PlanHeroComponent, RichTextComponent, RouterLink, WeekFocusComponent],
   selector: 'app-bscp-plan-page',
   templateUrl: './bscp-plan-page.component.html',
   styleUrl: './bscp-plan-page.component.scss',
