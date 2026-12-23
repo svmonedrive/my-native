@@ -36,6 +36,11 @@ main {
   padding: 1.5rem 1rem;
 }
 
+:host(.full-width) .content {
+  max-width: none;
+  padding: 0;
+}
+
 /* fill mode: main does not scroll; the content column is exactly the remaining height. */
 :host(.fill) {
   main {

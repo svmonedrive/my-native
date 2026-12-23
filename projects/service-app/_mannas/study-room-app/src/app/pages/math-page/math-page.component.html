@@ -1,3 +1,28 @@
-<a class="back-link" routerLink="/home-page">‹ {{ 'study.allSubjects' | t }}</a>
-<h2 class="page-title"><span aria-hidden="true">➗</span> {{ 'subject.math' | t }}</h2>
-<p>{{ 'common.comingSoon' | t }}</p>
+<app-split-panel class="chapters-split" [label]="'study.resizeChapters' | t">
+  <nav panelStart class="chapters" [attr.aria-label]="'study.chapters' | t">
+    <div class="chapters-head">
+      <select class="class-select" [attr.aria-label]="'study.class' | t" [value]="mathClass()"
+        (change)="pickClass($any($event.target).value)">
+        @for (c of classes; track c) {
+        <option [value]="c">{{ 'subject.math' | t }}-{{ c }}</option>
+        }
+      </select>
+    </div>
+    <ol>
+      @for (chapter of chapters(); track chapter; let i = $index) {
+      <li>
+        <button type="button" class="chapter" [class.selected]="selected() === i"
+          [attr.aria-current]="selected() === i ? 'true' : null" [title]="chapter" (click)="selected.set(i)">
+          <span class="number">{{ i + 1 }}</span>
+          <span class="name">{{ chapter }}</span>
+        </button>
+      </li>
+      }
+    </ol>
+  </nav>
+
+  <section class="chapter-body">
+    <h3>{{ selected() + 1 }}. {{ chapters()[selected()] }}</h3>
+    <p>{{ 'common.comingSoon' | t }}</p>
+  </section>
+</app-split-panel>

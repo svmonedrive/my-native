@@ -1,9 +1,27 @@
-/* Every page's host has the class `page` (set in its @Component host). */
+/*
+ * The shell runs in fill + fullWidth mode: every page scrolls itself and sets its own width and padding.
+ * Every page's host has the class `page` (set in its @Component host);
+ * `page-fill` = a full-width page whose own areas scroll (e.g. a split panel).
+ */
 .page {
   display: block;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 720px;
   margin: 0 auto;
   padding: 1rem;
+}
+
+/* The page's own areas reach the screen's left edge. */
+.page-fill {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-width: none;
+  padding-left: 0;
 }
 
 .page-title {
@@ -11,6 +29,7 @@
 }
 
 .back-link {
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   min-height: 44px;

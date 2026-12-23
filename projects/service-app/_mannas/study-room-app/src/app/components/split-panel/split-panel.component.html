@@ -1,0 +1,19 @@
+<div class="start" #start [style.width]="startWidth()">
+  <ng-content select="[panelStart]" />
+</div>
+<div
+  class="handle"
+  [class.dragging]="dragging()"
+  role="separator"
+  tabindex="0"
+  aria-orientation="vertical"
+  [attr.aria-label]="label()"
+  (pointerdown)="onPointerDown($event, start)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp()"
+  (pointercancel)="onPointerUp()"
+  (keydown)="onKeyDown($event, start)"
+></div>
+<div class="main">
+  <ng-content />
+</div>

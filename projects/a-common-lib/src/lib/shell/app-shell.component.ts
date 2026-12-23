@@ -16,7 +16,7 @@ import { PreferencesComponent } from '../preferences/preferences.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
-  host: { '[class.fill]': 'fill()' },
+  host: { '[class.fill]': 'fill()', '[class.full-width]': 'fullWidth()' },
 })
 export class AppShellComponent {
   readonly titleKey = input.required<string>();
@@ -25,6 +25,8 @@ export class AppShellComponent {
    * (e.g. `<lib-tabs [fill]="true">`, whose body then scrolls). Default: the whole content area scrolls.
    */
   readonly fill = input<boolean>(false);
+  /** `true`: the content area has no max width and no padding; each page sets its own (e.g. a panel flush with the screen edge). */
+  readonly fullWidth = input<boolean>(false);
   /** `false`: no language / light-dark picker in the header (an app that shows it elsewhere, e.g. in a user menu). */
   readonly showPreferences = input<boolean>(true);
   /** Optional `<ng-template #headerActions>` from the host: rendered in the header, right side, before the preferences. */
