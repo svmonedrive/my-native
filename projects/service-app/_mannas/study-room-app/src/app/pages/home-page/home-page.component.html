@@ -1,3 +1,10 @@
-<h2>Home</h2>
-<p>Welcome, {{ auth.user()?.displayName ?? auth.user()?.email }}</p>
-<button type="button" (click)="logout()">Sign out</button>
+<ul class="subjects">
+  @for (subject of subjects; track subject.id) {
+    <li>
+      <a class="subject" [routerLink]="subject.path" [style.--accent]="subject.accent">
+        <span class="icon" aria-hidden="true">{{ subject.icon }}</span>
+        <span class="name">{{ 'subject.' + subject.id | t }}</span>
+      </a>
+    </li>
+  }
+</ul>

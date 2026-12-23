@@ -2,5 +2,10 @@ import type { MessageBundle } from 'a-common-lib';
 
 /** This app's own texts (the shared library only holds texts every app needs). */
 export const APP_MESSAGES: MessageBundle = {
-  'service.study-room.name': { en: 'Study Room', bn: 'Study Room', hi: 'Study Room' },
+  'service.study-room.name': { en: 'Study Room', bn: 'পড়ার ঘর', hi: 'अध्ययन कक्ष' },
+  'study.allSubjects': { en: 'All subjects', bn: 'সব বিষয়', hi: 'सभी विषय' },
+  'subject.physics': { en: 'Physics', bn: 'পদার্থবিদ্যা', hi: 'भौतिकी' },
+  'subject.chemistry': { en: 'Chemistry', bn: 'রসায়ন', hi: 'रसायन विज्ञान' },
+  'subject.math': { en: 'Math', bn: 'গণিত', hi: 'गणित' },
+  'subject.biology': { en: 'Biology', bn: 'জীববিদ্যা', hi: 'जीव विज्ञान' },
 };

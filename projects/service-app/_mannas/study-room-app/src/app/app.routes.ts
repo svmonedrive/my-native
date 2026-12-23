@@ -1,11 +1,16 @@
 import { Routes } from '@angular/router';
-import { authGuard } from 'a-common-lib';
+import { BiologyPageComponent } from './pages/biology-page';
+import { ChemistryPageComponent } from './pages/chemistry-page';
 import { HomePageComponent } from './pages/home-page';
-import { LoginPageComponent } from './pages/login-page';
+import { MathPageComponent } from './pages/math-page';
+import { PhysicsPageComponent } from './pages/physics-page';
 
 export const routes: Routes = [
-  { path: 'login-page', component: LoginPageComponent },
-  { path: 'home-page', component: HomePageComponent, canActivate: [authGuard()] },
+  { path: 'home-page', component: HomePageComponent },
+  { path: 'physics-page', component: PhysicsPageComponent },
+  { path: 'chemistry-page', component: ChemistryPageComponent },
+  { path: 'math-page', component: MathPageComponent },
+  { path: 'biology-page', component: BiologyPageComponent },
   { path: '', pathMatch: 'full', redirectTo: 'home-page' },
   { path: '**', redirectTo: 'home-page' },
 ];

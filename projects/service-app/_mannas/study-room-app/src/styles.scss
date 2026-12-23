@@ -1,1 +1,20 @@
-/* You can add global styles to this file, and also import other style files */
+/* Every page's host has the class `page` (set in its @Component host). */
+.page {
+  display: block;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.page-title {
+  margin: .5rem 0 1rem;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
