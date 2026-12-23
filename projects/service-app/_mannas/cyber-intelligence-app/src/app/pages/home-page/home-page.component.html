@@ -1,4 +1,4 @@
-<header class="hero">
+<header class="hero" #hero>
   <span class="orb orb-1" aria-hidden="true"></span>
   <span class="orb orb-2" aria-hidden="true"></span>
   <span class="orb orb-3" aria-hidden="true"></span>
@@ -22,58 +22,64 @@
       </div>
     }
   </div>
+
+  <button type="button" class="scroll-cue" (click)="sheet.scrollIntoView({ behavior: 'smooth' })">
+    Scroll <span class="scroll-arrow" aria-hidden="true">↓</span>
+  </button>
 </header>
 
-<section aria-labelledby="plans-title">
-  <div class="section-head reveal">
-    <span class="tag">Start here</span>
-    <h2 id="plans-title">Study plans</h2>
-  </div>
+<div class="sheet" #sheet>
+  <section aria-labelledby="plans-title">
+    <div class="section-head reveal">
+      <span class="tag">Start here</span>
+      <h2 id="plans-title">Study plans</h2>
+    </div>
 
-  <div class="plans">
-    @for (plan of plans; track plan.id) {
-      @let topic = topicOf(plan);
-      <a class="plan glass reveal" [routerLink]="plan.route" [style.--accent]="accentVar(topic)">
-        <span class="icon-tile" aria-hidden="true">{{ topic?.icon }}</span>
-        <span class="plan-body">
-          <span class="tag">{{ topic?.name }}</span>
-          <strong class="plan-title">{{ plan.title }}</strong>
-          <span class="plan-summary">{{ plan.summary }}</span>
-          <span class="facts">
-            @for (fact of plan.facts; track fact) {
-              <span class="fact">{{ fact }}</span>
-            }
+    <div class="plans">
+      @for (plan of plans; track plan.id) {
+        @let topic = topicOf(plan);
+        <a class="plan glass reveal" [routerLink]="plan.route" [style.--accent]="accentVar(topic)">
+          <span class="icon-tile" aria-hidden="true">{{ topic?.icon }}</span>
+          <span class="plan-body">
+            <span class="tag">{{ topic?.name }}</span>
+            <strong class="plan-title">{{ plan.title }}</strong>
+            <span class="plan-summary">{{ plan.summary }}</span>
+            <span class="facts">
+              @for (fact of plan.facts; track fact) {
+                <span class="fact">{{ fact }}</span>
+              }
+            </span>
           </span>
-        </span>
-        <span class="go" aria-hidden="true">→</span>
-      </a>
-    }
-  </div>
-</section>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      }
+    </div>
+  </section>
 
-<section aria-labelledby="topics-title">
-  <div class="section-head reveal">
-    <span class="tag">Explore</span>
-    <h2 id="topics-title">Security topics</h2>
-  </div>
+  <section aria-labelledby="topics-title">
+    <div class="section-head reveal">
+      <span class="tag">Explore</span>
+      <h2 id="topics-title">Security topics</h2>
+    </div>
 
-  <ul class="card-grid">
-    @for (topic of topics; track topic.id) {
-      @let topicPlans = plansOf(topic);
-      <li class="topic-card glass reveal" [style.--accent]="accentVar(topic)">
-        <span class="icon-tile" aria-hidden="true">{{ topic.icon }}</span>
-        <h3>{{ topic.name }}</h3>
-        <p>{{ topic.summary }}</p>
-        @if (topic.route) {
-          <a class="status ready" [routerLink]="topic.route">{{ topic.linkText ?? 'Open →' }}</a>
-        } @else if (topicPlans.length) {
-          <a class="status ready" [routerLink]="topicPlans[0].route">
-            {{ topicPlans.length }} study plan{{ topicPlans.length === 1 ? '' : 's' }} →
-          </a>
-        } @else {
-          <span class="status">Coming soon</span>
-        }
-      </li>
-    }
-  </ul>
-</section>
+    <ul class="card-grid">
+      @for (topic of topics; track topic.id) {
+        @let topicPlans = plansOf(topic);
+        <li class="topic-card glass reveal" [style.--accent]="accentVar(topic)">
+          <span class="icon-tile" aria-hidden="true">{{ topic.icon }}</span>
+          <h3>{{ topic.name }}</h3>
+          <p>{{ topic.summary }}</p>
+          @if (topic.route) {
+            <a class="status ready" [routerLink]="topic.route">{{ topic.linkText ?? 'Open →' }}</a>
+          } @else if (topicPlans.length) {
+            <a class="status ready" [routerLink]="topicPlans[0].route">
+              {{ topicPlans.length }} study plan{{ topicPlans.length === 1 ? '' : 's' }} →
+            </a>
+          } @else {
+            <span class="status">Coming soon</span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+</div>
