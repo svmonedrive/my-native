@@ -28,7 +28,8 @@
   </header>
 
   <div class="sheet" #sheet>
-    <div class="panel-layout" [class.with-panel]="t.sections.length > 1">
+  <div class="sheet-fade" aria-hidden="true"><div></div></div>
+    <div class="panel-layout">
       @if (t.sections.length > 1) {
         <app-section-panel label="Chapters" />
       }

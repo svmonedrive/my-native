@@ -3,7 +3,7 @@ import { SectionViewService } from './section-view.service';
 
 /**
  * Table of contents of a one-scroll page: a picked section is scrolled to, the one being read is highlighted.
- * A sticky chip row on phones (the active chip slides into view), a sticky panel on the left from 760px.
+ * A sticky bar of chips at the top; when they do not fit, the row scrolls sideways and the active chip slides into view.
  */
 @Component({
   selector: 'app-section-panel',

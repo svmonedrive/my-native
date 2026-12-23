@@ -129,9 +129,9 @@ code {
   line-height: 1.55;
 }
 
-/* A page with a side panel needs more room. */
-.page.page-wide {
-  max-width: 1100px;
+/* Study pages (week and topic shells): a little wider for tables and lab lists, still a comfortable line length. */
+.page.page-reading {
+  max-width: 860px;
 }
 
 /* Page hero, shared by the home page and the study-plan pages: glow orbs, eyebrow pill, big title, stat tiles. */
@@ -409,15 +409,6 @@ code {
 
 .panel-content {
   min-width: 0;
-  scroll-margin-top: 4.5rem;
-}
-
-@media (min-width: 760px) {
-  .panel-layout.with-panel {
-    grid-template-columns: 240px 1fr;
-    gap: 1.5rem;
-    align-items: start;
-  }
 }
 
 .pager {
@@ -628,13 +619,57 @@ code {
   }
 }
 
-/* One section of a one-scroll page (appPageSection): a jump to it stops below the fixed pills and the sticky chip row. */
+/*
+ * One section of a one-scroll page (appPageSection): a jump to it stops just below the fade under the sticky
+ * section bar (.sheet-fade: 13rem on phones, 8.5rem from 760px), so its heading is not faded.
+ */
 .page-section {
-  scroll-margin-top: 8.5rem;
+  scroll-margin-top: 13rem;
 }
 
 @media (min-width: 760px) {
   .page-section {
-    scroll-margin-top: 4.5rem;
+    scroll-margin-top: 8.5rem;
+  }
+}
+
+/*
+ * Study pages (week and topic shells): once the sheet reaches the top of the screen, a band of the sheet's own
+ * background covers the area above the sticky section bar and fades out over 5rem below it, so the content goes
+ * see-through as it nears the bar and is gone above it. Only while stuck (a scroll-state container query), so it
+ * never covers the hero or the sheet's first lines; browsers without scroll-state queries simply show no band.
+ */
+.sheet-fade {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 0;
+  container-type: scroll-state;
+
+  > div {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    /* phones: the bar's own row ends at about 8rem, then 5rem of fade */
+    height: 13rem;
+    background-image: linear-gradient(var(--ci-sheet), var(--ci-sheet)), var(--ci-bg);
+    background-attachment: fixed;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 5rem), transparent);
+    pointer-events: none;
+  }
+}
+
+@container scroll-state(stuck: top) {
+  .sheet-fade > div {
+    display: block;
+  }
+}
+
+/* from 760px the bar sits in the pills' row, ending at about 3.5rem, then 5rem of fade */
+@media (min-width: 760px) {
+  .sheet-fade > div {
+    height: 8.5rem;
   }
 }

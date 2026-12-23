@@ -14,7 +14,7 @@ import { APPSEC_TOPICS, findTopic, findTopicGroup, topicRoute } from '../appsec-
   selector: 'app-topic-shell',
   templateUrl: './topic-shell.component.html',
   styleUrl: './topic-shell.component.scss',
-  host: { class: 'page page-wide', '[style.--accent]': 'group()?.accent', '[style.--accent-2]': 'group()?.accent2' },
+  host: { class: 'page page-reading', '[style.--accent]': 'group()?.accent', '[style.--accent-2]': 'group()?.accent2' },
   providers: [SectionViewService],
 })
 export class TopicShellComponent {

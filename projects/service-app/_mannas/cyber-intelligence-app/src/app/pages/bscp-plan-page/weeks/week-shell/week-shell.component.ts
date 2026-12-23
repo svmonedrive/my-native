@@ -17,7 +17,7 @@ import { WEEK_TOPICS } from '../week-topics';
   selector: 'app-week-shell',
   templateUrl: './week-shell.component.html',
   styleUrl: './week-shell.component.scss',
-  host: { class: 'page page-wide', '[attr.data-phase]': 'entry()?.phase?.number' },
+  host: { class: 'page page-reading', '[attr.data-phase]': 'entry()?.phase?.number' },
   providers: [SectionViewService],
 })
 export class WeekShellComponent {

@@ -1,18 +1,17 @@
-/* Phones: a sticky chip row below the fixed app name and light/dark button; the label is left out to save height. */
+/*
+ * Phones: a sticky bar of chips in its own row below the fixed app name and light/dark button. Bar, chip row and
+ * chips are all pill-shaped, and the bar's padding is the same on every side, so the chips' rounding follows the
+ * bar's (same centres).
+ */
 :host {
   position: sticky;
   top: 4.25rem;
   z-index: 2;
-  display: grid;
-  gap: 0.5rem;
-  align-content: start;
+  display: block;
   padding: 0.5rem;
-  border-radius: 16px;
-}
-
-.tag {
-  display: none;
-  padding: 0 0.25rem;
+  border-radius: 999px;
+  /* Near-solid, so the text scrolling under it does not show through. */
+  background: var(--ci-sheet);
 }
 
 ol {
@@ -23,6 +22,8 @@ ol {
   overflow-x: auto;
   scrollbar-width: none;
   list-style: none;
+  /* a chip half scrolled out is cut along the bar's curve, not a square corner */
+  border-radius: 999px;
 }
 
 button {
@@ -33,7 +34,7 @@ button {
   min-height: 44px;
   padding: 0 0.75rem;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: none;
   color: var(--ci-text);
   font: inherit;
@@ -72,21 +73,23 @@ button.active .num {
   text-overflow: ellipsis;
 }
 
-/* below the fixed app name and light/dark button */
+/*
+ * From 760px the bar sticks in the same row as the app name (left) and the light/dark button (right): as tall and
+ * round as they are, and inset where the page column would run under them. --column-left: where the column starts
+ * (the .page-reading content is 860px wide plus 1rem padding; 0.5rem off because 100vw counts the scrollbar);
+ * 14.5rem / 4.25rem: how far the two pills reach in from the screen edges, plus a gap.
+ */
 @media (min-width: 760px) {
   :host {
-    top: 4.5rem;
-    padding: 0.75rem;
-    max-height: calc(100dvh - 5.5rem);
-    overflow-y: auto;
+    --column-left: max(1rem, (100vw - 860px) / 2 - 0.5rem);
+    top: 0.75rem;
+    margin-left: max(0px, 14.5rem - var(--column-left));
+    margin-right: max(0px, 4.25rem - var(--column-left));
+    padding: 4px;
   }
 
-  .tag {
-    display: block;
-  }
-
-  ol {
-    flex-direction: column;
-    overflow-x: visible;
+  /* 36 + 2 x 4px padding = the pills' 44px height */
+  button {
+    min-height: 36px;
   }
 }
