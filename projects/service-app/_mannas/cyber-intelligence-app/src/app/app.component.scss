@@ -25,6 +25,39 @@
   text-decoration: none;
 }
 
+/* A slanted light band sweeping across the pill, left to right, then a short rest. */
+.brand {
+  overflow: hidden;
+  /* White would not show on the light pill: a violet glint there, a soft white one on the dark pill. */
+  --flash: rgb(139 92 246 / 40%);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(105deg, transparent 20%, var(--flash) 50%, transparent 80%);
+    transform: translateX(-150%) skewX(-20deg);
+    pointer-events: none;
+  }
+}
+
+:host-context([data-theme='dark']) .brand {
+  --flash: rgb(255 255 255 / 30%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand::after {
+    animation: brand-flash 3.5s ease-in-out infinite;
+  }
+}
+
+@keyframes brand-flash {
+  0% { transform: translateX(-150%) skewX(-20deg); }
+  55%,
+  100% { transform: translateX(350%) skewX(-20deg); }
+}
+
 .brand-icon {
   font-size: 1.15rem;
 }
