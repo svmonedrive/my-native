@@ -242,3 +242,142 @@ code {
 .placeholder-icon {
   font-size: 1.8rem;
 }
+
+/* Study material inside a week page (or any topic page): text, lists, links, callouts, tables, pills. */
+.study {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+
+  .section-head { margin: 0 0 0.25rem; }
+
+  h3 {
+    margin-top: 0.75rem;
+    font-size: 1.1rem;
+  }
+
+  ul,
+  ol {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  a { color: var(--accent, var(--ci-violet)); font-weight: 600; }
+
+  .intro { font-size: 1.02rem; color: var(--ci-muted); }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+  }
+
+  .fact {
+    display: grid;
+    justify-items: center;
+    padding: 0.75rem 0.25rem;
+    border-radius: 14px;
+    text-align: center;
+
+    strong { font-size: 1.35rem; color: var(--accent, var(--ci-violet)); }
+    span { font-size: 0.75rem; color: var(--ci-muted); }
+  }
+
+  .links {
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      gap: 0.1rem;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid var(--ci-glass-border);
+      border-radius: 12px;
+      background: var(--ci-glass);
+    }
+  }
+
+  .note { font-size: 0.85rem; color: var(--ci-muted); }
+
+  .count {
+    padding: 0.05rem 0.55rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent, var(--ci-violet)) 15%, transparent);
+    color: var(--accent, var(--ci-violet));
+    font-size: 0.78rem;
+  }
+
+  .labs li::marker { color: var(--ci-muted); font-weight: 700; }
+
+  .labs li span + span { margin-left: 0.4rem; }
+
+  .level,
+  .verdict {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ci-cyan) 16%, transparent);
+    color: var(--ci-cyan);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .level.practitioner {
+    background: color-mix(in srgb, var(--ci-violet) 16%, transparent);
+    color: var(--ci-violet);
+  }
+
+  .verdict.open {
+    background: color-mix(in srgb, var(--ci-pink) 16%, transparent);
+    color: var(--ci-pink);
+  }
+
+  .callout {
+    padding: 0.9rem 1rem;
+    border-left: 4px solid var(--accent, var(--ci-violet));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent, var(--ci-violet)) 10%, transparent);
+  }
+
+  /* Inline text flow (code pills stay in the sentence); only the bold lead line stands alone. */
+  .callout > strong:first-child {
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .callout.warn {
+    border-left-color: var(--ci-amber);
+    background: color-mix(in srgb, var(--ci-amber) 12%, transparent);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th,
+  td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--ci-glass-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ci-muted);
+  }
+
+  tr:last-child td { border-bottom: 0; }
+}
