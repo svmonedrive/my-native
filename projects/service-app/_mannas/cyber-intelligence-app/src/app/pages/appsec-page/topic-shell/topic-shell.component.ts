@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterOutlet } from '@angular/router';
+import { ParallaxHeroDirective } from '../../../components/parallax-hero';
 import { SectionPanelComponent, SectionViewService } from '../../../components/section-panel';
 import { planWeekRoute, planWeeksOfTopic } from '../../bscp-plan-page/bscp-plan';
 import { APPSEC_TOPICS, findTopic, findTopicGroup, topicRoute } from '../appsec-topics';
@@ -9,7 +10,7 @@ import { APPSEC_TOPICS, findTopic, findTopicGroup, topicRoute } from '../appsec-
  * a left panel (only when it has more than one), and the topic's own content (child route) on the right.
  */
 @Component({
-  imports: [RouterLink, RouterOutlet, SectionPanelComponent],
+  imports: [ParallaxHeroDirective, RouterLink, RouterOutlet, SectionPanelComponent],
   selector: 'app-topic-shell',
   templateUrl: './topic-shell.component.html',
   styleUrl: './topic-shell.component.scss',

@@ -1,5 +1,5 @@
 @if (topic(); as t) {
-  <header class="hero">
+  <header class="hero" appParallaxHero>
     <span class="orb orb-1" aria-hidden="true"></span>
     <span class="orb orb-2" aria-hidden="true"></span>
 
@@ -21,40 +21,46 @@
       }
       <a class="status ready" [href]="t.url" target="_blank" rel="noopener noreferrer">PortSwigger topic ↗</a>
     </div>
+
+    <button type="button" class="scroll-cue" (click)="sheet.scrollIntoView({ behavior: 'smooth' })">
+      Scroll <span class="scroll-arrow" aria-hidden="true">↓</span>
+    </button>
   </header>
 
-  <div class="panel-layout" [class.with-panel]="t.sections.length > 1">
-    @if (t.sections.length > 1) {
-      <app-section-panel label="Chapters" [content]="content" />
-    }
+  <div class="sheet" #sheet>
+    <div class="panel-layout" [class.with-panel]="t.sections.length > 1">
+      @if (t.sections.length > 1) {
+        <app-section-panel label="Chapters" [content]="content" />
+      }
 
-    <div class="panel-content" #content>
-      <router-outlet />
+      <div class="panel-content" #content>
+        <router-outlet />
 
-      <nav class="pager" aria-label="Topics">
-        @if (previous; as p) {
-          <a class="pager-link glass" [routerLink]="topicRoute(p.id)">
-            <span class="tag">‹ Previous topic</span>
-            <span class="pager-title">{{ p.title }}</span>
-          </a>
-        } @else {
-          <a class="pager-link glass" routerLink="/appsec-page">
-            <span class="tag">‹ Library</span>
-            <span class="pager-title">All 32 topics</span>
-          </a>
-        }
-        @if (next; as n) {
-          <a class="pager-link next glass" [routerLink]="topicRoute(n.id)">
-            <span class="tag">Next topic ›</span>
-            <span class="pager-title">{{ n.title }}</span>
-          </a>
-        } @else {
-          <a class="pager-link next glass" routerLink="/appsec-page">
-            <span class="tag">Library ›</span>
-            <span class="pager-title">All 32 topics</span>
-          </a>
-        }
-      </nav>
+        <nav class="pager" aria-label="Topics">
+          @if (previous; as p) {
+            <a class="pager-link glass" [routerLink]="topicRoute(p.id)">
+              <span class="tag">‹ Previous topic</span>
+              <span class="pager-title">{{ p.title }}</span>
+            </a>
+          } @else {
+            <a class="pager-link glass" routerLink="/appsec-page">
+              <span class="tag">‹ Library</span>
+              <span class="pager-title">All 32 topics</span>
+            </a>
+          }
+          @if (next; as n) {
+            <a class="pager-link next glass" [routerLink]="topicRoute(n.id)">
+              <span class="tag">Next topic ›</span>
+              <span class="pager-title">{{ n.title }}</span>
+            </a>
+          } @else {
+            <a class="pager-link next glass" routerLink="/appsec-page">
+              <span class="tag">Library ›</span>
+              <span class="pager-title">All 32 topics</span>
+            </a>
+          }
+        </nav>
+      </div>
     </div>
   </div>
 }
