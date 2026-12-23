@@ -22,6 +22,7 @@ export const MANNAS_SERVICES: readonly ServiceApp[] = [
   { path: 'khata-book', devPort: 9204 },
   { path: 'investment-history', devPort: 9205 },
   { path: 'study-room', devPort: 9206 },
+  { path: 'cyber-intelligence', devPort: 9207 },
   // create-app:services
 ];
 
@@ -73,6 +74,13 @@ export const SERVICE_CARDS: Record<string, ServiceCardContent> = {
     icon: '📚',
     accent: '#2563eb',
     description: 'A quiet place for study notes, lessons and practice.',
+  },
+  'cyber-intelligence': {
+    title: 'Cyber Intelligence',
+    tag: 'Security',
+    icon: '🛡️',
+    accent: '#7c3aed',
+    description: 'Notes and findings on cyber threats, tools and security news.',
   },
   // create-app:cards
 };

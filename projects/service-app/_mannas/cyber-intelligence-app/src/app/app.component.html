@@ -1,0 +1,13 @@
+<header>
+  <h1>Cyber Intelligence</h1>
+  <button
+    type="button"
+    class="mode"
+    [attr.aria-label]="theme.mode() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+    [title]="theme.mode() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+    (click)="theme.toggleMode()"
+  >
+    {{ theme.mode() === 'dark' ? '☀' : '☾' }}
+  </button>
+</header>
+<main><router-outlet /></main>

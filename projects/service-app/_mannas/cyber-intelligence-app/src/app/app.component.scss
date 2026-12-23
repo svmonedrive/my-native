@@ -1,0 +1,40 @@
+/* The header stays put and only <main> scrolls. */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-bottom: 4px solid var(--color-accent);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.mode {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
