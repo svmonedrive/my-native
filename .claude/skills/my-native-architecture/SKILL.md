@@ -50,7 +50,7 @@ A generated service app contains: `app.component.*` (uses `AppShellComponent [ti
 
 A folder starting with `_` below `projects/service-app/` is a **group** of private services that belong to one private host. Currently:
 - Host: `projects/host-app/_mannas-one-app` (project `mannas-one-app`, port **9200**, slug `mannas-one`). Minimal app, not a clone of kakdwip: no PWA, no i18n, no theme, no catalog. Page = hero + cards. Component files `app.ts/app.html/app.scss` (+ `app.content.ts`).
-- Services (project name -> folder, port): `shree-maa-hardware-client-app` 9201, `shree-maa-hardware-manager-app` 9202, `shree-maa-hardware-admin-app` 9203 (all in `_mannas/shree-maa-hardware/`), `khata-book-app` 9204 (the user's personal notebook, not a ledger; notes to be saved in a GitHub data repo, no Firebase, no login page; features come from the user step by step) and `investment-history-app` 9205 (card: Portfolio, 📈, #16a34a; still the generated scaffold) (both in `_mannas/`).
+- Services (project name -> folder, port): `shree-maa-hardware-client-app` 9201, `shree-maa-hardware-manager-app` 9202, `shree-maa-hardware-admin-app` 9203 (all in `_mannas/shree-maa-hardware/`), `khata-book-app` 9204 (the user's personal notebook, not a ledger; notes to be saved in a GitHub data repo, no Firebase, no login page; features come from the user step by step) and `investment-history-app` 9205 (card: Portfolio, 📈, #16a34a; still the generated scaffold) and `study-room-app` 9206 (card: Learning, 📚, #2563eb; still the generated scaffold) (all three in `_mannas/`).
 - Only the folder name has the `_`; project names, slugs and URLs do not (`/<repo>/mannas-one/khata-book/`).
 
 How a private group differs from shared services:
@@ -80,7 +80,7 @@ Firebase project `shree-maa-hardware` (Spark / free plan, no billing card; the u
 
 Series: shared services 62xx, shared hosts 72xx, private group `_mannas` 92xx. Each app has `start:service:<slug>` / `start:host:<slug>` (`ng serve <project> --port <n>`).
 - `npm start` = the 4 shared services + kakdwip + namkhana (`concurrently`). Private apps are NOT in it.
-- `npm run start:mannas` = mannas-one host + its 5 services.
+- `npm run start:mannas` = mannas-one host + its 6 services.
 - `npm run create:host:app`, `npm run create:service:app` (see 7), `npm run seed:matrimony[:clear]`, `build`, `watch`, `test`, `build:pages`, `deploy`.
 
 ## 7. Creating apps (`scripts/create-app.mjs`)

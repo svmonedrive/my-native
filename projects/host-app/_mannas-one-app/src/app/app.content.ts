@@ -21,6 +21,7 @@ export const MANNAS_SERVICES: readonly ServiceApp[] = [
   { path: 'shree-maa-hardware-admin', devPort: 9203 },
   { path: 'khata-book', devPort: 9204 },
   { path: 'investment-history', devPort: 9205 },
+  { path: 'study-room', devPort: 9206 },
   // create-app:services
 ];
 
@@ -65,6 +66,13 @@ export const SERVICE_CARDS: Record<string, ServiceCardContent> = {
     icon: '📈',
     accent: '#16a34a',
     description: 'Keep a record of every investment and how it has grown.',
+  },
+  'study-room': {
+    title: 'Study Room',
+    tag: 'Learning',
+    icon: '📚',
+    accent: '#2563eb',
+    description: 'A quiet place for study notes, lessons and practice.',
   },
   // create-app:cards
 };
